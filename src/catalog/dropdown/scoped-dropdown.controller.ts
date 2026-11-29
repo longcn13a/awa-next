@@ -1,7 +1,7 @@
 import { Controller, Get, Headers, Inject, Query, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthService } from '../auth/auth.service';
-import { UserTokenGuard } from '../auth/user-token.guard';
+import { AuthService } from '../../auth/auth.service';
+import { UserTokenGuard } from '../../auth/user-token.guard';
 import { ScopedDropdown, ScopedDropdownRepository } from './scoped-dropdown.repository';
 import { ProceduralDropdownRepository } from './procedural-dropdown.repository';
 

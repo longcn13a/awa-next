@@ -1,6 +1,6 @@
 import { Controller, Get, Inject, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { UserTokenGuard } from '../auth/user-token.guard';
+import { UserTokenGuard } from '../../auth/user-token.guard';
 import { CurrencyRepository } from './currency.repository';
 
 @ApiTags('Currency')

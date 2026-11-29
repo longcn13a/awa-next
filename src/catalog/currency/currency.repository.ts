@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service';
-import { CatalogSearch, catalogSearchOptions } from './search-options';
+import { DatabaseService } from '../../database/database.service';
+import { CatalogSearch, catalogSearchOptions } from '../shared/search-options';
 
 const columns = new Set(['ma_nt', 'ten_nt', 'date', 'time', 'user_id', 'date0', 'time0', 'user_id0', 'status', 'ten_nt2', 'tk_pscl_no', 'tk_pscl_co', 'tk_dgcl_no', 'tk_dgcl_co', 'ma_td1', 'ma_td2', 'ma_td3', 'ngay_td1', 'ngay_td2', 'ngay_td3', 'sl_td1', 'sl_td2', 'sl_td3', 'gc_td1', 'gc_td2', 'gc_td3', 'ma_tra_cuu', 'loai_tg', 'doc_vie', 'doc_eng', 'begin1', 'point1', 'endpoint1', 'end1', 'begin2', 'point2', 'endpoint2', 'end2', 'user_name', 'user_name0', 'only1', 'only2', 'search']);
 

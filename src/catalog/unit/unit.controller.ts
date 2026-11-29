@@ -1,7 +1,7 @@
 import { Body, Controller, Inject, Put, Query, UseGuards } from '@nestjs/common';
 import { ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { UserTokenGuard } from '../auth/user-token.guard';
-import { InvalidCatalogSearch } from './search-options';
+import { UserTokenGuard } from '../../auth/user-token.guard';
+import { InvalidCatalogSearch } from '../shared/search-options';
 import { UnitRepository } from './unit.repository';
 
 @ApiTags('Units')

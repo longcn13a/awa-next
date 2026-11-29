@@ -2,6 +2,13 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-11-29 — Nhóm source catalog theo tính năng
+
+- **Phạm vi:** chuyển source catalog vào các thư mục `currency/`, `unit/`, `dropdown/` và `shared/`; cập nhật import và hướng dẫn tổ chức, không chủ ý thay đổi route, SQL hoặc phân quyền.
+- **File:** `src/catalog/`, `src/app.module.ts`, `docs/ARCHITECTURE_MIGRATION.md` và bảng tiến độ.
+- **Kiểm thử:** typecheck, build và 15 test đạt; test OpenAPI xác nhận các route thực tế khớp tài liệu. Không chạy lại integration database vì chỉ di chuyển source và sửa import.
+- **Giới hạn / bước tiếp:** hai controller và repository dropdown vẫn chứa nhiều nhóm nghiệp vụ; tách theo nhóm khi tiếp tục mở rộng, kèm test và giữ hợp đồng. Quyền đơn vị và các rủi ro khác giữ như `DROPDOWN_SCOPE.md`.
+
 ## 2026-11-29 — 32 dropdown còn lại và phạm vi đơn vị
 
 - **Phạm vi:** thêm 32 route dropdown còn lại, gồm lọc danh mục, nhánh form và hai procedure dùng cursor. Bảng kiểm kê hiện 65/65 route đã nối. Người dùng xác nhận user thường chỉ xem đơn vị được gán, admin xem tất cả; bỏ qua trường không có trong schema theo chỉ đạo trước.

@@ -1,8 +1,8 @@
 import { BadRequestException, Controller, Get, Inject, Query, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { UserTokenGuard } from '../auth/user-token.guard';
-import { CurrencyRepository } from './currency.repository';
-import { UnitRepository } from './unit.repository';
+import { UserTokenGuard } from '../../auth/user-token.guard';
+import { CurrencyRepository } from '../currency/currency.repository';
+import { UnitRepository } from '../unit/unit.repository';
 import { UnitOfMeasureRepository } from './unit-of-measure.repository';
 import { GroupAndExpenseRepository } from './group-and-expense.repository';
 import { SimpleDropdown, SimpleDropdownRepository } from './simple-dropdown.repository';

@@ -1,8 +1,8 @@
 import { Body, Controller, Inject, Put, Query, UseGuards } from '@nestjs/common';
 import { ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { UserTokenGuard } from '../auth/user-token.guard';
+import { UserTokenGuard } from '../../auth/user-token.guard';
 import { CurrencyRepository } from './currency.repository';
-import { InvalidCatalogSearch } from './search-options';
+import { InvalidCatalogSearch } from '../shared/search-options';
 
 @ApiTags('Currency')
 @Controller('k012050')
