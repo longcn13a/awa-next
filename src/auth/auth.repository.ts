@@ -26,6 +26,13 @@ export class AuthRepository {
     return result.rows[0];
   }
 
+  async findSessionExpiry(id: number): Promise<Date | undefined> {
+    const result = await this.database.query<{ expired_at: Date }>(
+      'SELECT expired_at FROM dbo.awa_auth_sessions WHERE id = $1', [id],
+    );
+    return result.rows[0]?.expired_at;
+  }
+
   private async updateSession(executor: DatabaseExecutor, id: number, now: Date, expires: Date): Promise<Session | undefined> {
     const result = await executor.query<Session>(
       'UPDATE dbo.awa_auth_sessions SET updated_at = $2, expired_at = $3 WHERE id = $1 RETURNING id, created_at AS "createdAt", updated_at AS "updatedAt", expired_at AS "expiredAt"',

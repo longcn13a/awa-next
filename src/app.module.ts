@@ -9,6 +9,9 @@ import { RatesController } from './system/rates.controller';
 import { RatesRepository } from './system/rates.repository';
 import { CurrencyController } from './catalog/currency.controller';
 import { CurrencyRepository } from './catalog/currency.repository';
+import { CurrencyDropdownController } from './catalog/currency-dropdown.controller';
+import { UnitController } from './catalog/unit.controller';
+import { UnitRepository } from './catalog/unit.repository';
 
-@Module({ controllers: [HealthController, AuthController, RatesController, CurrencyController], providers: [AuthService, AuthRepository, DatabaseService, UserTokenGuard, RatesRepository, CurrencyRepository] })
+@Module({ controllers: [HealthController, AuthController, RatesController, CurrencyController, CurrencyDropdownController, UnitController], providers: [AuthService, AuthRepository, DatabaseService, UserTokenGuard, RatesRepository, CurrencyRepository, UnitRepository] })
 export class AppModule {}

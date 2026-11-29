@@ -16,6 +16,7 @@ test('currency search validates identifiers, binds values and preserves result c
   const calls: Array<{ sql: string; values: unknown[] }> = [];
   let failure = false;
   db.query = (async (sql: string, values: unknown[]) => {
+    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
     calls.push({ sql, values });
     if (failure) throw new ServiceUnavailableException('Database unavailable');
     return { rows: sql.startsWith('SELECT COUNT') ? [{ total: '1' }] : [{ ma_nt: 'TEST', sl_td1: '2.25' }] };

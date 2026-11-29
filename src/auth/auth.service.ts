@@ -40,7 +40,7 @@ export class AuthService {
     return actual.length === expected.length && timingSafeEqual(actual, expected);
   }
 
-  authorizeUser(token: unknown): LegacyError | undefined {
+  async authorizeUser(token: unknown): Promise<LegacyError | undefined> {
     if (typeof token !== 'string' || token.length < 30) return error('SYS002', 'Authentication token is required');
     const data = this.verify(token);
     if (!data) return badToken();
@@ -51,6 +51,10 @@ export class AuthService {
     if (!user || typeof user !== 'object' || !('user_name' in user) || typeof user.user_name !== 'string' || !user.user_name) {
       return error('SYS030', 'There is not enough permission to access. Please login.');
     }
+    const sessionExpiry = await this.repository.findSessionExpiry(data.id);
+    if (!sessionExpiry) return badToken();
+    if (!(sessionExpiry instanceof Date) || !Number.isFinite(sessionExpiry.getTime())) return badToken();
+    if (sessionExpiry.getTime() <= Date.now()) return error('SYS004', 'Authentication token is expired');
     return undefined;
   }
 

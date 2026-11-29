@@ -310,6 +310,95 @@
           "Currency"
         ]
       }
+    },
+    "/k010600/currency": {
+      "get": {
+        "operationId": "CurrencyDropdownController_getCurrency",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách tiền tệ hoặc lỗi nghiệp vụ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách tiền tệ đang hoạt động",
+        "tags": [
+          "Currency"
+        ]
+      }
+    },
+    "/k012051/unit-list": {
+      "put": {
+        "description": "Tạm thời người đã đăng nhập được xem tất cả đơn vị. select/sort chỉ nhận cột được phép; limit tối đa 1000.",
+        "operationId": "UnitController_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string",
+                    "example": "ma_dvcs,ten_dvcs"
+                  },
+                  "search": {
+                    "type": "string",
+                    "example": ""
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "example": 10
+                  },
+                  "skip": {
+                    "type": "integer",
+                    "example": 0
+                  },
+                  "sort": {
+                    "type": "string",
+                    "example": "ten_dvcs ASC"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tổng số và danh sách hoặc lỗi nghiệp vụ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Tìm danh mục đơn vị",
+        "tags": [
+          "Units"
+        ]
+      }
     }
   },
   "info": {

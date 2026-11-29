@@ -39,6 +39,12 @@ test('generated OpenAPI and Postman cover the current routes and login workflow'
     assert.ok(currency?.request);
     assert.ok(currency.request.header?.some(header => header.key === 'token' && header.value === '{{token}}'));
     assert.deepEqual(JSON.parse(currency.request.body?.raw || 'null'), { select: 'ma_nt,ten_nt', search: '', limit: 10, skip: 0, sort: 'ten_nt ASC' });
+    const dropdown = items.find(item => item.request?.url.raw === '{{baseUrl}}/k010600/currency');
+    assert.ok(dropdown?.request?.header?.some(header => header.key === 'token' && header.value === '{{token}}'));
+    const units = items.find(item => item.request?.url.raw === '{{baseUrl}}/k012051/unit-list');
+    assert.ok(units?.request);
+    assert.ok(units.request.header?.some(header => header.key === 'token' && header.value === '{{token}}'));
+    assert.deepEqual(JSON.parse(units.request.body?.raw || 'null'), { select: 'ma_dvcs,ten_dvcs', search: '', limit: 10, skip: 0, sort: 'ten_dvcs ASC' });
     assert.ok(collection.variable.filter(variable => variable.key !== 'baseUrl').every(variable => variable.value === ''));
   } finally {
     await app.close();

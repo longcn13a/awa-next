@@ -2,6 +2,21 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-11-29 — Danh mục đơn vị và quyết định phạm vi tạm thời
+
+- **Quyết định của người dùng:** tạm cho người đã đăng nhập xem tất cả đơn vị; ghi nhận phạm vi rộng cần đánh giá lại trước production, không mặc định đây là phân quyền cuối cùng.
+- **Thay đổi:** migrate `PUT /k012051/unit-list` từ controller/service cũ sang PostgreSQL, thêm guard, select/sort allowlist theo metadata `dbo.dmdvcs`, bind tìm kiếm và phân trang. Gom validation/tạo pattern dùng chung với tìm tiền tệ vào `catalog/search-options.ts`; giữ từng bảng, cột và điều kiện riêng. Cập nhật OpenAPI/Postman tám route.
+- **Kiểm thử:** typecheck, build và 10 test đạt; test mock xác nhận người chưa đăng nhập bị từ chối, dữ liệu hai đơn vị được trả, chặn identifier không hợp lệ và bind tham số. PostgreSQL 18 cục bộ riêng kiểm tra hai đơn vị giả và `%` literal; `EXPLAIN` search/count và metadata đạt trên database cấu hình mà không đọc/ghi dữ liệu nghiệp vụ.
+- **Giới hạn:** không lọc theo đơn vị được gán theo chỉ đạo; `select=*` có thể trả trường thông tin đơn vị. Giới hạn mới tối đa 1.000 dòng/trang, offset 1.000.000, từ khóa 256 ký tự; lỗi DB trả 503. Chưa đối chiếu kết quả SQL Server/PostgreSQL trên dữ liệu đại diện, quyền theo chức năng hoặc hành vi collation/ngày/NULL.
+- **Bước tiếp:** xác nhận phân quyền cuối cùng và test đối chiếu dữ liệu thử; tiếp tục migrate các luồng tiếp theo theo module.
+
+## 2026-11-29 — Dropdown tiền tệ và kiểm tra phiên
+
+- **Phạm vi:** migrate `GET /k010600/currency`, tái sử dụng repository tiền tệ và lọc status như source cũ. Guard của các route được bảo vệ kiểm tra thêm sự tồn tại và hạn phiên trong `dbo.awa_auth_sessions`; phiên thiếu/hết hạn bị từ chối. Không mở tìm danh mục đơn vị khi phạm vi truy cập chưa được xác nhận.
+- **Kiểm tra:** build, typecheck và 9 test đạt; PostgreSQL 18 cục bộ riêng xác nhận dropdown chỉ trả dòng status phù hợp và từ chối token có session không tồn tại. `EXPLAIN` dropdown và lookup phiên đạt trên DB cấu hình, không đọc hay ghi dữ liệu nghiệp vụ tại đó. Cập nhật OpenAPI/Postman bảy route.
+- **Khác biệt/giới hạn:** route được bảo vệ phát sinh thêm một lần đọc DB; DB lỗi trả 503. Chưa có endpoint logout, thu hồi phiên theo người dùng, kiểm tra trạng thái user mỗi request hoặc phân quyền chức năng/đơn vị; login/check-token vẫn có giới hạn expiry lịch sử. Không khẳng định authorization đầy đủ hay đã đối chiếu dữ liệu thực.
+- **Bước tiếp:** thiết kế logout/thu hồi và phân quyền, đối chiếu dữ liệu tiền tệ trên môi trường thử, xác nhận phạm vi dữ liệu đơn vị trước khi migrate tìm danh mục đơn vị.
+
 ## 2026-11-29 — Tìm danh mục tiền tệ
 
 - **Phạm vi:** migrate `PUT /k012050/currency-list` theo controller và service PostgreSQL cũ, dùng guard token đã login, repository riêng, allowlist 43 cột cho select/sort, bind từ khóa/phân trang, cập nhật OpenAPI/Postman. Không tạo generic CRUD.

@@ -5,9 +5,9 @@ import { AuthService } from './auth.service';
 export class UserTokenGuard implements CanActivate {
   constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<{ headers: { token?: unknown } }>();
-    const failure = this.auth.authorizeUser(request.headers.token);
+    const failure = await this.auth.authorizeUser(request.headers.token);
     if (failure) throw new HttpException(failure, 200);
     return true;
   }

@@ -1,7 +1,8 @@
 import { Body, Controller, Inject, Put, Query, UseGuards } from '@nestjs/common';
 import { ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { UserTokenGuard } from '../auth/user-token.guard';
-import { CurrencyRepository, InvalidCurrencySearch } from './currency.repository';
+import { CurrencyRepository } from './currency.repository';
+import { InvalidCatalogSearch } from './search-options';
 
 @ApiTags('Currency')
 @Controller('k012050')
@@ -20,7 +21,7 @@ export class CurrencyController {
       const result = await this.currency.search({ ...query, ...body });
       return { code: 200, message: '', data: result };
     } catch (cause) {
-      if (cause instanceof InvalidCurrencySearch) return { code: 'SYS051', message: 'The query to DB fail.', data: null };
+      if (cause instanceof InvalidCatalogSearch) return { code: 'SYS051', message: 'The query to DB fail.', data: null };
       throw cause;
     }
   }

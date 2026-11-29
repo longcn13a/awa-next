@@ -325,6 +325,74 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "GET /k010600/currency",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": "Token sau đăng nhập."
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/k010600/currency",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "k010600",
+            "currency"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "PUT /k012051/unit-list",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": "Token sau đăng nhập."
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/k012051/unit-list",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "k012051",
+            "unit-list"
+          ],
+          "query": []
+        },
+        "description": "Tạm thời người đã đăng nhập được xem tất cả đơn vị. select/sort chỉ nhận cột được phép; limit tối đa 1000.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"select\": \"ma_dvcs,ten_dvcs\",\n  \"search\": \"\",\n  \"limit\": 10,\n  \"skip\": 0,\n  \"sort\": \"ten_dvcs ASC\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
     }
   ]
 }

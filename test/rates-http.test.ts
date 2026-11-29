@@ -15,7 +15,13 @@ test('rates requires a logged-in token and preserves the response envelope', asy
   const database = app.get(DatabaseService);
   let called = 0;
   let fail = false;
+  let sessionFailure = false;
+  let session: Date | null = new Date(Date.now() + 60000);
   database.query = (async (sql: string, values: unknown[]) => {
+    if (sql.startsWith('SELECT expired_at')) {
+      if (sessionFailure) throw new ServiceUnavailableException('Database unavailable');
+      return { rows: session ? [{ expired_at: session }] : [] };
+    }
     called++;
     assert.match(sql, /dbo\.getrates\(\$1::citext/);
     assert.deepEqual(values, ["USD'; SELECT 1; --"]);
@@ -34,6 +40,14 @@ test('rates requires a logged-in token and preserves the response envelope', asy
     assert.equal((await call('x'.repeat(40))).json().code, 'SYS003');
     assert.equal((await call(sign(base))).json().code, 'SYS030');
     assert.equal((await call(sign({ ...base, expiredAt: new Date(Date.now() - 1000).toISOString(), user: { user_name: 'fixture' } }))).json().code, 'SYS004');
+    session = null;
+    assert.equal((await call(loggedIn)).json().code, 'SYS003');
+    session = new Date(Date.now() - 1000);
+    assert.equal((await call(loggedIn)).json().code, 'SYS004');
+    session = new Date(Date.now() + 60000);
+    sessionFailure = true;
+    assert.equal((await call(loggedIn)).statusCode, 503);
+    sessionFailure = false;
     assert.equal((await call(loggedIn, {})).json().code, 'VALIDATE001');
     assert.equal((await call(loggedIn, { ma_nt: 123 })).json().code, 'VALIDATE002');
     assert.equal(called, 0);

@@ -1,13 +1,15 @@
 # OpenAPI và Postman cho AWA Next
 
-`openapi.json` được sinh từ controller NestJS và metadata Swagger. `awa-next.postman_collection.json` được sinh từ OpenAPI đó, hiện gồm sáu route: health, get-token, check-token, login, lấy tỷ giá và tìm danh mục tiền tệ. Những chức năng chưa migrate không xuất hiện trong collection.
+`openapi.json` được sinh từ controller NestJS và metadata Swagger. `awa-next.postman_collection.json` được sinh từ OpenAPI đó, hiện gồm tám route: health, get-token, check-token, login, lấy tỷ giá, tìm danh mục và dropdown tiền tệ, và tìm danh mục đơn vị. Những chức năng chưa migrate không xuất hiện trong collection.
 
 ## Sử dụng
 
 1. Import `awa-next.postman_collection.json` trong Postman.
 2. Thiết lập `baseUrl` và các biến `secret`, `username`, `password`, `division` trong Postman theo môi trường thử. Không commit hoặc xuất collection kèm credential thật. Secret phải trùng cấu hình auth đang chạy; tài khoản cũ còn cần secret tương thích để đọc mật khẩu cũ.
 3. Gọi `GET /auth/get-token`, sau đó `PUT /user/login`. Script trong collection lưu token thành biến collection khi response JSON có `code: 200`; `PUT /auth/check-token` cũng cập nhật token. Tránh định nghĩa một biến `token` khác có phạm vi ưu tiên cao hơn che biến collection.
-4. Body login và check-token dùng biến mẫu; sau login có thể gọi `PUT /system/get-rates` hoặc `PUT /k012050/currency-list` bằng token đã lưu. Các tham số query tương đương được tắt mặc định; ưu tiên body qua HTTPS. Lỗi nghiệp vụ có thể có HTTP 200, cần kiểm tra `code` trong JSON.
+4. Body login và check-token dùng biến mẫu; sau login có thể gọi các route tiền tệ và `PUT /k012051/unit-list` bằng token đã lưu. Các tham số query tương đương được tắt mặc định; ưu tiên body qua HTTPS. Lỗi nghiệp vụ có thể có HTTP 200, cần kiểm tra `code` trong JSON.
+
+Theo quyết định tạm thời của người dùng, `PUT /k012051/unit-list` cho phép người đã đăng nhập xem **tất cả đơn vị**, không giới hạn theo đơn vị được gán. Cần xác nhận lại phạm vi và phân quyền trước production; kết quả mặc định có thể gồm các trường thông tin đơn vị.
 
 Các route auth chỉ hoạt động khi có `LEGACY_AUTH_SECRET` và các bảng phiên/hash tương ứng trong database được cấu hình. Hai script SQL trong `sql/` chưa được áp dụng tự động; không chạy lên database khi chưa xác nhận đúng môi trường và quyền. Xem README dự án và PROGRESS trước khi kiểm thử ghi.
 
