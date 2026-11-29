@@ -32,6 +32,24 @@
         ]
       }
     },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Có thể thực hiện truy vấn PostgreSQL đơn giản."
+          },
+          "503": {
+            "description": "Database chưa cấu hình hoặc không khả dụng."
+          }
+        },
+        "summary": "Kiểm tra kết nối PostgreSQL",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
     "/auth/get-token": {
       "get": {
         "description": "Cần secret tương thích với backend cũ. Lỗi nghiệp vụ trả HTTP 200 với code khác 200.",
@@ -63,7 +81,7 @@
     },
     "/auth/check-token": {
       "put": {
-        "description": "Token có thể truyền trong JSON body hoặc query.",
+        "description": "Token có thể truyền trong JSON body hoặc query. Phiên phải còn hạn; token mới không vượt quá hạn phiên.",
         "operationId": "AuthController_checkToken",
         "parameters": [
           {
@@ -106,10 +124,39 @@
             "description": "Token mới trong data.token hoặc lỗi nghiệp vụ."
           },
           "503": {
-            "description": "Chưa cấu hình auth."
+            "description": "Chưa cấu hình auth hoặc database không khả dụng."
           }
         },
         "summary": "Kiểm tra và làm mới token",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/auth/logout": {
+      "put": {
+        "description": "Thu hồi phiên tương ứng token; các token cùng phiên không còn dùng được.",
+        "operationId": "AuthController_logout",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token của phiên cần thu hồi.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thu hồi thành công hoặc lỗi nghiệp vụ."
+          },
+          "503": {
+            "description": "Chưa cấu hình auth hoặc database không khả dụng."
+          }
+        },
+        "summary": "Thu hồi phiên hiện tại",
         "tags": [
           "Authentication"
         ]
@@ -397,6 +444,2478 @@
         "summary": "Tìm danh mục đơn vị",
         "tags": [
           "Units"
+        ]
+      }
+    },
+    "/dropdown/dmnt": {
+      "get": {
+        "operationId": "DropdownController_currencies",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách tiền tệ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách tiền tệ cho dropdown",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmdvcs": {
+      "get": {
+        "description": "Người đã đăng nhập tạm thời được xem tất cả đơn vị.",
+        "operationId": "DropdownController_units",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách đơn vị."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách đơn vị cho dropdown",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/units-dvt": {
+      "get": {
+        "operationId": "DropdownController_measurements",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách đơn vị tính."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách đơn vị tính cho dropdown",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmnhkh": {
+      "get": {
+        "operationId": "DropdownController_customerGroups",
+        "parameters": [
+          {
+            "name": "loai_nh",
+            "required": false,
+            "in": "query",
+            "description": "Số nguyên lọc loại nhóm.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách nhóm khách hàng."
+          },
+          "400": {
+            "description": "Tham số không hợp lệ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách nhóm khách hàng",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmphi": {
+      "get": {
+        "operationId": "DropdownController_expenses",
+        "parameters": [
+          {
+            "name": "ma_phi",
+            "required": false,
+            "in": "query",
+            "description": "Mã phí cần lọc.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách khoản phí."
+          },
+          "400": {
+            "description": "Tham số không hợp lệ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách khoản phí",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/units": {
+      "get": {
+        "operationId": "DropdownController_allUnits",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách đơn vị."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách đơn vị",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/accounts": {
+      "get": {
+        "operationId": "DropdownController_accounts",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách tài khoản."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách tài khoản",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/materials": {
+      "get": {
+        "operationId": "DropdownController_materials",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách vật tư."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách vật tư",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/materials-type": {
+      "get": {
+        "operationId": "DropdownController_materialTypes",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách loại vật tư."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách loại vật tư",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/pp-tk": {
+      "get": {
+        "operationId": "DropdownController_pricingMethods",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách phương pháp."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách phương pháp tính giá",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/taxs": {
+      "get": {
+        "operationId": "DropdownController_taxes",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách thuế."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách thuế",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/lots": {
+      "get": {
+        "operationId": "DropdownController_lots",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách kho."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách kho hoạt động",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmkieukh": {
+      "get": {
+        "operationId": "DropdownController_depreciationTypes",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách kiểu khấu hao."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách kiểu khấu hao",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmnhomts": {
+      "get": {
+        "operationId": "DropdownController_assetGroups",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách nhóm tài sản."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách nhóm tài sản",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmplts": {
+      "get": {
+        "operationId": "DropdownController_assetCategories",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách phân loại tài sản."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách phân loại tài sản",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmbp": {
+      "get": {
+        "operationId": "DropdownController_departments",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách bộ phận."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách bộ phận",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmcachhs": {
+      "get": {
+        "operationId": "DropdownController_accountingMethods",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách cách hạch toán."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách cách hạch toán",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmcachpb": {
+      "get": {
+        "operationId": "DropdownController_allocationMethods",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách cách phân bổ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách cách phân bổ",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmdtpb": {
+      "get": {
+        "operationId": "DropdownController_allocationObjects",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách đối tượng phân bổ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách đối tượng phân bổ",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmnv": {
+      "get": {
+        "operationId": "DropdownController_employees",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách nhân viên."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách nhân viên",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmplcc": {
+      "get": {
+        "operationId": "DropdownController_toolCategories",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách phân loại công cụ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách phân loại công cụ",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmtgcc": {
+      "get": {
+        "operationId": "DropdownController_toolChanges",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách tăng giảm công cụ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách tăng giảm công cụ",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmkieupb": {
+      "get": {
+        "operationId": "DropdownController_allocationTypes",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách kiểu phân bổ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách kiểu phân bổ",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmthck": {
+      "get": {
+        "operationId": "DropdownController_discountTerms",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách điều khoản chiết khấu."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách điều khoản chiết khấu",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmthue30": {
+      "get": {
+        "operationId": "DropdownController_taxRates",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách thuế suất."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách thuế suất",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmms": {
+      "get": {
+        "operationId": "DropdownController_forms",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách mẫu số."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách mẫu số",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmhd": {
+      "get": {
+        "operationId": "DropdownController_contracts",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách hợp đồng."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách hợp đồng",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmcc": {
+      "get": {
+        "operationId": "DropdownController_tools",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách công cụ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách công cụ",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmnhphi": {
+      "get": {
+        "operationId": "DropdownController_expenseGroups",
+        "parameters": [
+          {
+            "name": "loai_nh",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách nhóm phí."
+          },
+          "400": {
+            "description": "Tham số không hợp lệ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách nhóm phí",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmnhthue": {
+      "get": {
+        "operationId": "DropdownController_taxGroups",
+        "parameters": [
+          {
+            "name": "ma_nh",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách nhóm thuế."
+          },
+          "400": {
+            "description": "Tham số không hợp lệ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách nhóm thuế",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmnhomcc": {
+      "get": {
+        "description": "Bỏ qua loai_nh vì cột không có trong database hiện tại.",
+        "operationId": "DropdownController_toolGroups",
+        "parameters": [
+          {
+            "name": "loai_nh",
+            "required": false,
+            "in": "query",
+            "description": "Được bỏ qua.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách nhóm công cụ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách nhóm công cụ",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/lotgroups-by-loai-nh": {
+      "get": {
+        "operationId": "DropdownController_lotGroups",
+        "parameters": [
+          {
+            "name": "loai_nh",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách nhóm lô."
+          },
+          "400": {
+            "description": "Tham số không hợp lệ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách nhóm lô theo loại",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmtktggs": {
+      "get": {
+        "operationId": "DropdownController_revaluationAccounts",
+        "parameters": [
+          {
+            "name": "form_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách loại chênh lệch."
+          },
+          "400": {
+            "description": "Tham số không hợp lệ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách loại chênh lệch theo biểu mẫu",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmhd-magd1": {
+      "get": {
+        "operationId": "ScopedDropdownController_payments",
+        "parameters": [
+          {
+            "name": "stt_rec",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_nt",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_kh",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách thanh toán."
+          },
+          "403": {
+            "description": "Không có quyền đơn vị."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách thanh toán theo chứng từ",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmdtpbck": {
+      "get": {
+        "operationId": "ScopedDropdownController_allocation",
+        "parameters": [
+          {
+            "name": "doi_tuong",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách đối tượng phân bổ."
+          },
+          "403": {
+            "description": "Không có quyền đơn vị."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách đối tượng phân bổ chiết khấu",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmts": {
+      "get": {
+        "operationId": "ScopedDropdownController_assetsSummary",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách tài sản."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách tài sản theo đơn vị được phân quyền",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmnhtk0": {
+      "get": {
+        "operationId": "ScopedDropdownController_accountGroups",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách nhóm tài khoản."
+          },
+          "403": {
+            "description": "Không thể xác định phạm vi đơn vị."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách nhóm tài khoản",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/dmqdvt-by-ma-vt": {
+      "get": {
+        "operationId": "ScopedDropdownController_conversions",
+        "parameters": [
+          {
+            "name": "ma_vt",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách quy đổi đơn vị tính."
+          },
+          "403": {
+            "description": "Không thể xác định phạm vi đơn vị."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách quy đổi đơn vị tính theo vật tư",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmbpts": {
+      "get": {
+        "operationId": "ScopedDropdownController_assets",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách bộ phận tài sản."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách bộ phận tài sản theo đơn vị được phân quyền",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmbpcc": {
+      "get": {
+        "operationId": "ScopedDropdownController_tools",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách bộ phận công cụ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách bộ phận công cụ theo đơn vị được phân quyền",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmts0": {
+      "get": {
+        "operationId": "ScopedDropdownController_assetList",
+        "parameters": [
+          {
+            "name": "kieu_kh",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách tài sản."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách tài sản theo đơn vị được phân quyền",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmcc0": {
+      "get": {
+        "operationId": "ScopedDropdownController_toolList",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách công cụ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Danh sách công cụ theo đơn vị được phân quyền",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/dmlot": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra0",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown dmlot",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/dmlotxuat": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra1",
+        "parameters": [
+          {
+            "name": "ma_kho",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_vt",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown dmlotxuat",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmvv": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra2",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "su_dung",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmvv",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmkh": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra3",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmkh",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmvt": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra4",
+        "parameters": [
+          {
+            "name": "form_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "loai_vt",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "gia_ton",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vt_ton_kho",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmvt",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmkho": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra5",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmkho",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmbpht": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra6",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmbpht",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmtd4": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra7",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmtd4",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmhdm": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra8",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmhdm",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-lsxph": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra9",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-lsxph",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmku": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra10",
+        "parameters": [
+          {
+            "name": "status1",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmku",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmtd": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra11",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmtd",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmtd2": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra12",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmtd2",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmtd3": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra13",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmtd3",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmtgts": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra14",
+        "parameters": [
+          {
+            "name": "loai_tg_ts",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmtgts",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmmauhd30": {
+      "get": {
+        "operationId": "ScopedDropdownController_extra15",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmmauhd30",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmqs": {
+      "get": {
+        "operationId": "ScopedDropdownController_formRoute0",
+        "parameters": [
+          {
+            "name": "form_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_cts",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmqs",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/warehouse-by-form-id": {
+      "get": {
+        "operationId": "ScopedDropdownController_formRoute1",
+        "parameters": [
+          {
+            "name": "form_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown warehouse-by-form-id",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/materials-by-form-id": {
+      "get": {
+        "operationId": "ScopedDropdownController_formRoute2",
+        "parameters": [
+          {
+            "name": "form_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown materials-by-form-id",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmmagd": {
+      "get": {
+        "operationId": "ScopedDropdownController_formRoute3",
+        "parameters": [
+          {
+            "name": "form_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_ct",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_gd",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmmagd",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmtk": {
+      "get": {
+        "operationId": "ScopedDropdownController_formRoute4",
+        "parameters": [
+          {
+            "name": "form_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "loai_tk",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tk_cn",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmtk",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmPost": {
+      "get": {
+        "operationId": "ScopedDropdownController_formRoute5",
+        "parameters": [
+          {
+            "name": "form_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "has_all",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_ct",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmPost",
+        "tags": [
+          "Dropdown"
+        ]
+      }
+    },
+    "/dropdown/get-dmhd-search": {
+      "get": {
+        "operationId": "ScopedDropdownController_formRoute6",
+        "parameters": [
+          {
+            "name": "form_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_dvcs",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dropdown rows."
+          },
+          "403": {
+            "description": "Division scope cannot be verified."
+          },
+          "503": {
+            "description": "Database unavailable."
+          }
+        },
+        "summary": "Dropdown get-dmhd-search",
+        "tags": [
+          "Dropdown"
         ]
       }
     }

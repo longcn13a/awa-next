@@ -33,9 +33,30 @@ export class AuthRepository {
     return result.rows[0]?.expired_at;
   }
 
+  async isActiveUser(id: number, username: string): Promise<boolean> {
+    const result = await this.database.query<{ user_id: number }>(
+      "SELECT user_id FROM dbo.userinfo WHERE user_id = $1 AND user_name = $2 AND COALESCE(trang_thai, '1') = '1'", [id, username],
+    );
+    return result.rows.length === 1;
+  }
+
+  async findDivisionScope(id: number, username: string): Promise<{ is_admin: string | number | null; ma_dvcs: string | null } | undefined> {
+    const result = await this.database.query<{ is_admin: string | number | null; ma_dvcs: string | null }>(
+      "SELECT is_admin, ma_dvcs FROM dbo.userinfo WHERE user_id = $1 AND user_name = $2 AND COALESCE(trang_thai, '1') = '1'", [id, username],
+    );
+    return result.rows[0];
+  }
+
+  async deleteSession(id: number): Promise<boolean> {
+    const result = await this.database.query<{ id: number }>(
+      'DELETE FROM dbo.awa_auth_sessions WHERE id = $1 RETURNING id', [id],
+    );
+    return result.rows.length === 1;
+  }
+
   private async updateSession(executor: DatabaseExecutor, id: number, now: Date, expires: Date): Promise<Session | undefined> {
     const result = await executor.query<Session>(
-      'UPDATE dbo.awa_auth_sessions SET updated_at = $2, expired_at = $3 WHERE id = $1 RETURNING id, created_at AS "createdAt", updated_at AS "updatedAt", expired_at AS "expiredAt"',
+      'UPDATE dbo.awa_auth_sessions SET updated_at = $2, expired_at = $3 WHERE id = $1 AND expired_at > CURRENT_TIMESTAMP RETURNING id, created_at AS "createdAt", updated_at AS "updatedAt", expired_at AS "expiredAt"',
       [id, now, expires],
     );
     return result.rows[0];

@@ -1,4 +1,4 @@
-import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
 import * as jwt from 'jsonwebtoken';
 import { AuthRepository } from './auth.repository';
@@ -40,6 +40,13 @@ export class AuthService {
     return actual.length === expected.length && timingSafeEqual(actual, expected);
   }
 
+  private async activeUser(user: unknown): Promise<boolean> {
+    if (!user || typeof user !== 'object' || !('user_id' in user) || !('user_name' in user) ||
+        !Number.isSafeInteger(user.user_id) || (user.user_id as number) < 1 ||
+        typeof user.user_name !== 'string' || !user.user_name) return false;
+    return this.repository.isActiveUser(user.user_id as number, user.user_name);
+  }
+
   async authorizeUser(token: unknown): Promise<LegacyError | undefined> {
     if (typeof token !== 'string' || token.length < 30) return error('SYS002', 'Authentication token is required');
     const data = this.verify(token);
@@ -55,7 +62,20 @@ export class AuthService {
     if (!sessionExpiry) return badToken();
     if (!(sessionExpiry instanceof Date) || !Number.isFinite(sessionExpiry.getTime())) return badToken();
     if (sessionExpiry.getTime() <= Date.now()) return error('SYS004', 'Authentication token is expired');
+    if (!await this.activeUser(user)) return error('SYS030', 'There is not enough permission to access. Please login.');
     return undefined;
+  }
+
+  async divisionScope(token: unknown): Promise<{ admin: boolean; units: string[] }> {
+    const failure = await this.authorizeUser(token);
+    if (failure) throw new ForbiddenException('Access denied');
+    const data = this.verify(token);
+    const user: unknown = data?.user;
+    if (!user || typeof user !== 'object' || !('user_id' in user) || !('user_name' in user) ||
+        !Number.isSafeInteger(user.user_id) || typeof user.user_name !== 'string') throw new ForbiddenException('Access denied');
+    const scope = await this.repository.findDivisionScope(user.user_id as number, user.user_name);
+    if (!scope) throw new ForbiddenException('Access denied');
+    return { admin: Number(scope.is_admin) === 1, units: (scope.ma_dvcs ?? '').split(',').map(unit => unit.trim()).filter(Boolean) };
   }
 
   async getToken(secret: unknown): Promise<object> {
@@ -71,16 +91,34 @@ export class AuthService {
     if (typeof token !== 'string' || token.length < 30) return error('AUTH001', 'The token is required');
     const data = this.verify(token);
     if (!data) return badToken();
+    const expiry = typeof data.expiredAt === 'string' ? Date.parse(data.expiredAt) : NaN;
+    if (!Number.isFinite(expiry)) return badToken();
+    if (expiry <= Date.now()) return error('SYS004', 'Authentication token is expired');
+    const sessionExpiry = await this.repository.findSessionExpiry(data.id);
+    if (!(sessionExpiry instanceof Date) || !Number.isFinite(sessionExpiry.getTime())) return badToken();
+    if (sessionExpiry.getTime() <= Date.now()) return error('SYS004', 'Authentication token is expired');
+    if (data.user !== undefined && !await this.activeUser(data.user)) return error('SYS030', 'There is not enough permission to access. Please login.');
     delete data.iat;
     delete data.exp;
-    data.expiredAt = new Date(Date.now() + 10 * 86400000);
+    data.expiredAt = sessionExpiry;
     return { code: 200, message: '', data: { token: this.sign(data) } };
+  }
+
+  async logout(token: unknown): Promise<object> {
+    if (typeof token !== 'string' || token.length < 30) return error('SYS002', 'Authentication token is required');
+    const data = this.verify(token);
+    if (!data) return badToken();
+    if (!await this.repository.deleteSession(data.id)) return badToken();
+    return { code: 200, message: '', data: null };
   }
 
   async login(token: unknown, params: Record<string, unknown>): Promise<object> {
     if (typeof token !== 'string' || token.length < 30) return error('SYS002', 'Authentication token is required');
     const auth = this.verify(token);
     if (!auth) return badToken();
+    const expiry = typeof auth.expiredAt === 'string' ? Date.parse(auth.expiredAt) : NaN;
+    if (!Number.isFinite(expiry)) return badToken();
+    if (expiry <= Date.now()) return error('SYS004', 'Authentication token is expired');
     const { username, password, division } = params;
     if (typeof username !== 'string' || !username || username.length > 1024) return error('USER001', 'Username is required');
     if (typeof password !== 'string' || !password || password.length > 4096) return error('USER002', 'Password is required');

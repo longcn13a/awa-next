@@ -15,15 +15,22 @@ export class AuthController {
   getToken(@Headers('secret') secret: unknown): Promise<object> { return this.auth.getToken(secret); }
 
   @Put('auth/check-token')
-  @ApiOperation({ summary: 'Kiểm tra và làm mới token', description: 'Token có thể truyền trong JSON body hoặc query.' })
+  @ApiOperation({ summary: 'Kiểm tra và làm mới token', description: 'Token có thể truyền trong JSON body hoặc query. Phiên phải còn hạn; token mới không vượt quá hạn phiên.' })
   @ApiHeader({ name: 'secret', required: true, description: 'Secret xác thực.' })
   @ApiQuery({ name: 'token', required: false, type: String, description: 'Thay cho token trong body.' })
   @ApiBody({ required: false, schema: { type: 'object', properties: { token: { type: 'string', example: '{{token}}' } } } })
   @ApiResponse({ status: 200, description: 'Token mới trong data.token hoặc lỗi nghiệp vụ.' })
-  @ApiResponse({ status: 503, description: 'Chưa cấu hình auth.' })
+  @ApiResponse({ status: 503, description: 'Chưa cấu hình auth hoặc database không khả dụng.' })
   checkToken(@Headers('secret') secret: unknown, @Body() body: Record<string, unknown> | undefined, @Query() query: Record<string, unknown>): Promise<object> {
     return this.auth.checkToken(secret, { ...query, ...body }.token);
   }
+
+  @Put('auth/logout')
+  @ApiOperation({ summary: 'Thu hồi phiên hiện tại', description: 'Thu hồi phiên tương ứng token; các token cùng phiên không còn dùng được.' })
+  @ApiHeader({ name: 'token', required: true, description: 'Token của phiên cần thu hồi.' })
+  @ApiResponse({ status: 200, description: 'Thu hồi thành công hoặc lỗi nghiệp vụ.' })
+  @ApiResponse({ status: 503, description: 'Chưa cấu hình auth hoặc database không khả dụng.' })
+  logout(@Headers('token') token: unknown): Promise<object> { return this.auth.logout(token); }
 
   @Put('user/login')
   @ApiOperation({ summary: 'Đăng nhập', description: 'Nhận token khởi tạo trong header. Tham số có thể truyền trong JSON body hoặc query.' })

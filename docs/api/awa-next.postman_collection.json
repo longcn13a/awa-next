@@ -58,6 +58,26 @@
       "response": []
     },
     {
+      "name": "GET /health/ready",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health/ready",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health",
+            "ready"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
       "name": "GET /auth/get-token",
       "request": {
         "method": "GET",
@@ -134,7 +154,7 @@
             }
           ]
         },
-        "description": "Token có thể truyền trong JSON body hoặc query.",
+        "description": "Token có thể truyền trong JSON body hoặc query. Phiên phải còn hạn; token mới không vượt quá hạn phiên.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"token\": \"{{token}}\"\n}",
@@ -161,6 +181,33 @@
           }
         }
       ]
+    },
+    {
+      "name": "PUT /auth/logout",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": "Token của phiên cần thu hồi."
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "logout"
+          ],
+          "query": []
+        },
+        "description": "Thu hồi phiên tương ứng token; các token cùng phiên không còn dùng được."
+      },
+      "response": []
     },
     {
       "name": "PUT /user/login",
@@ -391,6 +438,2254 @@
             }
           }
         }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/dmnt",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": "Token sau đăng nhập."
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/dmnt",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "dmnt"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmdvcs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": "Token sau đăng nhập."
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmdvcs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmdvcs"
+          ],
+          "query": []
+        },
+        "description": "Người đã đăng nhập tạm thời được xem tất cả đơn vị."
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/units-dvt",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": "Token sau đăng nhập."
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/units-dvt",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "units-dvt"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmnhkh",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": "Token sau đăng nhập."
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmnhkh",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmnhkh"
+          ],
+          "query": [
+            {
+              "key": "loai_nh",
+              "value": "0",
+              "disabled": true,
+              "description": "Số nguyên lọc loại nhóm."
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmphi",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": "Token sau đăng nhập."
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmphi",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmphi"
+          ],
+          "query": [
+            {
+              "key": "ma_phi",
+              "value": "",
+              "disabled": true,
+              "description": "Mã phí cần lọc."
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/units",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/units",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "units"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/accounts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/accounts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "accounts"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/materials",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/materials",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "materials"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/materials-type",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/materials-type",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "materials-type"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/pp-tk",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/pp-tk",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "pp-tk"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/taxs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/taxs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "taxs"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/lots",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/lots",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "lots"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmkieukh",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmkieukh",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmkieukh"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmnhomts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmnhomts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmnhomts"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmplts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmplts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmplts"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmbp",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmbp",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmbp"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmcachhs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmcachhs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmcachhs"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmcachpb",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmcachpb",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmcachpb"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmdtpb",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmdtpb",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmdtpb"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmnv",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmnv",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmnv"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmplcc",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmplcc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmplcc"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmtgcc",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmtgcc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmtgcc"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmkieupb",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmkieupb",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmkieupb"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmthck",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmthck",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmthck"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmthue30",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmthue30",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmthue30"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmms",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmms",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmms"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmhd",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmhd",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmhd"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmcc",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmcc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmcc"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmnhphi",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmnhphi",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmnhphi"
+          ],
+          "query": [
+            {
+              "key": "loai_nh",
+              "value": "0",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmnhthue",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmnhthue",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmnhthue"
+          ],
+          "query": [
+            {
+              "key": "ma_nh",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmnhomcc",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmnhomcc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmnhomcc"
+          ],
+          "query": [
+            {
+              "key": "loai_nh",
+              "value": "",
+              "disabled": true,
+              "description": "Được bỏ qua."
+            }
+          ]
+        },
+        "description": "Bỏ qua loai_nh vì cột không có trong database hiện tại."
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/lotgroups-by-loai-nh",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/lotgroups-by-loai-nh?loai_nh=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "lotgroups-by-loai-nh"
+          ],
+          "query": [
+            {
+              "key": "loai_nh",
+              "value": "0",
+              "disabled": false,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmtktggs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmtktggs?form_id=",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmtktggs"
+          ],
+          "query": [
+            {
+              "key": "form_id",
+              "value": "",
+              "disabled": false,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmhd-magd1",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmhd-magd1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmhd-magd1"
+          ],
+          "query": [
+            {
+              "key": "stt_rec",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_nt",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_kh",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmdtpbck",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmdtpbck",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmdtpbck"
+          ],
+          "query": [
+            {
+              "key": "doi_tuong",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmts"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmnhtk0",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmnhtk0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmnhtk0"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/dmqdvt-by-ma-vt",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/dmqdvt-by-ma-vt",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "dmqdvt-by-ma-vt"
+          ],
+          "query": [
+            {
+              "key": "ma_vt",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmbpts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmbpts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmbpts"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmbpcc",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmbpcc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmbpcc"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmts0",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmts0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmts0"
+          ],
+          "query": [
+            {
+              "key": "kieu_kh",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmcc0",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmcc0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmcc0"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/dmlot",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/dmlot",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "dmlot"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/dmlotxuat",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/dmlotxuat",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "dmlotxuat"
+          ],
+          "query": [
+            {
+              "key": "ma_kho",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_vt",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmvv",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmvv",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmvv"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "su_dung",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmkh",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmkh",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmkh"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmvt",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmvt",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmvt"
+          ],
+          "query": [
+            {
+              "key": "form_id",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "loai_vt",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "gia_ton",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "vt_ton_kho",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmkho",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmkho",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmkho"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmbpht",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmbpht",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmbpht"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmtd4",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmtd4",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmtd4"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmhdm",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmhdm",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmhdm"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-lsxph",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-lsxph",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-lsxph"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmku",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmku",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmku"
+          ],
+          "query": [
+            {
+              "key": "status1",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmtd",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmtd",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmtd"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmtd2",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmtd2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmtd2"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmtd3",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmtd3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmtd3"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmtgts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmtgts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmtgts"
+          ],
+          "query": [
+            {
+              "key": "loai_tg_ts",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmmauhd30",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmmauhd30",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmmauhd30"
+          ],
+          "query": [
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmqs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmqs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmqs"
+          ],
+          "query": [
+            {
+              "key": "form_id",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_cts",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/warehouse-by-form-id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/warehouse-by-form-id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "warehouse-by-form-id"
+          ],
+          "query": [
+            {
+              "key": "form_id",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/materials-by-form-id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/materials-by-form-id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "materials-by-form-id"
+          ],
+          "query": [
+            {
+              "key": "form_id",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmmagd",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmmagd",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmmagd"
+          ],
+          "query": [
+            {
+              "key": "form_id",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_ct",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_gd",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmtk",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmtk",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmtk"
+          ],
+          "query": [
+            {
+              "key": "form_id",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "loai_tk",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "tk_cn",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmPost",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmPost",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmPost"
+          ],
+          "query": [
+            {
+              "key": "form_id",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "has_all",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_ct",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /dropdown/get-dmhd-search",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": ""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dropdown/get-dmhd-search",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dropdown",
+            "get-dmhd-search"
+          ],
+          "query": [
+            {
+              "key": "form_id",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "ma_dvcs",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            },
+            {
+              "key": "status",
+              "value": "",
+              "disabled": true,
+              "description": ""
+            }
+          ]
+        },
+        "description": ""
       },
       "response": []
     }

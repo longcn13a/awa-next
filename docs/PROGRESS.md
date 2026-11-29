@@ -4,14 +4,14 @@ Cập nhật: 2026-11-29 (Asia/Bangkok). Đây là nguồn trạng thái chính;
 
 | ID | Hạng mục | Trạng thái | Bằng chứng / phần còn thiếu |
 |---|---|---|---|
-| P00 | Xác lập mục tiêu, ranh giới, kế hoạch và bàn giao | Đang làm | Đã tạo bộ tài liệu; cần chủ sản phẩm xác nhận phạm vi và thứ tự nghiệp vụ. |
+| P00 | Xác lập mục tiêu, ranh giới, kế hoạch và bàn giao | Đang làm | Đã tạo bộ tài liệu và sửa đường dẫn đến backend cũ; cần chủ sản phẩm xác nhận phạm vi và thứ tự nghiệp vụ. |
 | P01 | Khởi tạo NestJS | Đang làm | Node 24.22.3/npm 11.19.1 cài cục bộ, có lockfile; `npm run api` build và nạp `.env.local`; typecheck, test, build, audit và HTTP liveness đạt. Chưa có auth hay API nghiệp vụ hoàn chỉnh. |
 | P02 | Kiểm kê API, caller, schema và procedure | Đang làm | Đã lập [danh mục route/policy tĩnh và hồ sơ login](ROUTES_AND_LOGIN.md): 858 route tường minh, 261 mapping. Chưa xác minh route/policy runtime, caller ngoài workspace, schema/procedure hay contract DB. |
-| P03 | Kiến trúc, hợp đồng API và quy tắc dữ liệu | Đang làm | Có [định hướng module và giảm lặp](ARCHITECTURE_MIGRATION.md), repository auth/tỷ giá/danh mục và OpenAPI tám route; còn cần decimal, cơ chế chuyển đổi và kiểm thử contract theo từng luồng. |
-| P04 | Nền tảng bảo mật, cấu hình, logging và DB | Đang làm | Có pool, transaction và guard kiểm tra JWT/phiên còn hạn cho route được bảo vệ; chưa có logout, kiểm tra trạng thái user mỗi request, phân quyền đầy đủ, readiness hay review bảo mật. |
+| P03 | Kiến trúc, hợp đồng API và quy tắc dữ liệu | Đang làm | Có [định hướng module và giảm lặp](ARCHITECTURE_MIGRATION.md), repository auth/tỷ giá/danh mục và OpenAPI 75 route; còn cần decimal và cơ chế chuyển đổi. |
+| P04 | Nền tảng bảo mật, cấu hình, logging và DB | Đang làm | Guard kiểm tra JWT, phiên và trạng thái user; logout theo phiên, check-token và readiness PostgreSQL; test mock và PostgreSQL thử riêng đạt. Chưa có thu hồi theo user, phân quyền đầy đủ hay review bảo mật. |
 | P05 | Kiểm thử, CI, quan sát và môi trường | Đang làm | PostgreSQL 18.7 thử nghiệm riêng tại localhost; kiểm tra kết nối, bảng tạm và rollback đạt. Chưa có schema/routine nghiệp vụ, CI hay đối chiếu dữ liệu. |
 | P06 | Pilot một luồng end-to-end | Đang làm | `PUT /system/get-rates` đã nối guard/HTTP/DB; test mock và PostgreSQL cục bộ với function giả đạt, EXPLAIN function DB cấu hình đạt. Chưa đối chiếu tỷ giá hoặc function thật trên dữ liệu đại diện. |
-| P07 | Danh mục và hệ thống | Đang làm | Đã chuyển tìm danh mục/dropdown tiền tệ và tìm danh mục đơn vị; test mock và PostgreSQL cục bộ đạt. Quyết định tạm: user đăng nhập xem tất cả đơn vị; chưa đối chiếu dữ liệu đại diện hoặc quyền chức năng. |
+| P07 | Danh mục và hệ thống | Đang làm | [Kiểm kê dropdown](DROPDOWN_INVENTORY.md): 65/65 route tường minh đã nối; test mock và PostgreSQL riêng với fixture đạt. [Phạm vi đơn vị](DROPDOWN_SCOPE.md) áp dụng cho 32 route mới; chưa nghiệm thu procedure thật, quyền chức năng và 33 route trước đó. |
 | P08 | Người dùng và quyền | Đang làm | Login nâng cấp dần mật khẩu sang Argon2id trong bảng riêng, có test mock và PostgreSQL cục bộ; cột mã hóa cũ vẫn tồn tại. Người dùng đã tạo hai bảng trong `dbo`; chưa kiểm thử ghi/auth thật trên DB cấu hình. |
 | P09 | Chứng từ/kế toán/tài chính | Chưa làm | Chưa đối chiếu chức năng, procedure hoặc dữ liệu. |
 | P10 | Mua/bán/công nợ/thuế | Chưa làm | Phân loại nghiệp vụ mới là giả thuyết, cần xác nhận. |
@@ -22,14 +22,18 @@ Cập nhật: 2026-11-29 (Asia/Bangkok). Đây là nguồn trạng thái chính;
 
 ## Ưu tiên session tiếp theo
 
-1. Khởi động lại API để dùng schema `dbo`; xác nhận môi trường và secret tương thích trước khi kiểm thử auth thật hoặc mở cho client.
-2. Hoàn thiện phân quyền theo chức năng/đơn vị, logout/thu hồi phiên và kiểm thử giao dịch bổ sung; guard chỉ yêu cầu token và phiên còn hạn.
-3. Đối chiếu các API tiền tệ/đơn vị trên dữ liệu thử được phép; đánh giá lại phạm vi xem tất cả đơn vị trước production và tiếp tục migrate từng lát cắt.
+1. Xác định tiến trình đang nghe cổng 3000 trước khi khởi động lại API để dùng schema `dbo`; xác nhận secret và môi trường trước khi kiểm thử auth thật hoặc mở cho client.
+2. Thiết kế thu hồi theo user và phân quyền theo chức năng/đơn vị; kiểm thử an toàn trước khi áp dụng schema mới.
+3. Tiếp tục migrate từng lát cắt; đánh giá lại phạm vi xem tất cả đơn vị trước production.
 
 ## Chặn / quyết định mở
 
 - `.env.local` trỏ tới PostgreSQL 17.11; người dùng đã tạo bảng phiên/hash trong `dbo`. Đã kiểm tra metadata, quyền và `EXPLAIN`; đã cập nhật tài khoản quản trị theo xác nhận, chưa đối chiếu dữ liệu nghiệp vụ. PostgreSQL 18 cục bộ riêng dùng cho kiểm thử ghi tự động.
-- `LEGACY_AUTH_SECRET` đã được tạo ngẫu nhiên trong `.env.local` theo yêu cầu; chưa xác nhận trùng secret backend cũ, nên chưa thể dùng để giải mã mật khẩu cũ hoặc xác minh token cũ nếu hai giá trị khác nhau.
+- `LEGACY_AUTH_SECRET` trong `.env.local` khác giá trị khai báo trong `awa-be/config/local.js`; chưa xác định cấu hình backend cũ thực sự đang chạy. Chưa thể khẳng định tương thích giải mã mật khẩu hoặc xác minh token cũ.
+- Quyền DELETE trên bảng phiên đã được xác nhận qua metadata cho tài khoản DB cấu hình; chưa thử logout ghi trên DB đó. Phiên không gắn user trong DB nên chưa thu hồi hàng loạt theo user; chưa kiểm thử đồng thời logout với request đang chạy. Nếu tài khoản được mở khóa hoặc đổi lại tên cũ trước khi phiên hết hạn, token cũ có thể hoạt động lại.
+- Nhiều dropdown trả mọi cột và không giới hạn số dòng, bao gồm view nhân viên có thể chứa dữ liệu nhạy cảm; chưa có phân quyền chức năng/đơn vị hoặc kiểm thử tải. Numeric chuyển sang JS number theo các service liên quan chưa có đảm bảo precision. Không mở cho người dùng production trước khi xử lý quyền, phạm vi dữ liệu và giới hạn.
+- Theo chỉ đạo người dùng, dropdown `get-dmnhomcc` bỏ qua `loai_nh` vì cột không tồn tại trong bảng cấu hình; kết quả không được lọc theo loại, cần tính đến phạm vi dữ liệu khi sử dụng.
+- Người dùng chọn user thường chỉ xem đơn vị được gán, admin xem tất cả cho 32 dropdown còn lại. Các view thiếu cột đơn vị chỉ cho admin truy cập; 33 dropdown trước đó chưa áp dụng phạm vi này, và hai procedure chỉ được kiểm thử bằng fixture giả. Xem [quyết định phạm vi](DROPDOWN_SCOPE.md).
 - Đã cập nhật tài khoản quản trị hiện có và hash theo xác nhận của người dùng; chưa thử login thực tế, mật khẩu được chọn yếu và secret có thể không tương thích với backend cũ.
 - Người dùng quyết định **tạm thời cho người đã đăng nhập xem tất cả đơn vị** qua danh mục đơn vị. Chưa lọc theo đơn vị được gán; cần rà lại quyền và phạm vi dữ liệu trước production.
 - npm báo cấu hình `python` không được nhận diện và script cài đặt esbuild/argon2 chưa được duyệt, dù native binding và test hiện đạt. `crypto-js` đã ngừng bảo trì và vẫn cần để đọc mật khẩu cũ; hash bổ sung không xóa bản mã có thể giải mã. Cần kế hoạch cutover, đặt lại/nâng cấp mật khẩu còn lại, rate limiting và benchmark Argon2id trước production.

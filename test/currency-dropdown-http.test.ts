@@ -17,6 +17,7 @@ test('active currencies require a live session and return legacy envelope', asyn
   let fail = false;
   db.query = (async (sql: string, values: unknown[]) => {
     if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
+    if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) return { rows: [{ user_id: 1 }] };
     calls++;
     assert.match(sql, /FROM dbo\.dmnt WHERE status = \$1/);
     assert.deepEqual(values, ['1']);
@@ -27,7 +28,7 @@ test('active currencies require a live session and return legacy envelope', asyn
     await app.init();
     const server = app.getHttpAdapter().getInstance();
     await server.ready();
-    const token = jwt.sign({ id: 1, expiredAt: new Date(Date.now() + 60000).toISOString(), user: { user_name: 'fixture' } }, 'fixture-secret@!5#', { expiresIn: '1h' });
+    const token = jwt.sign({ id: 1, expiredAt: new Date(Date.now() + 60000).toISOString(), user: { user_id: 1, user_name: 'fixture' } }, 'fixture-secret@!5#', { expiresIn: '1h' });
     const unauthorized = await server.inject({ method: 'GET', url: '/k010600/currency' });
     assert.equal(unauthorized.json().code, 'SYS002');
     assert.equal(calls, 0);

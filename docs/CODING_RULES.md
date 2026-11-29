@@ -1,6 +1,6 @@
 # Quy tắc coding AWA Next
 
-Áp dụng cho code mới trong `awa-next/`, cùng với chỉ dẫn người dùng, `../AGENTS.md` và `awa-next/AGENTS.md`. Quy tắc là yêu cầu review; các công cụ tự động chỉ được coi là đã áp dụng khi có cấu hình và chạy đạt. Tài liệu này chọn lọc, diễn giải theo dự án, không sao chép nguyên bộ rule bên ngoài. Cập nhật khi có bằng chứng/ADR và ghi thay đổi trong session log.
+Áp dụng cho code mới trong `awa-next/`, cùng với chỉ dẫn người dùng và `../AGENTS.md` của AWA Next. Quy tắc là yêu cầu review; các công cụ tự động chỉ được coi là đã áp dụng khi có cấu hình và chạy đạt. Tài liệu này chọn lọc, diễn giải theo dự án, không sao chép nguyên bộ rule bên ngoài. Cập nhật khi có bằng chứng/ADR và ghi thay đổi trong session log.
 
 ## Kiến trúc và thay đổi
 

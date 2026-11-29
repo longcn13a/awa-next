@@ -2,6 +2,95 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-11-29 — 32 dropdown còn lại và phạm vi đơn vị
+
+- **Phạm vi:** thêm 32 route dropdown còn lại, gồm lọc danh mục, nhánh form và hai procedure dùng cursor. Bảng kiểm kê hiện 65/65 route đã nối. Người dùng xác nhận user thường chỉ xem đơn vị được gán, admin xem tất cả; bỏ qua trường không có trong schema theo chỉ đạo trước.
+- **Thiết kế:** `DROPDOWN_SCOPE.md` mô tả lấy quyền từ DB, so khớp chính xác mã đơn vị và từ chối user thường khi view không có cột đơn vị. Hai procedure dùng transaction và rollback sau khi fetch; rollback lỗi trả 503. Không sửa schema DB cấu hình.
+- **File:** auth service/repository, database service, scoped/procedural dropdown controller/repository, test HTTP/OpenAPI, script integration, OpenAPI/Postman, kiểm kê và tài liệu.
+- **Kiểm thử:** typecheck, build và 15 test đạt; test OpenAPI khẳng định 65 route có mặt. PostgreSQL 18 riêng `awa_auth_test92875` kiểm tra user/admin, đơn vị rỗng, trùng tiền tố, truy cập chéo, các nhánh form, hai procedure giả và rollback thay đổi fixture. Đọc metadata hai procedure thật; EXPLAIN các truy vấn mẫu trên DB cấu hình đạt, không gọi procedure thật hoặc ghi DB đó.
+- **Giới hạn:** route có mặt không đồng nghĩa nghiệm thu production; chưa chạy procedure thật, test tải, precision hoặc đối chiếu dữ liệu. User thường không dùng được các view thiếu cột đơn vị; 33 dropdown trước session này chưa áp dụng quyết định phạm vi mới. Rủi ro SELECT * và phân quyền chức năng còn tồn tại.
+- **Bước tiếp:** rà quyền và phạm vi của 33 route trước đó, xác định giải pháp cho view không có đơn vị, rồi kiểm thử procedure thật trên môi trường thử được phép và rà hiệu năng.
+
+## 2026-11-29 — Bỏ qua cột thiếu và thêm dropdown
+
+- **Phạm vi:** theo chỉ đạo người dùng bỏ qua trường không có, thêm `get-dmnhomcc` bỏ qua filter `loai_nh` thiếu trong DB cấu hình; thêm `lotgroups-by-loai-nh` và `get-dmtktggs`, bảo vệ bằng guard, validate input và bind giá trị. Có 33/65 dropdown đã nối; 32 route còn lại chưa chuyển.
+- **Kiểm thử:** `npm run api:generate`, typecheck, build và 14 test đạt; PostgreSQL 18 riêng `awa_auth_test92869` xác nhận không lọc nhóm công cụ, lọc nhóm lô, nhánh form và status của danh mục chênh lệch. EXPLAIN ba truy vấn đạt trên DB cấu hình, không đọc dữ liệu nghiệp vụ; cụm thử đã dừng. Test OpenAPI ban đầu thất bại do kiểm tra URL chưa tính query bắt buộc, sau khi sửa đã đạt.
+- **File:** dropdown controller, repository, test HTTP/OpenAPI, script integration, OpenAPI/Postman, kiểm kê và tiến độ.
+- **Giới hạn / bước tiếp:** `loai_nh` bị bỏ qua làm phạm vi kết quả rộng hơn; phân quyền chức năng, test tải và 32 route còn lại chưa hoàn thành. Tiếp tục khảo sát filter và procedure các route còn lại.
+
+## 2026-11-29 — Dropdown hợp đồng, công cụ và nhóm phí/thuế
+
+- **Phạm vi:** tiếp tục yêu cầu hoàn thành dropdown; thêm `get-dmhd`, `get-dmcc`, `get-dmnhphi`, `get-dmnhthue`, kiểm tra input, bind filter và bảo vệ bằng guard. Đã nối 30/65 dropdown; 35 route còn lại chưa hoàn tất.
+- **File:** dropdown controller, hai repository, test HTTP, script integration, OpenAPI/Postman, kiểm kê và tiến độ.
+- **Kiểm thử:** `npm run api:generate`, typecheck, build và 14 test đạt; PostgreSQL 18 riêng `awa_auth_test92868` kiểm tra bốn route với fixture. EXPLAIN bốn truy vấn đạt trên DB cấu hình; không đọc dữ liệu nghiệp vụ hoặc ghi DB cấu hình. Cụm thử đã dừng.
+- **Vướng mắc:** EXPLAIN `get-dmnhomcc` có filter thất bại; metadata xác nhận bảng cấu hình không có cột `loai_nh` mà service cũ dùng. Không công bố route này và không đoán thay thế; còn 34 route khác cần khảo sát và triển khai.
+- **Giới hạn / bước tiếp:** chưa có phân quyền chức năng, test tải hoặc xác nhận precision; tiếp tục kiểm tra các route còn lại, đặc biệt phạm vi đơn vị và procedure, đồng thời xác định quy tắc lọc nhóm công cụ.
+
+## 2026-11-29 — Kiểm kê và mở rộng dropdown
+
+- **Phạm vi:** theo yêu cầu hoàn thành toàn bộ dropdown, kiểm kê 65 route tường minh; thêm 21 route truy vấn trực tiếp vào controller/repository, nâng số route đã nối lên 26. Còn 39 route cần chuyển, gồm filter, nhánh biểu mẫu và procedure; xem `docs/DROPDOWN_INVENTORY.md`. Không coi yêu cầu đã hoàn tất.
+- **File:** dropdown controller, `simple-dropdown.repository.ts`, module, test HTTP, script integration, OpenAPI/Postman, kiểm kê và bảng tiến độ. Query tĩnh được chọn theo route, có guard user hoạt động; chuyển numeric theo từng service khi cần.
+- **Kiểm thử:** `npm run api:generate`, typecheck, build và 13 test đạt; PostgreSQL 18 riêng `awa_auth_test92867` với fixture kiểm tra 21 route mới, filter tài khoản/kho và numeric của ba view. EXPLAIN của 20 bảng/view tương ứng đạt trên DB cấu hình, không đọc dữ liệu nghiệp vụ hay ghi DB đó.
+- **Giới hạn:** nhiều route trả `SELECT *` và không giới hạn số dòng; view nhân viên có thể chứa dữ liệu nhạy cảm. Chưa có phân quyền chức năng/đơn vị, test tải hay xác nhận precision numeric. Không triển khai hoặc mở cho production.
+- **Bước tiếp:** tiếp tục lần theo 39 route chưa chuyển, đặc biệt filter đơn vị, logic form và procedure; bổ sung test theo từng nhóm.
+
+## 2026-11-29 — Dropdown nhóm khách hàng và khoản phí
+
+- **Phạm vi:** thêm `GET /dropdown/get-dmnhkh` và `GET /dropdown/get-dmphi` với guard user hoạt động; bind `loai_nh` và `ma_phi`, giới hạn và validate input. Loại nhóm số nguyên không hợp lệ hoặc mã quá dài trả HTTP 400; DB lỗi trả 503. Chuyển các numeric nhóm khách hàng sang number như service hiện hữu.
+- **File:** dropdown controller, `group-and-expense.repository.ts`, module, test HTTP, script integration, OpenAPI/Postman và tài liệu.
+- **Kiểm thử:** `npm run api:generate`, typecheck, build và 12 test đạt; test mock bao gồm không token, không lọc, lọc, injection, input sai và lỗi DB. PostgreSQL 18 riêng `awa_auth_test92865` kiểm tra hai filter với fixture; EXPLAIN của hai truy vấn lọc đạt trên DB cấu hình mà không đọc dữ liệu nghiệp vụ. Cụm thử đã dừng.
+- **Giới hạn:** hai view trả `SELECT *` và không giới hạn số dòng khi không lọc; guard chưa phân quyền chức năng, chưa đo tải hay xác nhận độ chính xác numeric cho giá trị lớn. Không triển khai, thay schema hoặc ghi DB cấu hình.
+- **Bước tiếp:** tiếp tục migration có kiểm soát theo phạm vi quyền, và thiết kế thu hồi phiên theo user/phân quyền.
+
+## 2026-11-29 — Readiness và ba dropdown
+
+- **Phạm vi:** thêm `GET /health/ready` kiểm tra `SELECT 1`; chuyển `GET /dropdown/dmnt`, `/dropdown/get-dmdvcs` và `/dropdown/units-dvt`, tất cả dropdown yêu cầu token user hoạt động. Danh sách đơn vị tiếp tục theo quyết định tạm cho user đăng nhập xem tất cả.
+- **File:** health controller, dropdown controller/repository, module, test HTTP, script integration, OpenAPI/Postman và tài liệu. Các dropdown trả lỗi 503 khi DB lỗi; không trả danh sách rỗng giả thành công.
+- **Kiểm thử:** `npm run api:generate`, typecheck, build và 12 test đạt; `npm audit --audit-level=low` báo 0 lỗ hổng. PostgreSQL 18 riêng `awa_auth_test92864` với fixture xác nhận readiness, ba dropdown, auth và rollback; `EXPLAIN` ba câu select đạt trên DB cấu hình mà không đọc dữ liệu nghiệp vụ. Không ghi vào DB cấu hình; đã dừng cụm thử.
+- **Giới hạn:** readiness chỉ xác nhận truy vấn DB cơ bản, không kiểm tra schema, procedure hoặc secret; dropdown chưa phân quyền chức năng hoặc giới hạn số bản ghi, chưa kiểm thử tải. Không thay schema, triển khai hay khởi động lại API đang chạy.
+- **Bước tiếp:** tiếp tục các lát cắt nghiệp vụ tiếp theo; thiết kế thu hồi phiên theo user, phân quyền chức năng và kiểm thử hiệu năng trên môi trường phù hợp.
+
+## 2026-11-29 — Kiểm tra trạng thái user và quyền logout
+
+- **Chỉ đạo:** người dùng không yêu cầu đối chiếu hành vi với client; tiếp tục triển khai các đầu việc tiếp theo.
+- **Thay đổi:** guard và refresh token đã đăng nhập kiểm tra ID, tên và trạng thái user hiện tại; token khởi tạo vẫn refresh được khi phiên còn hạn. Tài khoản bị khóa, bị xóa hoặc đổi tên bị từ chối. Không thay schema hay quyền xem tất cả đơn vị đã được quyết định.
+- **File:** auth service/repository, test HTTP, script integration và bảng tiến độ.
+- **Kiểm thử:** typecheck, build và 10 test đạt; PostgreSQL 18 riêng với database `awa_auth_test92862` kiểm tra tài khoản bị khóa/đổi tên, refresh, logout và rollback đạt, sau đó dừng cụm. Truy vấn metadata chỉ đọc xác nhận tài khoản kết nối DB cấu hình có quyền DELETE trên bảng phiên; không ghi DB cấu hình.
+- **Giới hạn:** token cũ có thể hoạt động lại nếu user được mở khóa hoặc đổi lại tên trước khi phiên hết hạn; chưa thu hồi theo user vì bảng phiên chưa lưu user. Chưa có phân quyền chức năng, xử lý đồng thời hoặc review bảo mật; mỗi request bảo vệ thêm một truy vấn user.
+- **Bước tiếp:** thiết kế và kiểm thử thu hồi theo user và phân quyền theo chức năng; tiếp tục migrate các luồng tiếp theo.
+
+## 2026-11-29 — Refresh và thu hồi phiên
+
+- **Phạm vi / contract:** `PUT /auth/check-token` yêu cầu token và phiên DB còn hạn, token mới không vượt hạn phiên; thêm `PUT /auth/logout` xóa phiên tương ứng token, từ chối token không hợp lệ hoặc phiên không tồn tại. Đây là API mới và thay đổi hành vi refresh so với hệ cũ, cần đối chiếu client.
+- **File:** auth controller/service/repository, test HTTP và OpenAPI, script integration, OpenAPI/Postman, `docs/api/README.md`, tiến độ và nhật ký. Không đổi schema.
+- **Kiểm thử:** typecheck, build/sinh API và 10 test đạt; mock kiểm tra refresh, logout, phiên hết hạn/thiếu, token sai, lỗi DB, từ chối route được bảo vệ và login sau thu hồi. PostgreSQL 18 riêng tại localhost:55433 với database mới `awa_auth_test92861` chạy `scripts/auth-integration.cjs` đạt, gồm commit/rollback, phiên hết hạn, refresh/logout và từ chối token đã thu hồi; cụm đã dừng sau test. Fixture function tỷ giá là giả.
+- **Giới hạn:** chưa xác nhận quyền DELETE trên DB cấu hình hoặc đối chiếu client, chưa chạy auth trên DB cấu hình. Không thu hồi mọi phiên theo user; chưa xử lý request đang chạy đồng thời với logout, phân quyền chức năng/đơn vị hay kiểm tra trạng thái user từng request. Database thử vẫn còn trong cụm riêng để phục vụ kiểm tra sau.
+- **Bước tiếp:** đối chiếu contract và quyền DB trong môi trường được phép, thiết kế thu hồi theo user và phân quyền; tiếp tục đối chiếu dữ liệu danh mục thử.
+
+## 2026-11-29 — Chặn login gia hạn phiên đã hết hạn
+
+- **Phạm vi / quyết định:** `PUT /user/login` từ chối token có `expiredAt` sai hoặc đã hết hạn; câu cập nhật phiên chỉ nhận phiên DB còn hạn. Đây là thay đổi hành vi bảo mật so với nhánh lịch sử, cần đối chiếu client. Không thay schema hay locking.
+- **File:** `src/auth/auth.service.ts`, `src/auth/auth.repository.ts`, `test/auth.test.ts`, `scripts/auth-integration.cjs` và bảng tiến độ.
+- **Kiểm thử:** `npm.cmd run typecheck`, `npm.cmd run build`, `npm.cmd test` đạt (10 test; test HTTP dùng DB mock). Sandbox không khởi động được `tsx` do `uv_os_get_passwd`; test chạy ngoài sandbox đạt. `scripts/auth-integration.cjs` đã thêm tình huống phiên DB hết hạn nhưng chưa chạy: cụm thử cổng 55433 không lắng nghe.
+- **Giới hạn / rủi ro:** chưa kiểm thử SQL mới trên PostgreSQL thật, chưa kiểm tra đồng thời hoặc đối chiếu client. `check-token` chưa kiểm tra phiên DB, logout/thu hồi và phân quyền chức năng/đơn vị chưa hoàn thiện; không xem là sẵn sàng production.
+- **Bước tiếp:** chạy integration trên database thử riêng được xác nhận, chốt contract refresh/logout và quyền, sau đó triển khai và kiểm thử các luồng đó.
+
+## 2026-11-29 — Kiểm tra tiến trình và tương thích cấu hình auth
+
+- **Phạm vi:** kiểm tra ưu tiên khởi động lại API và so sánh secret cấu hình mà không in giá trị; không thay đổi cấu hình hay database.
+- **Kết quả:** cổng 3000 đang có tiến trình nghe và `/health/live` trả HTTP 200; truy vấn thông tin tiến trình bằng CIM bị từ chối nên chưa xác định được chủ sở hữu hay code đang chạy. Không dừng hoặc khởi động lại tiến trình chưa xác định.
+- **Cấu hình:** giá trị `LEGACY_AUTH_SECRET` trong `.env.local` khác secret khai báo tại `awa-be/config/local.js`. Đây là so sánh file cấu hình, không chứng minh cấu hình runtime backend cũ; không thực hiện login thật hoặc kiểm tra dữ liệu DB.
+- **File:** `docs/PROGRESS.md` và nhật ký này. Không chạy test ứng dụng vì không đổi code.
+- **Bước tiếp:** xác định tiến trình đang nghe và cấu hình backend cũ đang dùng; sau đó xử lý tương thích secret an toàn trước khi kiểm thử auth thật.
+
+## 2026-11-29 — Sửa đường dẫn hướng dẫn và migration
+
+- **Phạm vi:** đối chiếu skill `awa-next-progress` với repository; sửa tham chiếu cũ do `awa-next` và `awa-be` là hai repository cùng cấp. Chỉ dẫn `awa-be/AGENTS.md` áp dụng khi làm việc trong repository đó, không mặc định kế thừa sang AWA Next.
+- **File:** `AGENTS.md`, `docs/CODING_RULES.md`, `docs/WORKFLOW.md`, `docs/MASTER_PLAN.md`, `docs/PROGRESS.md` và nhật ký này; không sửa skill vì quy trình của skill vẫn phù hợp.
+- **Kiểm tra:** xác nhận các đường dẫn file đích tồn tại và rà soát các tham chiếu liên quan. Không chạy test ứng dụng hay database vì chỉ thay đổi tài liệu.
+- **Giới hạn / quyết định chờ:** chưa xác minh lại trạng thái runtime hoặc nghiệp vụ; các quyết định mở trong bảng tiến độ giữ nguyên.
+- **Bước tiếp:** tiếp tục các ưu tiên trong `PROGRESS.md` khi được yêu cầu.
+
 ## 2026-11-29 — Danh mục đơn vị và quyết định phạm vi tạm thời
 
 - **Quyết định của người dùng:** tạm cho người đã đăng nhập xem tất cả đơn vị; ghi nhận phạm vi rộng cần đánh giá lại trước production, không mặc định đây là phân quyền cuối cùng.

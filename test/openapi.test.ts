@@ -17,13 +17,17 @@ test('generated OpenAPI and Postman cover the current routes and login workflow'
     const saved = JSON.parse(readFileSync('docs/api/openapi.json', 'utf8')) as typeof actual;
     const routes = (document: typeof actual) => Object.entries(document.paths).flatMap(([url, methods]) => Object.keys(methods || {}).map(method => method.toUpperCase() + ' ' + url)).sort();
     assert.deepEqual(routes(saved), routes(actual));
+    const inventory = readFileSync('docs/DROPDOWN_INVENTORY.md', 'utf8');
+    const dropdownRoutes = [...inventory.matchAll(/^\| GET (\/dropdown\/[^ ]+) \|/gm)].map(match => 'GET ' + match[1]);
+    assert.equal(dropdownRoutes.length, 65);
+    assert.ok(dropdownRoutes.every(route => routes(actual).includes(route)));
     const collection = JSON.parse(readFileSync('docs/api/awa-next.postman_collection.json', 'utf8')) as { item: RequestItem[]; variable: Array<{ key: string; value: string }> };
     const flatten = (items: RequestItem[]): RequestItem[] => items.flatMap(item => item.item ? flatten(item.item) : [item]);
     const items = flatten(collection.item);
     assert.equal(items.length, routes(actual).length);
     for (const route of routes(actual)) {
       const [method, url] = route.split(' ');
-      assert.equal(items.filter(item => item.request?.method === method && item.request.url.raw === '{{baseUrl}}' + url).length, 1, route);
+      assert.equal(items.filter(item => item.request?.method === method && item.request.url.raw.split('?')[0] === '{{baseUrl}}' + url).length, 1, route);
     }
     const login = items.find(item => item.request?.url.raw === '{{baseUrl}}/user/login');
     assert.ok(login?.request?.body);
@@ -31,6 +35,8 @@ test('generated OpenAPI and Postman cover the current routes and login workflow'
     assert.ok(login.request.header?.some(header => header.key === 'token' && header.value === '{{token}}'));
     assert.ok(login.request.url.query?.every(query => query.disabled));
     assert.ok(login.event?.[0].script.exec.join('\n').includes("pm.collectionVariables.set('token'"));
+    const logout = items.find(item => item.request?.url.raw === '{{baseUrl}}/auth/logout');
+    assert.ok(logout?.request?.header?.some(header => header.key === 'token' && header.value === '{{token}}'));
     const rates = items.find(item => item.request?.url.raw === '{{baseUrl}}/system/get-rates');
     assert.ok(rates?.request);
     assert.ok(rates.request.header?.some(header => header.key === 'token' && header.value === '{{token}}'));

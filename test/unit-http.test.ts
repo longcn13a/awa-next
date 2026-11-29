@@ -17,6 +17,7 @@ test('unit search allows all units for logged-in users and binds untrusted input
   let failure = false;
   db.query = (async (sql: string, values: unknown[]) => {
     if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
+    if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) return { rows: [{ user_id: 1 }] };
     calls.push({ sql, values });
     if (failure) throw new ServiceUnavailableException('Database unavailable');
     return { rows: sql.startsWith('SELECT COUNT') ? [{ total: '2' }] : [{ ma_dvcs: 'A', sl_td1: '2.25' }, { ma_dvcs: 'B', sl_td1: '3' }] };
@@ -25,7 +26,7 @@ test('unit search allows all units for logged-in users and binds untrusted input
     await app.init();
     const server = app.getHttpAdapter().getInstance();
     await server.ready();
-    const token = jwt.sign({ id: 1, expiredAt: new Date(Date.now() + 60000).toISOString(), user: { user_name: 'fixture' } }, 'fixture-secret@!5#', { expiresIn: '1h' });
+    const token = jwt.sign({ id: 1, expiredAt: new Date(Date.now() + 60000).toISOString(), user: { user_id: 1, user_name: 'fixture' } }, 'fixture-secret@!5#', { expiresIn: '1h' });
     const call = (payload: object, includeToken = true) => server.inject({ method: 'PUT', url: '/k012051/unit-list', headers: includeToken ? { token } : {}, payload });
     assert.equal((await call({}, false)).json().code, 'SYS002');
     assert.equal(calls.length, 0);

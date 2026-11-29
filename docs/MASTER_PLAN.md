@@ -10,7 +10,7 @@ Xây backend NestJS/TypeScript mới, PostgreSQL là đích, có thể chuyển 
 
 ## 2. Hiện trạng và giới hạn
 
-- Sails/Node.js, nhiều route/controller/service và SQL/stored procedure; có cả SQL Server và PostgreSQL. `../POSTGRESQL_TODO.md`, `../POSTGRESQL_MIGRATION_PLAN.md`, `../POSTGRESQL_SCHEMA_NOTES.md`, `../MIGRATION_HANDOFF.md` là nguồn lịch sử cần đọc lại, không phải xác nhận production.
+- Sails/Node.js, nhiều route/controller/service và SQL/stored procedure; có cả SQL Server và PostgreSQL. `../../awa-be/POSTGRESQL_TODO.md`, `../../awa-be/POSTGRESQL_MIGRATION_PLAN.md`, `../../awa-be/POSTGRESQL_SCHEMA_NOTES.md`, `../../awa-be/MIGRATION_HANDOFF.md` là nguồn lịch sử cần đọc lại, không phải xác nhận production.
 - Các nhóm `k01`–`k35` chưa có mapping nghiệp vụ đầy đủ. Nguồn sự thật phải đối chiếu code hiện tại, frontend/client, DB catalog và chủ nghiệp vụ. Kiểm kê theo đường đi request thay vì theo số file.
 - Đang có thay đổi chưa commit trong workspace cũ; không ghi đè. Yêu cầu lịch sử tạm hoãn xử lý race condition/constraint/locking ở migration cũ vẫn phải được tôn trọng; không coi là chấp nhận rủi ro khi nghiệm thu mới.
 - Thiếu xác nhận phạm vi, số người dùng đồng thời, SLO, ngân sách, deadline, nhân sự, mô hình triển khai, client, backup, identity provider và quy định lưu trữ/audit. Mốc thời gian cần lập sau khảo sát, không suy đoán.

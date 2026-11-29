@@ -2,7 +2,7 @@
 
 ## Bắt đầu session
 
-1. Đọc `../AGENTS.md`, `PROGRESS.md`, mục mới nhất của `SESSION_LOG.md`; đọc kế hoạch và nghiệp vụ liên quan. Kiểm tra chỉ dẫn repository cha, trạng thái Git và thay đổi chưa commit.
+1. Đọc `../AGENTS.md` của AWA Next, `PROGRESS.md`, mục mới nhất của `SESSION_LOG.md`; đọc kế hoạch và nghiệp vụ liên quan. Kiểm tra các chỉ dẫn áp dụng, trạng thái Git và thay đổi chưa commit.
 2. Chọn đầu việc ưu tiên, xác định phạm vi và các phụ thuộc/caller. Nếu có bất đồng giữa tài liệu với trạng thái thực tế, xác minh code và cập nhật tài liệu; không xóa lịch sử để che sai khác.
 3. Không ghi secrets hoặc dữ liệu nhạy cảm vào tài liệu, fixture, log hay câu trả lời. Môi trường ghi DB phải được xác nhận và có quyền phù hợp.
 

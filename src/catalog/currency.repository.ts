@@ -8,6 +8,13 @@ const columns = new Set(['ma_nt', 'ten_nt', 'date', 'time', 'user_id', 'date0', 
 export class CurrencyRepository {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
 
+  async getDropdown(): Promise<Array<{ ma_nt: string; ten_nt: string | null; loai_tg: string | null }>> {
+    const result = await this.database.query<{ ma_nt: string; ten_nt: string | null; loai_tg: string | null }>(
+      'SELECT ma_nt, ten_nt, loai_tg FROM dbo.v_dmnt', [],
+    );
+    return result.rows;
+  }
+
   async getActive(): Promise<Array<{ ma_nt: string; ten_nt: string | null; ten_nt2: string | null }>> {
     const result = await this.database.query<{ ma_nt: string; ten_nt: string | null; ten_nt2: string | null }>(
       'SELECT ma_nt, ten_nt, ten_nt2 FROM dbo.dmnt WHERE status = $1', ['1'],

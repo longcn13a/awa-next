@@ -8,6 +8,13 @@ const columns = new Set(['ma_dvcs', 'ten_dvcs', 'ten_dvcs2', 'date', 'time', 'us
 export class UnitRepository {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
 
+  async getDropdown(): Promise<Array<{ ma_dvcs: string; ten_dvcs: string | null; ten_dvcs2: string | null }>> {
+    const result = await this.database.query<{ ma_dvcs: string; ten_dvcs: string | null; ten_dvcs2: string | null }>(
+      'SELECT ma_dvcs, ten_dvcs, ten_dvcs2 FROM dbo.dmdvcs', [],
+    );
+    return result.rows;
+  }
+
   async search(input: CatalogSearch): Promise<{ total: number; rows: Record<string, unknown>[] }> {
     const options = catalogSearchOptions(input, columns, 'ten_dvcs ASC');
     const values: unknown[] = [];

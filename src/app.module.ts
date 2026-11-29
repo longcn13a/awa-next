@@ -12,6 +12,13 @@ import { CurrencyRepository } from './catalog/currency.repository';
 import { CurrencyDropdownController } from './catalog/currency-dropdown.controller';
 import { UnitController } from './catalog/unit.controller';
 import { UnitRepository } from './catalog/unit.repository';
+import { DropdownController } from './catalog/dropdown.controller';
+import { UnitOfMeasureRepository } from './catalog/unit-of-measure.repository';
+import { GroupAndExpenseRepository } from './catalog/group-and-expense.repository';
+import { SimpleDropdownRepository } from './catalog/simple-dropdown.repository';
+import { ScopedDropdownController } from './catalog/scoped-dropdown.controller';
+import { ScopedDropdownRepository } from './catalog/scoped-dropdown.repository';
+import { ProceduralDropdownRepository } from './catalog/procedural-dropdown.repository';
 
-@Module({ controllers: [HealthController, AuthController, RatesController, CurrencyController, CurrencyDropdownController, UnitController], providers: [AuthService, AuthRepository, DatabaseService, UserTokenGuard, RatesRepository, CurrencyRepository, UnitRepository] })
+@Module({ controllers: [HealthController, AuthController, RatesController, CurrencyController, CurrencyDropdownController, UnitController, DropdownController, ScopedDropdownController], providers: [AuthService, AuthRepository, DatabaseService, UserTokenGuard, RatesRepository, CurrencyRepository, UnitRepository, UnitOfMeasureRepository, GroupAndExpenseRepository, SimpleDropdownRepository, ScopedDropdownRepository, ProceduralDropdownRepository] })
 export class AppModule {}

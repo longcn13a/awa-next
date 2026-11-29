@@ -38,6 +38,8 @@ Khi khởi động, terminal in địa chỉ thực tế, ví dụ `API đang ch
 
 Các route `GET /auth/get-token`, `PUT /auth/check-token` và `PUT /user/login` yêu cầu `LEGACY_AUTH_SECRET` trong môi trường cùng hai bảng `dbo.awa_auth_sessions` và `dbo.awa_password_hashes` từ `sql/001_auth_sessions.sql` và `sql/002_password_hashes.sql`. Biến secret phải được cấp an toàn và tương thích cấu hình cũ nếu cần xác thực mật khẩu cũ; không đưa giá trị thật vào source. Các script không chạy tự động; chỉ áp dụng sau khi xác định đúng môi trường và quyền. Login dùng `dbo.userinfo`. Không có secret, các route auth trả lỗi cấu hình và không phát token.
 
+`PUT /auth/logout` nhận token trong header và xóa phiên tương ứng, yêu cầu quyền DELETE trên `dbo.awa_auth_sessions`. `PUT /auth/check-token` chỉ cấp lại token khi token và phiên còn hạn, và không gia hạn phiên database. Các route được bảo vệ và refresh token đã đăng nhập kiểm tra thêm tài khoản vẫn hoạt động.
+
 Sau khi đăng nhập thành công, mật khẩu cũ được nâng cấp dần sang Argon2id trong bảng riêng; lần sau AWA Next xác thực bằng hash. Nếu mật khẩu thay đổi ở hệ cũ, hash cũ không còn được dùng và được nâng cấp lại sau khi xác thực mật khẩu mới. Cột mật khẩu mã hóa cũ vẫn tồn tại để tương thích với `awa-be`, vì vậy việc thêm hash **chưa loại bỏ rủi ro của mật khẩu có thể giải mã trong database**. Cần kế hoạch ngừng backend cũ, chuyển các luồng đặt/đổi mật khẩu và xóa mật khẩu mã hóa sau cutover được phê duyệt. Chưa có rate limiting hoặc kiểm thử tải cho Argon2id.
 
 ## Tài liệu

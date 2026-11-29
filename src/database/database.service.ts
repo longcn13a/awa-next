@@ -47,7 +47,7 @@ export class DatabaseService implements OnApplicationShutdown {
     } catch (cause) {
       if (begun) {
         try { await client.query('ROLLBACK'); }
-        catch { discard = true; }
+        catch { discard = true; throw new ServiceUnavailableException('Database unavailable'); }
       }
       throw cause;
     } finally { client.release(discard); }

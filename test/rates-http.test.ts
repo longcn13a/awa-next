@@ -16,11 +16,18 @@ test('rates requires a logged-in token and preserves the response envelope', asy
   let called = 0;
   let fail = false;
   let sessionFailure = false;
+  let userActive = true;
+  let userFailure = false;
   let session: Date | null = new Date(Date.now() + 60000);
   database.query = (async (sql: string, values: unknown[]) => {
     if (sql.startsWith('SELECT expired_at')) {
       if (sessionFailure) throw new ServiceUnavailableException('Database unavailable');
       return { rows: session ? [{ expired_at: session }] : [] };
+    }
+    if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) {
+      assert.deepEqual(values, [1, 'fixture']);
+      if (userFailure) throw new ServiceUnavailableException('Database unavailable');
+      return { rows: userActive ? [{ user_id: 1 }] : [] };
     }
     called++;
     assert.match(sql, /dbo\.getrates\(\$1::citext/);
@@ -39,6 +46,7 @@ test('rates requires a logged-in token and preserves the response envelope', asy
     assert.equal((await call()).json().code, 'SYS002');
     assert.equal((await call('x'.repeat(40))).json().code, 'SYS003');
     assert.equal((await call(sign(base))).json().code, 'SYS030');
+    assert.equal((await call(sign({ ...base, user: { user_name: 'fixture' } }))).json().code, 'SYS030');
     assert.equal((await call(sign({ ...base, expiredAt: new Date(Date.now() - 1000).toISOString(), user: { user_name: 'fixture' } }))).json().code, 'SYS004');
     session = null;
     assert.equal((await call(loggedIn)).json().code, 'SYS003');
@@ -48,6 +56,12 @@ test('rates requires a logged-in token and preserves the response envelope', asy
     sessionFailure = true;
     assert.equal((await call(loggedIn)).statusCode, 503);
     sessionFailure = false;
+    userActive = false;
+    assert.equal((await call(loggedIn)).json().code, 'SYS030');
+    userActive = true;
+    userFailure = true;
+    assert.equal((await call(loggedIn)).statusCode, 503);
+    userFailure = false;
     assert.equal((await call(loggedIn, {})).json().code, 'VALIDATE001');
     assert.equal((await call(loggedIn, { ma_nt: 123 })).json().code, 'VALIDATE002');
     assert.equal(called, 0);
