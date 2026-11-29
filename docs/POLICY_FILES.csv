@@ -1,0 +1,6 @@
+﻿"file","name","mentioned_in_mapping"
+"api/policies/is-log-in.js","is-log-in","True"
+"api/policies/is-super-admin.js","is-super-admin","False"
+"api/policies/secret-auth.js","secret-auth","True"
+"api/policies/token-auth-login.js","token-auth-login","True"
+"api/policies/token-auth.js","token-auth","True"

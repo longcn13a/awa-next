@@ -5,14 +5,14 @@ Cập nhật: 2026-11-29 (Asia/Bangkok). Đây là nguồn trạng thái chính;
 | ID | Hạng mục | Trạng thái | Bằng chứng / phần còn thiếu |
 |---|---|---|---|
 | P00 | Xác lập mục tiêu, ranh giới, kế hoạch và bàn giao | Đang làm | Đã tạo bộ tài liệu; cần chủ sản phẩm xác nhận phạm vi và thứ tự nghiệp vụ. |
-| P01 | Khởi tạo NestJS | Đang làm | Có source tối thiểu và test health; chưa cài dependency, chưa có lockfile, chưa build/chạy do Node/npm không có trong PATH. |
-| P02 | Kiểm kê API, caller, schema và procedure | Chưa làm | Có danh sách nhóm trong BUSINESS_INVENTORY; chưa lập danh mục từng chức năng, không coi mapping suy đoán là đã xác minh. |
+| P01 | Khởi tạo NestJS | Đang làm | Node 24.22.3/npm 11.19.1 cài cục bộ, có lockfile; typecheck, test, build, audit và HTTP liveness đạt. Chưa có auth hay API nghiệp vụ hoàn chỉnh. |
+| P02 | Kiểm kê API, caller, schema và procedure | Đang làm | Đã lập [danh mục route/policy tĩnh và hồ sơ login](ROUTES_AND_LOGIN.md): 858 route tường minh, 261 mapping. Chưa xác minh route/policy runtime, caller ngoài workspace, schema/procedure hay contract DB. |
 | P03 | Kiến trúc, hợp đồng API và quy tắc dữ liệu | Chưa làm | Có đề xuất ban đầu trong MASTER_PLAN; cần ADR, đối chiếu FE, decimal và cơ chế chuyển đổi. |
-| P04 | Nền tảng bảo mật, cấu hình, logging và DB | Chưa làm | Chưa có kết nối DB, auth, phân quyền hoặc secret manager. |
-| P05 | Kiểm thử, CI, quan sát và môi trường | Chưa làm | Chưa có CI, integration test hay môi trường được xác nhận. |
-| P06 | Pilot một luồng end-to-end | Chưa làm | Lựa chọn luồng pilot chờ kiểm kê và xác nhận chủ nghiệp vụ. |
+| P04 | Nền tảng bảo mật, cấu hình, logging và DB | Đang làm | Có pool PostgreSQL, cấu hình auth fail-closed, JWT tương thích và test cục bộ; chưa có quản lý secret, phân quyền chung, readiness hay review bảo mật. |
+| P05 | Kiểm thử, CI, quan sát và môi trường | Đang làm | PostgreSQL 18.7 thử nghiệm riêng tại localhost; kiểm tra kết nối, bảng tạm và rollback đạt. Chưa có schema/routine nghiệp vụ, CI hay đối chiếu dữ liệu. |
+| P06 | Pilot một luồng end-to-end | Đang làm | Đã bắt đầu logic đọc tỷ giá PostgreSQL trong `src/system/get-rates.ts`; test mock đạt. Chưa nối DB, auth, HTTP, chưa chạy integration hay đối chiếu dữ liệu. |
 | P07 | Danh mục và hệ thống | Chưa làm | Chưa migrate API hoặc xác minh hành vi. |
-| P08 | Người dùng và quyền | Chưa làm | Cần xác định identity provider, chuyển mật khẩu và ma trận quyền. |
+| P08 | Người dùng và quyền | Đang làm | Login nâng cấp dần mật khẩu sang Argon2id trong bảng riêng, có test mock và PostgreSQL cục bộ; cột mã hóa cũ vẫn tồn tại. Script bảng phiên/hash chưa áp dụng trên database cấu hình; cần kế hoạch cutover, quyền và kiểm thử dữ liệu đại diện. |
 | P09 | Chứng từ/kế toán/tài chính | Chưa làm | Chưa đối chiếu chức năng, procedure hoặc dữ liệu. |
 | P10 | Mua/bán/công nợ/thuế | Chưa làm | Phân loại nghiệp vụ mới là giả thuyết, cần xác nhận. |
 | P11 | Kho, giá vốn, tài sản, công cụ | Chưa làm | Cần dữ liệu chuẩn và quy tắc đồng thời. |
@@ -22,15 +22,16 @@ Cập nhật: 2026-11-29 (Asia/Bangkok). Đây là nguồn trạng thái chính;
 
 ## Ưu tiên session tiếp theo
 
-1. Xác minh Node 24/26 LTS và npm trong môi trường được phép; trong `awa-next/`, cài dependency và tạo lockfile; chạy `npm run typecheck`, `npm test`, `npm run build`, kiểm tra `npm audit` và smoke test. Sửa lỗi nếu có, ghi phiên bản, kết quả và giới hạn. Không tuyên bố khung chạy được khi chưa chạy.
-2. Kiểm kê tự động và rà thủ công `../config/routes.js`, controllers, policies, service, routine và test; tạo bảng từng endpoint/action/caller/service/database/quyền/test và trạng thái, giữ nhận định chưa xác minh.
-3. Chọn một luồng pilot chỉ sau khi hiểu caller và contract, tránh dữ liệu nhạy cảm; chốt tiêu chí đầu ra cùng người phụ trách nghiệp vụ.
+1. Xác nhận môi trường đích và phương án schema phiên/hash, secret, chuyển phiên trước khi áp dụng `sql/001_auth_sessions.sql`, `sql/002_password_hashes.sql` hoặc mở auth cho client.
+2. Tiếp tục nền tảng phân quyền, xác thực theo request và kiểm thử DB thực trên dữ liệu thử; đánh giá hiệu lực/thu hồi phiên và giới hạn tương thích cũ.
+3. Hoàn thiện route tỷ giá và đối chiếu kết quả; không yêu cầu khảo sát caller thực tế.
 
 ## Chặn / quyết định mở
 
-- Thiếu Node/npm trong PATH của session khởi tạo; có thể là giới hạn máy chạy, chưa kết luận các máy khác.
+- `.env.local` đã được người dùng đổi sang PostgreSQL 17.11; chỉ kết nối và đọc metadata, không xác nhận đó là môi trường được phép ghi. Bảng `dbo.userinfo` có mặt, chưa có bảng phiên mới; script tạo bảng chưa chạy tại đó. PostgreSQL 18 cục bộ riêng dùng cho kiểm thử ghi.
+- `LEGACY_AUTH_SECRET` đã được tạo ngẫu nhiên trong `.env.local` theo yêu cầu; chưa xác nhận trùng secret backend cũ, nên chưa thể dùng để giải mã mật khẩu cũ hoặc xác minh token cũ nếu hai giá trị khác nhau.
+- npm báo cấu hình `python` không được nhận diện và script cài đặt esbuild/argon2 chưa được duyệt, dù native binding và test hiện đạt. `crypto-js` đã ngừng bảo trì và vẫn cần để đọc mật khẩu cũ; hash bổ sung không xóa bản mã có thể giải mã. Cần kế hoạch cutover, đặt lại/nâng cấp mật khẩu còn lại, rate limiting và benchmark Argon2id trước production.
 - Chưa xác định phạm vi sản phẩm, frontend/client ngoài repo, chủ nghiệp vụ, deadline, ngân sách, tải mục tiêu, mô hình triển khai và identity provider.
 - Migration PostgreSQL cũ dở dang; tài liệu cũ ghi tạm hoãn xử lý race condition/constraint/locking. Chưa xem đây là đạt chuẩn production.
 - `v_dmtd`, `v_dmtd2`, `v_dmtd3` thiếu filter đơn vị theo ghi chú schema; cần xác nhận phạm vi dữ liệu và phân quyền.
-- Tạo project trong `awa-next/` là giả định vị trí trong workspace; chưa tạo repository Git riêng.
-- `.gitignore` ở repository cha hiện có thay đổi sẵn và bỏ qua `/awa-next`; vì vậy dự án mới không xuất hiện trong `git status` và chưa được Git theo dõi. Không tự ghi đè thay đổi này; cần quyết định nơi lưu/version control trước khi bàn giao qua Git.
+- `awa-next` có repository Git riêng; giữ nguyên thay đổi đã staged và chưa staged của workspace.

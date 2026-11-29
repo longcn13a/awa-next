@@ -1,0 +1,94 @@
+import 'reflect-metadata';
+import { strict as assert } from 'node:assert';
+import { test } from 'node:test';
+import * as CryptoJS from 'crypto-js';
+import * as argon2 from 'argon2';
+import { NestFactory } from '@nestjs/core';
+import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
+import { AppModule } from '../src/app.module';
+import { DatabaseService } from '../src/database/database.service';
+
+test('token and login HTTP contract, authorization and failure paths', async () => {
+  const previous = process.env.LEGACY_AUTH_SECRET;
+  process.env.LEGACY_AUTH_SECRET = 'test-only-secret';
+  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter(), { logger: false });
+  const database = app.get(DatabaseService);
+  let session: Record<string, unknown> | undefined;
+  let queryCount = 0;
+  let encrypted = CryptoJS.AES.encrypt('test-password', 'test-only-secret@$!4#').toString();
+  let storedHash: string | null = null;
+  let fingerprint: string | null = null;
+  let rejectUpgrade = false;
+  database.query = (async (sql: string, values: unknown[]) => {
+    queryCount++;
+    if (sql.startsWith('INSERT INTO public.awa_password_hashes')) {
+      assert.equal(values[3], encrypted);
+      if (rejectUpgrade) return { rows: [] };
+      storedHash = values[1] as string;
+      fingerprint = values[2] as string;
+      return { rows: [{ user_id: 1 }] };
+    }
+    if (sql.startsWith('INSERT')) {
+      session = { id: 1, createdAt: values[0], updatedAt: values[0], expiredAt: values[1] };
+      return { rows: [session] };
+    }
+    if (sql.startsWith('SELECT')) {
+      assert.deepEqual(values, ['example']);
+      return { rows: [{ user_id: 1, user_name: 'example', user_pre: null, comment: null, is_admin: '0', admin_root: '0', ma_dvcs: 'A, B', password: encrypted, password_hash: storedHash, legacy_fingerprint: fingerprint }] };
+    }
+    if (sql.startsWith('UPDATE')) {
+      assert.equal(values[0], session?.id);
+      session = { ...session, updatedAt: values[1], expiredAt: values[2] };
+      return { rows: [session] };
+    }
+    throw new Error('Unexpected SQL');
+  }) as DatabaseService['query'];
+
+  try {
+    await app.init();
+    const server = app.getHttpAdapter().getInstance();
+    await server.ready();
+    const request = (method: 'GET' | 'PUT', url: string, headers: Record<string, string> = {}, payload?: object) => server.inject({ method, url, headers, payload });
+    const denied = await request('GET', '/auth/get-token', { secret: 'wrong' });
+    assert.equal(denied.statusCode, 200);
+    assert.equal(denied.json().code, 'SYS008');
+    assert.equal(queryCount, 0);
+
+    const issued = (await request('GET', '/auth/get-token', { secret: 'test-only-secret' })).json();
+    assert.equal(issued.code, 200);
+    assert.equal(typeof issued.token, 'string');
+    const token = issued.token as string;
+    assert.equal((await request('PUT', '/user/login')).json().code, 'SYS002');
+    assert.equal((await request('PUT', '/user/login', { token: 'x'.repeat(40) })).json().code, 'SYS003');
+    assert.equal((await request('PUT', '/user/login', { token }, { password: 'x' })).json().code, 'USER001');
+    assert.equal((await request('PUT', '/user/login', { token }, { username: 'example', password: 'wrong', division: 'A' })).json().code, 'VALIDATE004');
+    assert.equal((await request('PUT', '/user/login', { token }, { username: 'example', password: 'test-password', division: 'C' })).json().code, 'USER003');
+    assert.equal((await request('PUT', '/user/login', { token }, { username: 'example', password: 'test-password' })).json().code, 'USER003');
+    assert.equal(storedHash, null);
+    const loggedIn = (await request('PUT', '/user/login', { token }, { username: 'example', password: 'test-password', division: 'B' })).json();
+    assert.equal(loggedIn.code, 200);
+    assert.equal(loggedIn.data.user.user_id, 1);
+    assert.equal(loggedIn.data.user.password, undefined);
+    assert.equal(loggedIn.data.user.password_hash, undefined);
+    assert.equal(loggedIn.data.user.legacy_fingerprint, undefined);
+    assert.equal(typeof loggedIn.data.token, 'string');
+    assert.ok(storedHash);
+    assert.ok(await argon2.verify(storedHash, 'test-password'));
+    const firstHash = storedHash;
+    assert.equal((await request('PUT', '/user/login', { token }, { username: 'example', password: 'test-password', division: 'A' })).json().code, 200);
+    assert.equal(storedHash, firstHash);
+    encrypted = CryptoJS.AES.encrypt('new-password', 'test-only-secret@$!4#').toString();
+    assert.equal((await request('PUT', '/user/login', { token }, { username: 'example', password: 'test-password', division: 'A' })).json().code, 'VALIDATE004');
+    assert.equal((await request('PUT', '/user/login', { token }, { username: 'example', password: 'new-password', division: 'A' })).json().code, 200);
+    assert.ok(storedHash && await argon2.verify(storedHash, 'new-password'));
+    encrypted = CryptoJS.AES.encrypt('another-password', 'test-only-secret@$!4#').toString();
+    rejectUpgrade = true;
+    assert.equal((await request('PUT', '/user/login', { token }, { username: 'example', password: 'another-password', division: 'A' })).json().code, 'VALIDATE004');
+    const refreshed = (await request('PUT', '/auth/check-token', { secret: 'test-only-secret' }, { token })).json();
+    assert.equal(typeof refreshed.data.token, 'string');
+  } finally {
+    await app.close();
+    if (previous === undefined) delete process.env.LEGACY_AUTH_SECRET;
+    else process.env.LEGACY_AUTH_SECRET = previous;
+  }
+});
