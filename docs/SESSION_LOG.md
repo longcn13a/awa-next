@@ -2,6 +2,64 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-11-29 — Tìm danh mục tiền tệ
+
+- **Phạm vi:** migrate `PUT /k012050/currency-list` theo controller và service PostgreSQL cũ, dùng guard token đã login, repository riêng, allowlist 43 cột cho select/sort, bind từ khóa/phân trang, cập nhật OpenAPI/Postman. Không tạo generic CRUD.
+- **Kiểm thử:** typecheck, 8 test và build đạt; test HTTP mock chặn token thiếu và SQL injection trong identifier, kiểm tra bind tham số, numeric và DB lỗi. PostgreSQL 18 cục bộ riêng kiểm tra API với bảng `dbo.dmnt` và dữ liệu giả, gồm tìm `%` literal. Trên DB cấu hình chỉ đọc metadata xác nhận 43 cột và EXPLAIN truy vấn mẫu; không đọc dữ liệu nghiệp vụ hoặc ghi DB cấu hình.
+- **Khác biệt/giới hạn:** giới hạn mới là 1.000 dòng/trang, offset 1.000.000 và 256 ký tự từ khóa; lỗi DB trả 503 thay vì lỗi nghiệp vụ HTTP 200. `_` vẫn là wildcard như service cũ. Guard chưa kiểm tra quyền chức năng/đơn vị hay session thu hồi; chưa đối chiếu kết quả với SQL Server và dữ liệu đại diện.
+- **Bước tiếp:** kiểm thử đối chiếu trên dữ liệu được phép, hoàn thiện authorization và khảo sát một danh mục thứ hai trước khi gom code tìm kiếm chung.
+
+## 2026-11-29 — Guard, transaction login và tỷ giá
+
+- **Phạm vi:** thêm guard kiểm tra JWT, hạn `expiredAt` và user đăng nhập cho `PUT /system/get-rates`; nối controller, repository và function PostgreSQL có tham số, cập nhật OpenAPI/Postman. Chưa thêm phân quyền theo vai trò/đơn vị hay cơ chế thu hồi phiên.
+- **Transaction:** login cập nhật phiên và nâng cấp hash trên cùng client/transaction; trường hợp không cập nhật hash hoặc DB lỗi rollback thay vì để phiên cập nhật dở. Không thay đổi schema/locking; chưa giải quyết race/concurrency theo yêu cầu lịch sử.
+- **Kiểm tra:** typecheck, 7 test và build đạt; HTTP mock test token thiếu/sai/hết hạn/chưa login, validation, parameter binding, response và lỗi DB. PostgreSQL 18 cục bộ riêng xác nhận commit login, rollback khi bị từ chối và khi DB lỗi, đồng thời gọi API tỷ giá với function giả. `EXPLAIN` trên DB cấu hình xác nhận gọi được signature routine nhưng không thực thi/đối chiếu số liệu. Không ghi DB cấu hình.
+- **Khác biệt/giới hạn:** lỗi DB tỷ giá trả 503 thay vì giả thành công với `false`; input sai kiểu hoặc quá dài bị từ chối. Function giả không kiểm chứng logic hay tỷ giá thật; số tài chính vẫn chuyển sang JS number theo hệ cũ và chưa đối chiếu độ chính xác. Guard chưa kiểm tra session đã thu hồi, quyền theo chức năng/đơn vị; chưa có test tải, concurrency hay kiểm tra DB thật trên dữ liệu đại diện.
+- **Bước tiếp:** hoàn thiện authorization/thu hồi phiên và kiểm thử; đối chiếu function tỷ giá trên dữ liệu thử được phép; tiếp tục migration danh mục theo từng lát cắt.
+
+## 2026-11-29 — Kiến trúc migration và tách repository auth
+
+- **Phạm vi:** rà các controller tìm kiếm danh mục và service DB cũ, đề xuất module/controller/service/repository và thứ tự giảm lặp; không xây generic CRUD khi các quyền, cột và quy tắc chưa được đối chiếu.
+- **Thay đổi:** thêm `docs/ARCHITECTURE_MIGRATION.md` và `src/auth/auth.repository.ts`; chuyển SQL từ `auth.service.ts` sang repository, đăng ký provider trong `app.module.ts`. Giữ nguyên query, tham số, thứ tự thao tác và response.
+- **Kiểm tra:** typecheck, 6 test và build đạt. Kiểm thử auth HTTP, hash và rollback SQL đạt trên PostgreSQL 18 cục bộ riêng `awa_auth_test5`; script integration giữ kiểm tra host, cổng, user và tiền tố database thử. Không ghi database cấu hình.
+- **Giới hạn:** chưa chứng minh auth sẵn sàng production, chưa thay đổi transaction/locking hoặc xử lý đầy đủ đồng thời; chưa migrate danh mục và chưa xác nhận dữ liệu nghiệp vụ. Tách code không thay thế đối chiếu nghiệp vụ/contract.
+- **Bước tiếp:** thiết kế permission/transaction, sau đó khảo sát và chuyển một lát cắt danh mục, rút code chung khi có bằng chứng từ nhiều luồng.
+
+## 2026-11-29 — Cập nhật tài khoản quản trị theo xác nhận
+
+- **Phạm vi:** người dùng yêu cầu tạo tài khoản quản trị; sau khi phát hiện username đã tồn tại và nhận xác nhận, cập nhật mật khẩu tài khoản đang hoạt động và upsert hash Argon2id tương ứng trong cùng transaction trên database cấu hình.
+- **Kiểm tra:** trước khi commit đối chiếu số dòng, ciphertext, fingerprint và xác minh hash; commit thành công. Không ghi mật khẩu, hash hoặc credential vào nhật ký. Chưa gọi API đăng nhập thật.
+- **Giới hạn:** ciphertext được tạo theo secret AWA Next hiện cấu hình; chưa xác nhận secret tương thích với backend cũ. Mật khẩu do người dùng chọn yếu; cần thay bằng mật khẩu mạnh. Không thay đổi quyền admin hiện có.
+- **Bước tiếp:** xác minh đăng nhập trong môi trường phù hợp và đối chiếu secret với backend cũ qua kênh an toàn.
+
+## 2026-11-29 — Sửa schema auth sang dbo
+
+- **Phạm vi:** người dùng đã tạo hai bảng auth trong `dbo` và chỉ có quyền trên schema đó. Đổi truy vấn service, script SQL và test/integration từ `public` sang `dbo`; không thay đổi schema hoặc dữ liệu trên DB cấu hình.
+- **Kiểm tra DB cấu hình:** đọc metadata xác nhận hai bảng và cột cần thiết, quyền SELECT/INSERT/UPDATE và USAGE sequence. `EXPLAIN` cho insert phiên, lookup user, update phiên và upsert hash đạt; không thực thi các câu ghi hoặc đối chiếu dữ liệu thật.
+- **Kiểm thử:** typecheck, 6 test và build đạt; kiểm thử auth HTTP, nâng cấp hash và rollback đạt trên PostgreSQL 18 cục bộ riêng mới với các bảng `dbo`. Đây không chứng minh đăng nhập với dữ liệu thực hoặc secret cũ.
+- **Giới hạn / tiếp theo:** API đang chạy cần được khởi động lại để nhận code mới. Secret tạo ngẫu nhiên trước đó chưa được đối chiếu với backend cũ; kiểm tra tính tương thích qua cấu hình an toàn trước khi thử tài khoản cũ.
+
+## 2026-11-29 — Hiển thị cổng và log request
+
+- **Phạm vi:** khi khởi chạy in địa chỉ thực tế; log mỗi request gồm method, route đã match, status và thời gian. Route không khớp dùng nhãn chung; không ghi query, header hoặc body.
+- **File:** `src/main.ts`, `src/request-logging.ts`, `test/request-logging.test.ts`, README, bảng tiến độ và log.
+- **Kiểm tra:** typecheck, 6 test và build đạt; khởi chạy tiến trình thử trên cổng 31589, xác nhận URL và log HTTP, không thấy query thử trong log. Kiểm thử ban đầu đọc log sai encoding PowerShell; sau khi đọc UTF-8 thì đạt. Không kiểm tra DB hoặc auth thật.
+- **Bước tiếp:** khởi chạy lại trong terminal bằng `npm run api` để xem log; tiến trình chạy nền cũ không tự nhận code mới.
+
+## 2026-11-29 — Lệnh npm khởi chạy API
+
+- **Phạm vi:** thêm `npm run api`, build rồi chạy Node với `--env-file=.env.local`; biến đã tồn tại trong môi trường được ưu tiên. Không thêm dependency hoặc sửa cấu hình bí mật.
+- **Kiểm thử:** chạy lệnh trên cổng thử riêng, kiểm tra HTTP `/health/live`; giữ nguyên tiến trình đang chạy cổng 3000. Đây là liveness, không kiểm tra kết nối DB hoặc auth.
+- **Bước tiếp:** chạy `npm run api` sau khi đưa Node/npm vào PATH; tiếp tục hoàn thiện auth và database theo bảng tiến độ.
+
+## 2026-11-29 — OpenAPI và Postman cho AWA Next
+
+- **Phạm vi:** theo đính chính của người dùng, áp dụng cho repo mới `awa-next`, không phải các route của `awa-be`. Thêm metadata Swagger cho health/get-token/check-token/login và script sinh OpenAPI, Postman collection từ ứng dụng NestJS.
+- **File:** `src/auth/auth.controller.ts`, `src/health.controller.ts`, `scripts/generate-openapi.cjs`, `docs/api/`, `test/openapi.test.ts`, package/lockfile, README và bảng tiến độ. Bộ chuyển đổi chỉ xử lý những cấu trúc được ghi trong hướng dẫn; cần mở rộng khi API mới dùng input phức tạp.
+- **Kiểm tra:** `npm run api:generate`, typecheck, 5 test, build đạt; đối chiếu bốn route thực tế và body/header/token trong collection. Xác thực hai file theo schema chính thức OpenAPI/Postman và sinh lại cho kết quả giống nhau; `npm audit` 0 lỗ hổng sau khi bỏ dependency chuyển đổi kéo theo lỗ hổng cao.
+- **Giới hạn:** chưa import thử bằng giao diện Postman hay chạy các request trên database cấu hình; không có tài liệu cho endpoint chưa migrate. Bộ sinh không cấu hình Swagger UI hoặc tự mở route tài liệu trên server; secret và bảng auth vẫn phải cấu hình an toàn như các session trước.
+- **Bước tiếp:** khi migrate endpoint tiếp theo, thêm metadata và test contract, tái tạo collection; tiếp tục hoàn thiện auth/DB theo PROGRESS.
+
 ## 2026-11-29 — Tạo secret cục bộ
 
 - **Phạm vi:** theo yêu cầu, tạo `LEGACY_AUTH_SECRET` ngẫu nhiên 256 bit trong `.env.local` sau khi xác nhận biến chưa tồn tại; không ghi giá trị vào source hoặc nhật ký.

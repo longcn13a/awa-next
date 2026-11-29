@@ -1,0 +1,18 @@
+# OpenAPI và Postman cho AWA Next
+
+`openapi.json` được sinh từ controller NestJS và metadata Swagger. `awa-next.postman_collection.json` được sinh từ OpenAPI đó, hiện gồm sáu route: health, get-token, check-token, login, lấy tỷ giá và tìm danh mục tiền tệ. Những chức năng chưa migrate không xuất hiện trong collection.
+
+## Sử dụng
+
+1. Import `awa-next.postman_collection.json` trong Postman.
+2. Thiết lập `baseUrl` và các biến `secret`, `username`, `password`, `division` trong Postman theo môi trường thử. Không commit hoặc xuất collection kèm credential thật. Secret phải trùng cấu hình auth đang chạy; tài khoản cũ còn cần secret tương thích để đọc mật khẩu cũ.
+3. Gọi `GET /auth/get-token`, sau đó `PUT /user/login`. Script trong collection lưu token thành biến collection khi response JSON có `code: 200`; `PUT /auth/check-token` cũng cập nhật token. Tránh định nghĩa một biến `token` khác có phạm vi ưu tiên cao hơn che biến collection.
+4. Body login và check-token dùng biến mẫu; sau login có thể gọi `PUT /system/get-rates` hoặc `PUT /k012050/currency-list` bằng token đã lưu. Các tham số query tương đương được tắt mặc định; ưu tiên body qua HTTPS. Lỗi nghiệp vụ có thể có HTTP 200, cần kiểm tra `code` trong JSON.
+
+Các route auth chỉ hoạt động khi có `LEGACY_AUTH_SECRET` và các bảng phiên/hash tương ứng trong database được cấu hình. Hai script SQL trong `sql/` chưa được áp dụng tự động; không chạy lên database khi chưa xác nhận đúng môi trường và quyền. Xem README dự án và PROGRESS trước khi kiểm thử ghi.
+
+## Tạo lại
+
+Sau khi cài dependency, chạy `npm run api:generate`. Lệnh build ứng dụng, tạo `openapi.json`, rồi chuyển sang collection. Chạy `npm test` để kiểm tra route thực tế khớp tài liệu và các tham số đăng nhập chính. Các JSON sinh tự động bị ghi đè khi tạo lại; lưu bản Postman có tùy biến hoặc dữ liệu riêng ở nơi khác.
+
+Khi thêm route, bổ sung `@ApiOperation`, `@ApiHeader`, `@ApiBody` và các metadata Swagger phù hợp rồi tạo lại tài liệu. Bộ chuyển đổi collection hiện hỗ trợ header, query, JSON body, schema cơ bản và `$ref` cục bộ; các loại input, security scheme hoặc schema phức tạp mới cần mở rộng bộ chuyển đổi và kiểm thử. Nội dung ví dụ không thay thế validation runtime hoặc kiểm thử contract/database.

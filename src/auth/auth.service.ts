@@ -1,18 +1,16 @@
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
 import * as jwt from 'jsonwebtoken';
-import { DatabaseService } from '../database/database.service';
+import { AuthRepository } from './auth.repository';
 import { hashPassword, legacyFingerprint, verifyPassword } from './password';
 
-type Session = { id: number; createdAt: Date; updatedAt: Date; expiredAt: Date };
-type UserRow = { user_id: number; user_name: string; user_pre: string | null; comment: string | null; is_admin: string | number | null; admin_root: string | number | null; ma_dvcs: string | null; password: string | null; password_hash: string | null; legacy_fingerprint: string | null };
 type LegacyError = { code: string; message: string; data: null };
 const error = (code: string, message: string): LegacyError => ({ code, message, data: null });
 const badToken = () => error('SYS003', 'Authentication token are not matching');
 
 @Injectable()
 export class AuthService {
-  constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+  constructor(@Inject(AuthRepository) private readonly repository: AuthRepository) {}
 
   private secret(): string {
     const secret = process.env.LEGACY_AUTH_SECRET;
@@ -42,15 +40,25 @@ export class AuthService {
     return actual.length === expected.length && timingSafeEqual(actual, expected);
   }
 
+  authorizeUser(token: unknown): LegacyError | undefined {
+    if (typeof token !== 'string' || token.length < 30) return error('SYS002', 'Authentication token is required');
+    const data = this.verify(token);
+    if (!data) return badToken();
+    const expiry = typeof data.expiredAt === 'string' ? Date.parse(data.expiredAt) : NaN;
+    if (!Number.isFinite(expiry)) return badToken();
+    if (expiry <= Date.now()) return error('SYS004', 'Authentication token is expired');
+    const user: unknown = data.user;
+    if (!user || typeof user !== 'object' || !('user_name' in user) || typeof user.user_name !== 'string' || !user.user_name) {
+      return error('SYS030', 'There is not enough permission to access. Please login.');
+    }
+    return undefined;
+  }
+
   async getToken(secret: unknown): Promise<object> {
     if (!this.matchesSecret(secret)) return error('SYS008', 'Authentication secret is required');
     const now = new Date();
     const expires = new Date(now.getTime() + 10 * 86400000);
-    const result = await this.database.query<Session>(
-      'INSERT INTO public.awa_auth_sessions (created_at, updated_at, expired_at) VALUES ($1, $1, $2) RETURNING id, created_at AS "createdAt", updated_at AS "updatedAt", expired_at AS "expiredAt"',
-      [now, expires],
-    );
-    const session = result.rows[0];
+    const session = await this.repository.createSession(now, expires);
     return { code: 200, message: '', data: session, token: this.sign(session) };
   }
 
@@ -72,11 +80,7 @@ export class AuthService {
     const { username, password, division } = params;
     if (typeof username !== 'string' || !username || username.length > 1024) return error('USER001', 'Username is required');
     if (typeof password !== 'string' || !password || password.length > 4096) return error('USER002', 'Password is required');
-    const result = await this.database.query<UserRow>(
-      "SELECT u.user_id, u.user_name, u.user_pre, u.comment, u.is_admin, u.admin_root, u.ma_dvcs, u.password, h.password_hash, h.legacy_fingerprint FROM dbo.userinfo u LEFT JOIN public.awa_password_hashes h ON h.user_id = u.user_id WHERE COALESCE(u.trang_thai, '1') = '1' AND (u.user_name = $1 OR u.e_mail = $1) LIMIT 1",
-      [username],
-    );
-    const user = result.rows[0];
+    const user = await this.repository.findUser(username);
     if (!user?.password) return error('VALIDATE004', 'Not found.');
     const verified = await verifyPassword(password, user.password, user.password_hash, user.legacy_fingerprint, this.secret());
     if (!verified.valid) return error('VALIDATE004', 'Not found.');
@@ -86,22 +90,12 @@ export class AuthService {
     }
     const now = new Date();
     const expires = new Date(now.getTime() + 10 * 86400000);
-    const updated = await this.database.query<Session>(
-      'UPDATE public.awa_auth_sessions SET updated_at = $2, expired_at = $3 WHERE id = $1 RETURNING id, created_at AS "createdAt", updated_at AS "updatedAt", expired_at AS "expiredAt"',
-      [auth.id, now, expires],
-    );
-    if (!updated.rows[0]) return error('VALIDATE004', 'Not found.');
-    if (verified.upgrade) {
-      const hash = await hashPassword(password);
-      const stored = await this.database.query<{ user_id: number }>(
-        "INSERT INTO public.awa_password_hashes (user_id, password_hash, legacy_fingerprint) SELECT u.user_id, $2, $3 FROM dbo.userinfo u WHERE u.user_id = $1 AND convert_to(u.password::text, 'UTF8') = convert_to($4::text, 'UTF8') ON CONFLICT (user_id) DO UPDATE SET password_hash = EXCLUDED.password_hash, legacy_fingerprint = EXCLUDED.legacy_fingerprint, updated_at = now() RETURNING user_id",
-        [user.user_id, hash, legacyFingerprint(user.password, this.secret()), user.password],
-      );
-      if (!stored.rows[0]) return error('VALIDATE004', 'Not found.');
-    }
+    const upgrade = verified.upgrade ? { userId: user.user_id, hash: await hashPassword(password), fingerprint: legacyFingerprint(user.password, this.secret()), previousPassword: user.password } : undefined;
+    const updated = await this.repository.completeLogin(auth.id, now, expires, upgrade);
+    if (!updated) return error('VALIDATE004', 'Not found.');
     const { password: _password, password_hash: _hash, legacy_fingerprint: _fingerprint, ...publicUser } = user;
     const userData = { ...publicUser, is_admin: user.is_admin === null ? null : Number(user.is_admin), admin_root: user.admin_root === null ? null : Number(user.admin_root) };
-    const signed = this.sign({ ...updated.rows[0], user: { user_id: user.user_id, user_name: user.user_name } });
+    const signed = this.sign({ ...updated, user: { user_id: user.user_id, user_name: user.user_name } });
     return { code: 200, message: '', data: { user: userData, token: signed } };
   }
 }

@@ -1,0 +1,330 @@
+{
+  "info": {
+    "name": "AWA Next API",
+    "description": "Generated from the NestJS OpenAPI document. Review examples before sending requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "secret",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "division",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /health/live",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health/live",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health",
+            "live"
+          ],
+          "query": []
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "GET /auth/get-token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "secret",
+            "value": "{{secret}}",
+            "type": "text",
+            "description": "Secret xác thực; cấu hình trong môi trường Postman, không ghi vào collection."
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/get-token",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "get-token"
+          ],
+          "query": []
+        },
+        "description": "Cần secret tương thích với backend cũ. Lỗi nghiệp vụ trả HTTP 200 với code khác 200."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "try {",
+              "  const response = pm.response.json();",
+              "  const token = response.code === 200 && (response.token || (response.data && response.data.token));",
+              "  if (typeof token === 'string' && token) pm.collectionVariables.set('token', token);",
+              "} catch (_) { /* Leave token unchanged for non-JSON responses. */ }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /auth/check-token",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "secret",
+            "value": "{{secret}}",
+            "type": "text",
+            "description": "Secret xác thực."
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/check-token",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "check-token"
+          ],
+          "query": [
+            {
+              "key": "token",
+              "value": "",
+              "disabled": true,
+              "description": "Thay cho token trong body."
+            }
+          ]
+        },
+        "description": "Token có thể truyền trong JSON body hoặc query.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{token}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "try {",
+              "  const response = pm.response.json();",
+              "  const token = response.code === 200 && (response.token || (response.data && response.data.token));",
+              "  if (typeof token === 'string' && token) pm.collectionVariables.set('token', token);",
+              "} catch (_) { /* Leave token unchanged for non-JSON responses. */ }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /user/login",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": "Token khởi tạo từ get-token."
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/user/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "user",
+            "login"
+          ],
+          "query": [
+            {
+              "key": "division",
+              "value": "",
+              "disabled": true,
+              "description": "Thay cho division trong body."
+            },
+            {
+              "key": "password",
+              "value": "",
+              "disabled": true,
+              "description": "Thay cho password trong body; ưu tiên body qua HTTPS."
+            },
+            {
+              "key": "username",
+              "value": "",
+              "disabled": true,
+              "description": "Thay cho username trong body."
+            }
+          ]
+        },
+        "description": "Nhận token khởi tạo trong header. Tham số có thể truyền trong JSON body hoặc query.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\",\n  \"division\": \"{{division}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "try {",
+              "  const response = pm.response.json();",
+              "  const token = response.code === 200 && (response.token || (response.data && response.data.token));",
+              "  if (typeof token === 'string' && token) pm.collectionVariables.set('token', token);",
+              "} catch (_) { /* Leave token unchanged for non-JSON responses. */ }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /system/get-rates",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": "Token sau đăng nhập."
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/system/get-rates",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "system",
+            "get-rates"
+          ],
+          "query": [
+            {
+              "key": "ma_nt",
+              "value": "",
+              "disabled": true,
+              "description": "Thay cho ma_nt trong body."
+            }
+          ]
+        },
+        "description": "Cần token sau đăng nhập. ma_nt có thể truyền trong body hoặc query.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ma_nt\": \"USD\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT /k012050/currency-list",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "text",
+            "description": "Token sau đăng nhập."
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/k012050/currency-list",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "k012050",
+            "currency-list"
+          ],
+          "query": []
+        },
+        "description": "Cần token đăng nhập. select và sort chỉ chấp nhận các cột được phép; limit tối đa 1000.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"select\": \"ma_nt,ten_nt\",\n  \"search\": \"\",\n  \"limit\": 10,\n  \"skip\": 0,\n  \"sort\": \"ten_nt ASC\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ]
+}

@@ -27,12 +27,16 @@ npm install
 npm run typecheck
 npm test
 npm run build
-npm start
+npm run api
 ```
 
-`GET http://127.0.0.1:3000/health/live` chỉ kiểm tra process HTTP sống, không chứng minh sẵn sàng phục vụ hay database hoạt động. Biến `PORT`, `HOST` lấy trực tiếp từ môi trường; `.env.example` là tài liệu mẫu, chưa có bộ tự nạp `.env`. Mặc định chỉ nghe localhost.
+`npm run api` build ứng dụng và nạp `.env.local` bằng Node trước khi chạy; biến đã có trong môi trường được ưu tiên. Trên máy hiện tại, trước tiên nạp Node/npm vào PowerShell bằng `. .\scripts\dev-env.ps1` như hướng dẫn ở trên. Dừng ứng dụng bằng `Ctrl+C`. Cổng mặc định là 3000 và chỉ nghe localhost.
 
-Các route `GET /auth/get-token`, `PUT /auth/check-token` và `PUT /user/login` yêu cầu `LEGACY_AUTH_SECRET` trong môi trường cùng bảng từ `sql/001_auth_sessions.sql` và `sql/002_password_hashes.sql`. Biến secret phải được cấp an toàn và tương thích cấu hình cũ nếu cần xác thực mật khẩu cũ; không đưa giá trị thật vào source. Các script chưa được chạy trên database cấu hình hiện tại; chỉ áp dụng sau khi xác định đúng môi trường và quyền. Login dùng `dbo.userinfo`. Không có secret, các route auth trả lỗi cấu hình và không phát token.
+Khi khởi động, terminal in địa chỉ thực tế, ví dụ `API đang chạy tại http://127.0.0.1:3000`. Mỗi request hoàn tất được ghi dạng `GET /health/live 200 5.4 ms`; log chỉ chứa method, route, status và thời gian, không ghi query, header hoặc body. Để dùng cổng khác trong PowerShell, đặt `$env:PORT='3001'` trước `npm run api`.
+
+`GET http://127.0.0.1:3000/health/live` chỉ kiểm tra process HTTP sống, không chứng minh sẵn sàng phục vụ hay database hoạt động. `.env.example` là tài liệu mẫu.
+
+Các route `GET /auth/get-token`, `PUT /auth/check-token` và `PUT /user/login` yêu cầu `LEGACY_AUTH_SECRET` trong môi trường cùng hai bảng `dbo.awa_auth_sessions` và `dbo.awa_password_hashes` từ `sql/001_auth_sessions.sql` và `sql/002_password_hashes.sql`. Biến secret phải được cấp an toàn và tương thích cấu hình cũ nếu cần xác thực mật khẩu cũ; không đưa giá trị thật vào source. Các script không chạy tự động; chỉ áp dụng sau khi xác định đúng môi trường và quyền. Login dùng `dbo.userinfo`. Không có secret, các route auth trả lỗi cấu hình và không phát token.
 
 Sau khi đăng nhập thành công, mật khẩu cũ được nâng cấp dần sang Argon2id trong bảng riêng; lần sau AWA Next xác thực bằng hash. Nếu mật khẩu thay đổi ở hệ cũ, hash cũ không còn được dùng và được nâng cấp lại sau khi xác thực mật khẩu mới. Cột mật khẩu mã hóa cũ vẫn tồn tại để tương thích với `awa-be`, vì vậy việc thêm hash **chưa loại bỏ rủi ro của mật khẩu có thể giải mã trong database**. Cần kế hoạch ngừng backend cũ, chuyển các luồng đặt/đổi mật khẩu và xóa mật khẩu mã hóa sau cutover được phê duyệt. Chưa có rate limiting hoặc kiểm thử tải cho Argon2id.
 
@@ -44,3 +48,4 @@ Sau khi đăng nhập thành công, mật khẩu cũ được nâng cấp dần 
 - [Nhật ký session](docs/SESSION_LOG.md)
 - [Quy trình làm việc và nghiệm thu](docs/WORKFLOW.md)
 - [Quy tắc coding và nguồn tham khảo](docs/CODING_RULES.md)
+- [OpenAPI và Postman](docs/api/README.md)

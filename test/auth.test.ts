@@ -21,7 +21,7 @@ test('token and login HTTP contract, authorization and failure paths', async () 
   let rejectUpgrade = false;
   database.query = (async (sql: string, values: unknown[]) => {
     queryCount++;
-    if (sql.startsWith('INSERT INTO public.awa_password_hashes')) {
+    if (sql.startsWith('INSERT INTO dbo.awa_password_hashes')) {
       assert.equal(values[3], encrypted);
       if (rejectUpgrade) return { rows: [] };
       storedHash = values[1] as string;
@@ -43,6 +43,7 @@ test('token and login HTTP contract, authorization and failure paths', async () 
     }
     throw new Error('Unexpected SQL');
   }) as DatabaseService['query'];
+  database.transaction = async work => work(database);
 
   try {
     await app.init();

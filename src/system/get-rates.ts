@@ -5,7 +5,7 @@ export interface RatesDatabase {
 
 /**
  * Mirrors the PostgreSQL routine and numeric response used by the legacy service.
- * The HTTP route is intentionally not registered until authentication is available.
+ * Database errors propagate instead of being reported as successful empty results.
  */
 export async function getRates(database: RatesDatabase, currency: string): Promise<{ rate: number | null } | false> {
   const result = await database.query(

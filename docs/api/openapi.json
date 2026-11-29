@@ -1,0 +1,330 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Kiểm tra tiến trình HTTP",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/auth/get-token": {
+      "get": {
+        "description": "Cần secret tương thích với backend cũ. Lỗi nghiệp vụ trả HTTP 200 với code khác 200.",
+        "operationId": "AuthController_getToken",
+        "parameters": [
+          {
+            "name": "secret",
+            "in": "header",
+            "description": "Secret xác thực; cấu hình trong môi trường Postman, không ghi vào collection.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token khởi tạo hoặc lỗi nghiệp vụ."
+          },
+          "503": {
+            "description": "Chưa cấu hình auth hoặc database không khả dụng."
+          }
+        },
+        "summary": "Cấp token khởi tạo",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/auth/check-token": {
+      "put": {
+        "description": "Token có thể truyền trong JSON body hoặc query.",
+        "operationId": "AuthController_checkToken",
+        "parameters": [
+          {
+            "name": "token",
+            "required": false,
+            "in": "query",
+            "description": "Thay cho token trong body.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "secret",
+            "in": "header",
+            "description": "Secret xác thực.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "example": "{{token}}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token mới trong data.token hoặc lỗi nghiệp vụ."
+          },
+          "503": {
+            "description": "Chưa cấu hình auth."
+          }
+        },
+        "summary": "Kiểm tra và làm mới token",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/user/login": {
+      "put": {
+        "description": "Nhận token khởi tạo trong header. Tham số có thể truyền trong JSON body hoặc query.",
+        "operationId": "AuthController_login",
+        "parameters": [
+          {
+            "name": "division",
+            "required": false,
+            "in": "query",
+            "description": "Thay cho division trong body.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "password",
+            "required": false,
+            "in": "query",
+            "description": "Thay cho password trong body; ưu tiên body qua HTTPS.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "username",
+            "required": false,
+            "in": "query",
+            "description": "Thay cho username trong body.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token khởi tạo từ get-token.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "example": "{{username}}"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "{{password}}"
+                  },
+                  "division": {
+                    "type": "string",
+                    "example": "{{division}}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thông tin người dùng và token trong data hoặc lỗi nghiệp vụ."
+          },
+          "503": {
+            "description": "Chưa cấu hình auth hoặc database không khả dụng."
+          }
+        },
+        "summary": "Đăng nhập",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/system/get-rates": {
+      "put": {
+        "description": "Cần token sau đăng nhập. ma_nt có thể truyền trong body hoặc query.",
+        "operationId": "RatesController_getRates",
+        "parameters": [
+          {
+            "name": "ma_nt",
+            "required": false,
+            "in": "query",
+            "description": "Thay cho ma_nt trong body.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ma_nt": {
+                    "type": "string",
+                    "example": "USD"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kết quả tỷ giá hoặc lỗi nghiệp vụ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Lấy tỷ giá",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/k012050/currency-list": {
+      "put": {
+        "description": "Cần token đăng nhập. select và sort chỉ chấp nhận các cột được phép; limit tối đa 1000.",
+        "operationId": "CurrencyController_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string",
+                    "example": "ma_nt,ten_nt"
+                  },
+                  "search": {
+                    "type": "string",
+                    "example": ""
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "example": 10
+                  },
+                  "skip": {
+                    "type": "integer",
+                    "example": 0
+                  },
+                  "sort": {
+                    "type": "string",
+                    "example": "ten_nt ASC"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tổng số và danh sách hoặc lỗi nghiệp vụ tương thích."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Tìm danh mục tiền tệ",
+        "tags": [
+          "Currency"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "AWA Next API",
+    "description": "API đã triển khai trong AWA Next; cần cấu hình môi trường thử phù hợp.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "components": {
+    "schemas": {}
+  }
+}
