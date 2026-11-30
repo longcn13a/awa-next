@@ -1,4 +1,4 @@
-import { ForbiddenException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { HttpException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
 import * as jwt from 'jsonwebtoken';
 import { AuthRepository } from './auth.repository';
@@ -66,16 +66,11 @@ export class AuthService {
     return undefined;
   }
 
-  async divisionScope(token: unknown): Promise<{ admin: boolean; units: string[] }> {
+  async authenticatedActor(token: unknown): Promise<{ user_id: number; user_name: string }> {
     const failure = await this.authorizeUser(token);
-    if (failure) throw new ForbiddenException('Access denied');
-    const data = this.verify(token);
-    const user: unknown = data?.user;
-    if (!user || typeof user !== 'object' || !('user_id' in user) || !('user_name' in user) ||
-        !Number.isSafeInteger(user.user_id) || typeof user.user_name !== 'string') throw new ForbiddenException('Access denied');
-    const scope = await this.repository.findDivisionScope(user.user_id as number, user.user_name);
-    if (!scope) throw new ForbiddenException('Access denied');
-    return { admin: Number(scope.is_admin) === 1, units: (scope.ma_dvcs ?? '').split(',').map(unit => unit.trim()).filter(Boolean) };
+    if (failure) throw new HttpException(failure, 200);
+    const user = this.verify(token)?.user as { user_id: number; user_name: string };
+    return { user_id: user.user_id, user_name: user.user_name };
   }
 
   async getToken(secret: unknown): Promise<object> {

@@ -28,7 +28,7 @@ function example(schema, document, seen = new Set()) {
 }
 
 function makeCollection(document) {
-  const items = [];
+  const folders = new Map();
   for (const [url, methods] of Object.entries(document.paths)) {
     for (const [method, operation] of Object.entries(methods)) {
       const headers = [];
@@ -61,13 +61,22 @@ function makeCollection(document) {
           '} catch (_) { /* Leave token unchanged for non-JSON responses. */ }'
         ] } }];
       }
-      items.push(item);
+      const group = url.split('/').filter(Boolean)[0] || 'other';
+      const feature = /^k\d{6}$/i.test(group) ? group.toUpperCase() : null;
+      const parent = feature ? feature.slice(0, 3) : group;
+      if (!folders.has(parent)) folders.set(parent, new Map());
+      const children = folders.get(parent);
+      if (!children.has(feature)) children.set(feature, []);
+      children.get(feature).push(item);
     }
   }
   return {
     info: { name: 'AWA Next API', description: 'Generated from the NestJS OpenAPI document. Review examples before sending requests.', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json' },
     variable: ['baseUrl', 'secret', 'username', 'password', 'division', 'token'].map(key => ({ key, value: key === 'baseUrl' ? 'http://localhost:3000' : '', type: 'string' })),
-    item: items
+    item: [...folders.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, children]) => ({
+      name,
+      item: [...children.entries()].sort(([a], [b]) => String(a).localeCompare(String(b))).flatMap(([feature, requests]) => feature ? [{ name: feature, item: requests }] : requests)
+    }))
   };
 }
 

@@ -18,6 +18,7 @@ test('dropdowns require active login and return independent currency and unit re
   db.query = (async (sql: string, values: unknown[]) => {
     if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
     if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) return { rows: [{ user_id: 1 }] };
+    if (sql.startsWith('SELECT is_admin')) return { rows: [{ is_admin: 1, ma_dvcs: 'A' }] };
     catalogCalls++;
     if (fail) throw new ServiceUnavailableException('Database unavailable');
     if (sql.includes('dbo.v_dmnhkh')) {
@@ -80,6 +81,7 @@ test('simple dropdowns use fixed queries and reject unauthenticated access', asy
   db.query = (async (sql: string, values: unknown[]) => {
     if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
     if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) return { rows: [{ user_id: 1 }] };
+    if (sql.startsWith('SELECT is_admin')) return { rows: [{ is_admin: 1, ma_dvcs: 'A' }] };
     query = sql;
     assert.deepEqual(values, []);
     return { rows: [{ fixture: true }] };
@@ -113,6 +115,7 @@ test('filtered group dropdowns bind input and validate types', async () => {
   db.query = (async (sql: string, values: unknown[]) => {
     if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
     if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) return { rows: [{ user_id: 1 }] };
+    if (sql.startsWith('SELECT is_admin')) return { rows: [{ is_admin: 1, ma_dvcs: 'A' }] };
     last = { sql, values };
     return { rows: [{ stt: '2' }] };
   }) as DatabaseService['query'];

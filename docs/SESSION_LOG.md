@@ -2,6 +2,82 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-11-30 — Tạm hoãn datasource DM
+
+- **Quyết định:** người dùng xác nhận tạm thời ghi nhận nhánh `DM` của `GET /k010149/system-parameters`; nhánh này vẫn trả HTTP 503 và chưa được coi là hoàn thành.
+- **Bước tiếp:** khi triển khai lại, xác định cột mã/tên, điều kiện lọc và thứ tự của từng nguồn trong `inputmask`, rồi bổ sung truy vấn và kiểm thử. Không thay đổi code hoặc database; không cần chạy test cho cập nhật tài liệu này.
+
+## 2026-11-30 — Tiếp tục toàn bộ K01
+
+- **Phạm vi:** nối 30 route còn lại theo kiểm kê: `K012010`, `K010101`, `K010125`, `K010129`, `K010133`, `K010149`, `K010301`, `K010430`; OpenAPI hiện có đủ 51 route K01 tường minh của backend cũ. Bổ sung validate, truy vấn tham số, transaction, kiểm tra số dòng và audit cho luồng tương ứng.
+- **File:** controller/repository quyển chứng từ, cấu hình chứng từ, phương pháp, quản trị; `app.module.ts`, integration script, test OpenAPI, OpenAPI/Postman và tiến độ.
+- **Kiểm thử:** `npm run api:generate`, `npm run typecheck`, `npm test` (16 test đạt); integration PostgreSQL 18 riêng kiểm thử CRUD quyển chứng từ, đổi mã, khóa dữ liệu và cập nhật nhiều dòng, audit/rollback, ba danh mục, cấu hình và lịch sử bằng procedure giả. Metadata schema/procedure và cấu trúc datasource DM được đọc trên DB cấu hình; không ghi DB cấu hình.
+- **Giới hạn / bước tiếp:** `K010149/system-parameters` loại `DM` trả 503 vì các inputmask cấu hình là tên nguồn, không có procedure cùng tên trong PostgreSQL; cần xác nhận hợp đồng cột/filter của datasource rồi triển khai. Chưa nghiệm thu routine thật, dữ liệu đại diện, quyền chức năng, đồng thời hay precision; route tồn tại không đồng nghĩa toàn bộ hành vi đã hoàn thành. Tiếp tục với nhánh DM và kiểm thử procedure thật trên môi trường được phép.
+
+## 2026-11-30 — Nhóm Postman theo domain
+
+- **Phạm vi:** nhóm mã route dạng `k` và sáu chữ số theo hai cấp domain/chức năng, ví dụ `K01 > K012050`; các nhóm khác giữ một cấp theo tiền tố route.
+- **File:** bộ sinh collection, kiểm thử OpenAPI/Postman, collection và tài liệu tiến độ.
+- **Kiểm thử:** sinh lại API, typecheck và bộ test dự án; kiểm tra phân cấp, endpoint xuất hiện đúng một lần và workflow token. Không cần kiểm thử DB.
+- **Bước tiếp:** tiếp tục migrate các domain còn lại; collection tự áp dụng quy tắc nhóm khi sinh lại.
+
+## 2026-11-30 — Nhóm endpoint trong Postman
+
+- **Phạm vi:** sinh collection theo thư mục là tiền tố route, bao gồm `dropdown`, `system` và từng mã chức năng; giữ request, biến collection và script token.
+- **File:** `scripts/generate-openapi.cjs`, `test/openapi.test.ts`, Postman collection và tài liệu tiến độ.
+- **Kiểm thử:** `npm run api:generate`, `npm run typecheck`, `npm test`; kiểm tra từng endpoint thuộc đúng thư mục và xuất hiện đúng một lần, cùng workflow token. Không cần kiểm thử DB.
+- **Bước tiếp:** tiếp tục migrate các luồng nghiệp vụ và cập nhật collection bằng lệnh sinh API.
+
+## 2026-11-30 — Năm tài chính, kỳ mở sổ và cấu hình hệ thống
+
+- **Phạm vi:** GET/PUT `/k010115/financial-year` và `/k010117/openning-period`; PUT `/system/system-parameter`, `/system/system-var`, `/system/display-controls-by-dmctct`, `/system/value-template-by-dmct`. Dùng xác thực, tham số SQL và transaction cho cập nhật; kỳ mở sổ yêu cầu ngày kỳ để tính năm của ngày đầu năm.
+- **File:** controller/repository trong `src/system`, `src/app.module.ts`, `scripts/unit-crud-integration.cjs`, OpenAPI/Postman, tiến độ và nhật ký.
+- **Kiểm thử:** `npm run api:generate`, `npm run typecheck`, `npm test` (16 test đạt); integration PostgreSQL 18 cục bộ riêng kiểm tra xác thực, ngày, năm/kỳ, rollback nhiều dòng, tham số, biến, ánh xạ form và mẫu chứng từ. Đọc metadata bảng trên DB cấu hình, không ghi dữ liệu DB đó.
+- **Giới hạn / bước tiếp:** chưa đối chiếu dữ liệu đại diện hoặc quy tắc năm/kỳ, múi giờ và năm nhuận; tính ngày hiện dùng múi giờ local của process theo cách cũ. Cập nhật kỳ yêu cầu `ngay_ky1` vì không thể tính năm thiếu ngày này, dù tài liệu cũ ghi optional. Chưa có phân quyền chức năng. Tiếp tục migrate lát cắt kế tiếp và nghiệm thu quy tắc trong môi trường được phép.
+
+## 2026-11-30 — Đổi mã đơn vị và danh mục tỷ giá
+
+- **Phạm vi:** `PUT /k012051/replace-unit` gọi procedure PostgreSQL; thêm danh sách, xem, tạo, sửa, xóa `k010600/exchange-rate` theo mã và ngày, xác thực, validation, transaction và kiểm tra số dòng. Input tỷ giá dạng chuỗi được bind trực tiếp; response numeric chuyển sang number theo luồng cũ.
+- **File:** controller/repository tỷ giá mới, module, controller/repository đơn vị, hai script integration, OpenAPI/Postman và tiến độ.
+- **Kiểm thử:** `npm run api:generate`, `npm run typecheck`, `npm test` (16 test đạt); hai script integration trên PostgreSQL 18 cục bộ riêng kiểm tra đổi mã và rollback với procedure giả; CRUD tỷ giá, thập phân, mã trùng và rollback khi nhiều dòng cùng ngày. Không ghi DB cấu hình.
+- **Giới hạn / bước tiếp:** chưa chạy procedure đổi mã thật, có thể tác động nhiều bảng; chưa kiểm tra đồng thời, dữ liệu đại diện hoặc múi giờ. Tỷ giá đọc chuyển JS number có thể mất precision; khi tạo thiếu tỷ giá hiện dùng 0 vì PostgreSQL không nhận chuỗi rỗng làm numeric, cần xác nhận nghiệp vụ. Điều kiện ngày theo giờ local process như luồng cũ. Tiếp tục kiểm thử procedure thật trong môi trường được phép và migrate danh mục tiếp theo.
+
+## 2026-11-30 — CRUD danh mục đơn vị
+
+- **Phạm vi:** GET, POST, PUT, DELETE `/k012051/unit`; xác thực, validation, user từ token, kiểm tra trùng, xóa kiểm tra phụ thuộc và ghi audit trong cùng transaction. Thêm/sửa không có audit riêng theo luồng cũ.
+- **File:** `src/catalog/unit/unit.controller.ts`, `unit.repository.ts`, `scripts/unit-crud-integration.cjs`, OpenAPI/Postman và tài liệu tiến độ; giữ các thay đổi đã có.
+- **Kiểm thử:** `npm run api:generate`, `npm run typecheck`, `npm test` (16 test đạt); `scripts/unit-crud-integration.cjs` trên PostgreSQL 18 cục bộ riêng đạt: thành công, mã trùng, validation, user giả mạo, xóa bị chặn, cursor không hợp lệ và rollback khi audit lỗi. Metadata cột/default được đọc trên database cấu hình, không ghi dữ liệu vào đó.
+- **Giới hạn / bước tiếp:** procedure kiểm tra và audit trong test là fixture; chưa kiểm tra procedure thật, đồng thời hoặc dữ liệu đại diện. Kiểm tra trùng chưa được tuần tự hóa; yêu cầu hoãn constraint/locking vẫn áp dụng. Route đổi mã `/k012051/replace-unit` ngoài phạm vi CRUD này, procedure `dbo.change_ma_dvcs` tồn tại nhưng chưa được kiểm thử hoặc chuyển; cần đánh giá tác động trước khi triển khai.
+
+## 2026-11-30 — CRUD danh mục tiền tệ
+
+- **Phạm vi:** thêm GET, POST, PUT, DELETE `/k012050/currency`; xác thực user, kiểm tra dữ liệu, dùng thông tin user đã xác thực, tạo tỷ giá mặc định, kiểm tra phụ thuộc và ghi audit xóa trong transaction. Thêm/sửa không ghi audit riêng theo luồng cũ.
+- **File:** controller/repository tiền tệ, auth service, script integration PostgreSQL, OpenAPI và Postman; giữ nguyên các thay đổi đang có.
+- **Kiểm thử:** typecheck, build và sinh tài liệu; PostgreSQL 18 cục bộ riêng kiểm tra HTTP, bản ghi tỷ giá, mã trùng, cập nhật, xóa bị chặn, lỗi tạo tỷ giá và lỗi audit đều rollback; test dùng procedure fixture, không ghi DB cấu hình. Bộ test dự án được chạy riêng.
+- **Giới hạn / bước tiếp:** chưa kiểm thử procedure thực, dữ liệu đại diện hay đồng thời; kiểm tra trùng chưa được tuần tự hóa, cần giải quyết constraint/locking trước production. Tiếp tục migrate lát cắt danh mục kế tiếp và kiểm thử procedure trên môi trường được phép.
+
+## 2026-11-30 — Bỏ giới hạn dropdown theo đơn vị được gán
+
+- **Chỉ đạo:** bỏ việc lọc/phân quyền theo đơn vị trên các dropdown còn lại; người dùng xác nhận giữ `ma_dvcs` do client truyền làm filter khi route hỗ trợ. Giữ xác thực JWT, phiên và trạng thái user.
+- **Thay đổi:** bỏ guard/filter theo đơn vị được gán và điều kiện admin-only ở dropdown; bốn dropdown danh sách cũng không tự lọc. Giữ validation, filter client, tham số procedure và rollback; cập nhật OpenAPI, test HTTP/integration và tài liệu.
+- **Kiểm thử:** build/sinh API, typecheck và 16 test đạt; PostgreSQL 18 riêng `awa_auth_test92879` xác nhận user thường xem dữ liệu nhiều đơn vị, `ma_dvcs` do client chọn lọc kết quả và procedure giả vẫn rollback. Không ghi database cấu hình.
+- **Giới hạn / bước tiếp:** dropdown có thể trả dữ liệu nhiều đơn vị và `SELECT *`, kể cả thông tin nhân viên; cần rà quyền chức năng, dữ liệu nhạy cảm và hiệu năng trước production. Chưa kiểm thử hai procedure thật.
+
+## 2026-11-30 — Bỏ phân quyền cho 27 dropdown không có đơn vị
+
+- **Chỉ đạo / phạm vi:** 27 dropdown trong nhóm 33 route trước đó không có cột đơn vị không áp dụng phân quyền đơn vị hoặc admin; vẫn yêu cầu user và phiên hợp lệ. Giữ lọc bốn route có cột đơn vị và ngoại lệ hai route danh mục đơn vị. Không thay chính sách admin-only của các view thiếu đơn vị thuộc 32 route khác.
+- **Thay đổi:** guard chỉ lấy scope cho bốn route có phân quyền; repository từ chối truy vấn scoped nếu thiếu scope. Cập nhật metadata OpenAPI, test, script integration và tài liệu.
+- **Kiểm thử:** build/sinh API, typecheck và 16 test đạt; PostgreSQL 18 riêng `awa_auth_test92878` xác nhận user thường gọi được dropdown nhân viên/tiền tệ, bốn route vẫn lọc đơn vị, admin và user rỗng. Không ghi DB cấu hình; cụm thử đã dừng.
+- **Giới hạn / tiếp theo:** các route không phân quyền vẫn có thể trả `SELECT *`, gồm dữ liệu nhân viên; quyền chức năng, độ nhạy của trường và giới hạn dữ liệu cần được rà trước production. Hai procedure thật chưa được kiểm thử.
+
+## 2026-11-30 — Phạm vi đơn vị cho 33 dropdown trước đó
+
+- **Phạm vi:** rà metadata 33 route dropdown đã có; bốn route `materials`, `lots`, `get-dmhd`, `get-dmcc` lọc đúng đơn vị từ DB. Hai route danh mục đơn vị giữ ngoại lệ xem tất cả; 27 route còn lại không chứng minh được phạm vi đơn vị theo metadata nên từ chối user thường và cho admin truy cập.
+- **File:** guard dropdown mới, controller, simple repository, module, test HTTP/OpenAPI, script integration, OpenAPI/Postman và tài liệu phạm vi/tiến độ. Không thay schema hay dữ liệu DB cấu hình.
+- **Kiểm thử:** build, typecheck, sinh API và 16 test đạt; PostgreSQL 18 riêng `awa_auth_test92877` kiểm tra bốn route theo đơn vị, user rỗng, chéo đơn vị, tiền tố, ngoại lệ danh mục đơn vị và admin. Test đầu `92876` sai khi khẳng định output kho có cột đơn vị không được select; sửa test theo mã kho rồi test `92877` đạt. Đọc metadata cột và EXPLAIN bốn truy vấn phân quyền trên DB cấu hình, không đọc dữ liệu nghiệp vụ. Cụm thử đã dừng.
+- **Giới hạn:** 27 route admin-only bao gồm danh mục có thể là dùng chung; user thường có thể bị chặn so với trước. Chưa kiểm thử procedure thật, phân quyền chức năng, tải hoặc dữ liệu đại diện; hai route tiền tệ ngoài `/dropdown/` không thuộc phạm vi thay đổi này.
+- **Bước tiếp:** xác nhận và triển khai quyền chức năng/nhóm danh mục dùng chung; kiểm thử hai procedure thật trên môi trường thử được phép, và đánh giá các trường nhạy cảm trong `SELECT *`.
+
 ## 2026-11-29 — Nhóm source catalog theo tính năng
 
 - **Phạm vi:** chuyển source catalog vào các thư mục `currency/`, `unit/`, `dropdown/` và `shared/`; cập nhật import và hướng dẫn tổ chức, không chủ ý thay đổi route, SQL hoặc phân quyền.

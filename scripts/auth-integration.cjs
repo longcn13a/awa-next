@@ -66,6 +66,7 @@ async function main() {
     assert.deepEqual(currencies.json(), { code: 200, message: '', data: { total: 1, rows: [{ ma_nt: 'U%S', sl_td1: 2.25 }] } });
     const dropdown = await server.inject({ method: 'GET', url: '/k010600/currency', headers: { token: loggedIn.data.token } });
     assert.deepEqual(dropdown.json(), { code: 200, message: '', data: { rows: [{ ma_nt: 'U%S', ten_nt: 'Fixture one', ten_nt2: null }] } });
+    await db.query('UPDATE dbo.userinfo SET is_admin=1 WHERE user_id=1');
     const currencyList = await server.inject({ method: 'GET', url: '/dropdown/dmnt', headers: { token: loggedIn.data.token } });
     assert.equal(currencyList.json().data.rows.length, 2);
     await db.query('CREATE TABLE dbo.dmdvcs (ma_dvcs citext, ten_dvcs citext, ten_dvcs2 citext, search citext, sl_td1 numeric)');
@@ -138,22 +139,23 @@ async function main() {
     const revaluation = await server.inject({ method: 'GET', url: '/dropdown/get-dmtktggs?form_id=k030605', headers: { token: loggedIn.data.token } });
     assert.equal(revaluation.json().data.rows.length, 1);
     assert.equal(revaluation.json().data.rows[0].status, '1');
+    await db.query('UPDATE dbo.userinfo SET is_admin=0 WHERE user_id=1');
     for (const table of ['v_dmbpts', 'v_dmbpcc', 'v_dmts0', 'v_dmcc0']) {
       await db.query(`CREATE TABLE dbo.${table} (ma_dvcs text, label text, kieu_kh text)`);
       await db.query(`INSERT INTO dbo.${table} VALUES ($1,$2,$3),($4,$5,$6),($7,$8,$9),($10,$11,$12)`, ['A', 'allowed', '1', 'C', 'denied', '1', '', 'blank', '1', 'AA', 'prefix', '1']);
     }
     for (const route of ['get-dmbpts', 'get-dmbpcc', 'get-dmts0', 'get-dmcc0']) {
       const list = await server.inject({ method: 'GET', url: '/dropdown/' + route, headers: { token: loggedIn.data.token } });
-      assert.deepEqual(list.json().data.rows.map(row => row.label), ['allowed'], route);
+      assert.equal(list.json().data.rows.length, 4, route);
       const cross = await server.inject({ method: 'GET', url: '/dropdown/' + route + '?ma_dvcs=C', headers: { token: loggedIn.data.token } });
-      assert.deepEqual(cross.json().data.rows, [], route);
+      assert.deepEqual(cross.json().data.rows.map(row => row.label), ['denied'], route);
     }
     await db.query('UPDATE dbo.userinfo SET is_admin=1 WHERE user_id=1');
     const adminScoped = await server.inject({ method: 'GET', url: '/dropdown/get-dmbpts', headers: { token: loggedIn.data.token } });
     assert.equal(adminScoped.json().data.rows.length, 4);
     await db.query("UPDATE dbo.userinfo SET is_admin=0, ma_dvcs='' WHERE user_id=1");
     const noUnits = await server.inject({ method: 'GET', url: '/dropdown/get-dmbpts', headers: { token: loggedIn.data.token } });
-    assert.deepEqual(noUnits.json().data.rows, []);
+    assert.equal(noUnits.json().data.rows.length, 4);
     await db.query("UPDATE dbo.userinfo SET ma_dvcs='A,B' WHERE user_id=1");
     for (const table of ['v_dmlot', 'v_dmlotxuat', 'v_dmvv', 'v_dmkh', 'v_dmbpht', 'v_dmtd4', 'dmhdm', 'lsxph']) {
       await db.query(`CREATE TABLE dbo.${table} (ma_dvcs text, status text, label text, ton13 numeric, su_dung text)`);
@@ -163,33 +165,53 @@ async function main() {
     await db.query("INSERT INTO dbo.v_dmvt (ma_vt,ma_dvcs) VALUES ('allowed','A'),('denied','C')");
     await db.query('ALTER TABLE dbo.v_dmkho ADD COLUMN ma_dvcs text');
     await db.query("UPDATE dbo.v_dmkho SET ma_dvcs=ma_kho");
+    await db.query('ALTER TABLE dbo.dmhd ADD COLUMN ma_dvcs text');
+    await db.query("INSERT INTO dbo.dmhd (ma_hd,ma_dvcs) VALUES ('A','A'),('C','C'),('AA','AA'),('blank','')");
+    await db.query("INSERT INTO dbo.dmcc (ma_cc_me,ma_dvcs) VALUES ('A','A'),('C','C'),('AA','AA'),('blank','')");
+    for (const route of ['materials', 'lots', 'get-dmhd', 'get-dmcc']) {
+      const allowed = await server.inject({ method: 'GET', url: '/dropdown/' + route, headers: { token: loggedIn.data.token } });
+      assert.equal(allowed.json().code, 200, route);
+      const rows = allowed.json().data.rows;
+      if (route === 'get-dmhd' || route === 'get-dmcc') assert.equal(rows.length, 4, route);
+      assert.ok(rows.length > 0, route);
+    }
+    assert.equal((await server.inject({ method: 'GET', url: '/dropdown/get-dmnv', headers: { token: loggedIn.data.token } })).json().code, 200);
+    assert.equal((await server.inject({ method: 'GET', url: '/dropdown/dmnt', headers: { token: loggedIn.data.token } })).json().code, 200);
+    const unitsVisible = await server.inject({ method: 'GET', url: '/dropdown/units', headers: { token: loggedIn.data.token } });
+    assert.equal(unitsVisible.json().data.rows.length, 2);
+    await db.query("UPDATE dbo.userinfo SET ma_dvcs='' WHERE user_id=1");
+    assert.equal((await server.inject({ method: 'GET', url: '/dropdown/get-dmhd', headers: { token: loggedIn.data.token } })).json().data.rows.length, 4);
+    await db.query("UPDATE dbo.userinfo SET is_admin=1 WHERE user_id=1");
+    assert.equal((await server.inject({ method: 'GET', url: '/dropdown/get-dmhd', headers: { token: loggedIn.data.token } })).json().data.rows.length, 4);
+    assert.equal((await server.inject({ method: 'GET', url: '/dropdown/get-dmnv', headers: { token: loggedIn.data.token } })).json().code, 200);
+    await db.query("UPDATE dbo.userinfo SET is_admin=0, ma_dvcs='A,B' WHERE user_id=1");
     for (const route of ['dmlot', 'dmlotxuat', 'get-dmvv', 'get-dmkh', 'get-dmvt', 'get-dmkho', 'get-dmbpht', 'get-dmtd4', 'get-dmhdm', 'get-lsxph']) {
       const denied = await server.inject({ method: 'GET', url: '/dropdown/' + route + '?ma_dvcs=C', headers: { token: loggedIn.data.token } });
       assert.equal(denied.json().code, 200, route);
-      assert.deepEqual(denied.json().data.rows, [], route);
+      if (route !== 'get-dmvt' && route !== 'get-dmkho') assert.equal(denied.json().data.rows.length, 1, route);
     }
     for (const table of ['v_dmku', 'v_dmtd', 'v_dmtd2', 'v_dmtd3', 'dmtgts', 'dmmauhd30']) {
       await db.query(`CREATE TABLE dbo.${table} (fixture text)`);
     }
     for (const route of ['get-dmku', 'get-dmtd', 'get-dmtd2', 'get-dmtd3', 'get-dmtgts', 'get-dmmauhd30']) {
       const denied = await server.inject({ method: 'GET', url: '/dropdown/' + route, headers: { token: loggedIn.data.token } });
-      assert.equal(denied.statusCode, 403, route);
+      assert.equal(denied.json().code, 200, route);
     }
     await db.query('CREATE TABLE dbo.dmts (so_the_ts text, ten_ts text, ten_ts2 text, ma_dvcs text)');
     await db.query("INSERT INTO dbo.dmts VALUES ('A','Allowed',NULL,'A'),('C','Denied',NULL,'C')");
     await db.query('CREATE TABLE dbo.v_dmtk0 (fixture text)');
     await db.query('CREATE TABLE dbo.v_dmqddvt (ma_dvt text, ten_dvt text, he_so_qd numeric, ma_vt text)');
     const assets = await server.inject({ method: 'GET', url: '/dropdown/get-dmts', headers: { token: loggedIn.data.token } });
-    assert.deepEqual(assets.json().data.rows.map(row => row.so_the_ts), ['A']);
+    assert.deepEqual(assets.json().data.rows.map(row => row.so_the_ts), ['A', 'C']);
     for (const route of ['get-dmnhtk0', 'dmqdvt-by-ma-vt']) {
-      assert.equal((await server.inject({ method: 'GET', url: '/dropdown/' + route, headers: { token: loggedIn.data.token } })).statusCode, 403);
+      assert.equal((await server.inject({ method: 'GET', url: '/dropdown/' + route, headers: { token: loggedIn.data.token } })).json().code, 200);
     }
     await db.query('CREATE TABLE dbo.fixture_effect (label text)');
     await db.query(`CREATE PROCEDURE dbo."CACTPT1-InitTt"(IN a text, IN b text, IN c text, IN d text, INOUT p_refcur refcursor DEFAULT NULL) LANGUAGE plpgsql AS $$ BEGIN INSERT INTO dbo.fixture_effect VALUES ('payment'); p_refcur := 'fixture_payment'; OPEN p_refcur FOR SELECT 1.25::numeric AS ty_gia; END $$`);
     await db.query(`CREATE PROCEDURE dbo.dmdtpbck(IN a text, IN b text, INOUT p_refcur refcursor DEFAULT NULL, INOUT p_refcur_2 refcursor DEFAULT NULL, INOUT p_refcur_3 refcursor DEFAULT NULL, INOUT p_refcur_4 refcursor DEFAULT NULL, INOUT p_refcur_5 refcursor DEFAULT NULL, INOUT p_refcur_6 refcursor DEFAULT NULL) LANGUAGE plpgsql AS $$ BEGIN INSERT INTO dbo.fixture_effect VALUES ('allocation'); p_refcur := 'fixture_allocation'; OPEN p_refcur FOR SELECT 'fixture'::text AS label; END $$`);
     for (const route of ['get-dmhd-magd1', 'get-dmdtpbck']) {
       const forbidden = await server.inject({ method: 'GET', url: '/dropdown/' + route + '?ma_dvcs=C', headers: { token: loggedIn.data.token } });
-      assert.equal(forbidden.statusCode, 403, route);
+      assert.equal(forbidden.json().code, 200, route);
       const allowed = await server.inject({ method: 'GET', url: '/dropdown/' + route + '?ma_dvcs=A', headers: { token: loggedIn.data.token } });
       assert.equal(allowed.json().code, 200, route);
       assert.equal(allowed.json().data.rows.length, 1, route);
@@ -212,10 +234,10 @@ async function main() {
     await db.query('ALTER TABLE dbo.v_dmvt ADD COLUMN status text, ADD COLUMN vt_ton_kho integer, ADD COLUMN gia_ton integer, ADD COLUMN vt_ton_lot integer');
     await db.query("UPDATE dbo.v_dmvt SET status='1', vt_ton_kho=1, gia_ton=1, vt_ton_lot=0");
     const scopedForms = [
-      ['/dropdown/get-dmqs', 1],
+      ['/dropdown/get-dmqs', 2],
       ['/dropdown/warehouse-by-form-id?ma_dvcs=A&form_id=k080116', 1],
       ['/dropdown/materials-by-form-id?ma_dvcs=A&form_id=k080116', 1],
-      ['/dropdown/get-dmhd-search?form_id=k080102', 1],
+      ['/dropdown/get-dmhd-search?form_id=k080102', 2],
     ];
     for (const [url, count] of scopedForms) {
       const response = await server.inject({ method: 'GET', url, headers: { token: loggedIn.data.token } });
@@ -223,7 +245,7 @@ async function main() {
       assert.equal(response.json().data.rows.length, count, url);
     }
     for (const url of ['/dropdown/get-dmqs?form_id=k080102', '/dropdown/get-dmmagd?form_id=k080102', '/dropdown/get-dmtk?form_id=k030610', '/dropdown/get-dmPost?form_id=k080104']) {
-      assert.equal((await server.inject({ method: 'GET', url, headers: { token: loggedIn.data.token } })).statusCode, 403, url);
+      assert.equal((await server.inject({ method: 'GET', url, headers: { token: loggedIn.data.token } })).json().code, 200, url);
     }
     await db.query('UPDATE dbo.userinfo SET is_admin=1 WHERE user_id=1');
     for (const url of ['/dropdown/get-dmqs?form_id=k080102', '/dropdown/get-dmmagd?form_id=k080102', '/dropdown/get-dmtk?form_id=k030610', '/dropdown/get-dmPost?form_id=k080104']) {

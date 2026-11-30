@@ -40,13 +40,6 @@ export class AuthRepository {
     return result.rows.length === 1;
   }
 
-  async findDivisionScope(id: number, username: string): Promise<{ is_admin: string | number | null; ma_dvcs: string | null } | undefined> {
-    const result = await this.database.query<{ is_admin: string | number | null; ma_dvcs: string | null }>(
-      "SELECT is_admin, ma_dvcs FROM dbo.userinfo WHERE user_id = $1 AND user_name = $2 AND COALESCE(trang_thai, '1') = '1'", [id, username],
-    );
-    return result.rows[0];
-  }
-
   async deleteSession(id: number): Promise<boolean> {
     const result = await this.database.query<{ id: number }>(
       'DELETE FROM dbo.awa_auth_sessions WHERE id = $1 RETURNING id', [id],

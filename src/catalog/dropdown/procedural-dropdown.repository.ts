@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 
 const paymentNumeric = ['ma_tt','ty_gia','t_tien_nt2','t_tien2','t_thue_nt','t_thue','t_ck_nt','t_ck','t_tt_nt','t_tt','t_tt1','t_tt_nt1','t_tt_nt0','t_tt0','han_tt','t_tt_qd0','t_tt_qd','tat_toan','tt_nt','tt','tt_qd','tt_cn','sl_sp','ty_gia_dg','tien_cl_no','tien_cl_co','sl_s1','sl_s2','ty_giaf','thue_suat','tien_hd0','tien_hd','tien_dt0','tien_dt','tien_cl'];
@@ -7,7 +7,7 @@ const paymentNumeric = ['ma_tt','ty_gia','t_tien_nt2','t_tien2','t_thue_nt','t_t
 export class ProceduralDropdownRepository {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
 
-  async get(kind: 'payment' | 'allocation', query: Record<string, unknown>, scope: { admin: boolean; units: string[] }): Promise<Record<string, unknown>[]> {
+  async get(kind: 'payment' | 'allocation', query: Record<string, unknown>): Promise<Record<string, unknown>[]> {
     const read = (name: string): string => {
       const value = query[name];
       if (value === undefined) return '';
@@ -15,7 +15,6 @@ export class ProceduralDropdownRepository {
       return value;
     };
     const unit = read('ma_dvcs');
-    if (!scope.admin && (!unit || !scope.units.some(item => item.toLowerCase() === unit.trim().toLowerCase()))) throw new ForbiddenException('Access denied');
     const values = kind === 'payment' ? [read('stt_rec'), read('ma_kh'), unit, read('ma_nt')] : [read('doi_tuong'), unit];
     const rollback = new Error('Read-only dropdown cleanup');
     let rows: Record<string, unknown>[] | undefined;

@@ -1,6 +1,20 @@
 # Bảng tiến độ AWA Next
 
-Cập nhật: 2026-11-29 (Asia/Bangkok). Đây là nguồn trạng thái chính; chi tiết từng lần làm ở [SESSION_LOG.md](SESSION_LOG.md). Tỷ lệ theo số đầu việc không đại diện tỷ lệ chức năng hoàn thành. Không có lịch cam kết hoặc nhân sự được xác nhận.
+Cập nhật: 2026-11-30 (Asia/Bangkok). Đây là nguồn trạng thái chính; chi tiết từng lần làm ở [SESSION_LOG.md](SESSION_LOG.md). Tỷ lệ theo số đầu việc không đại diện tỷ lệ chức năng hoàn thành. Không có lịch cam kết hoặc nhân sự được xác nhận.
+
+Tiền tệ `k012050`: đã nối xem, thêm, sửa và xóa với PostgreSQL; thêm tạo tỷ giá mặc định, xóa kiểm tra phụ thuộc và audit trong transaction. Test HTTP và rollback đạt trên PostgreSQL riêng với procedure giả lập; chưa kiểm thử procedure thật, đồng thời hoặc dữ liệu đại diện. Cần xử lý kiểm tra trùng đồng thời trước production.
+
+Đơn vị `k012051`: đã nối xem, thêm, sửa, xóa, tìm kiếm và đổi mã với PostgreSQL; xóa kiểm tra phụ thuộc và audit trong transaction. PostgreSQL riêng kiểm thử CRUD, đổi mã và rollback với procedure giả lập; chưa kiểm thử procedure thật hay đồng thời. Procedure đổi mã có thể ảnh hưởng nhiều bảng, cần kiểm thử trên môi trường được phép trước khi sử dụng.
+
+Tỷ giá `k010600`: đã nối danh sách, xem, thêm, sửa và xóa theo mã tiền tệ/ngày. Test PostgreSQL riêng kiểm tra số thập phân khi ghi, mã trùng và rollback khi nhiều dòng bị tác động. Chưa đối chiếu múi giờ, độ chính xác dữ liệu đọc và nghiệp vụ trên dữ liệu đại diện; kiểm tra trùng đồng thời chưa được tuần tự hóa.
+
+Hệ thống: đã nối GET/PUT năm tài chính `k010115`, kỳ mở sổ `k010117` và bốn API đọc tham số, biến, điều khiển và mẫu chứng từ `/system`. PostgreSQL riêng kiểm tra HTTP, cập nhật và rollback khi trùng mã; chưa nghiệm thu dữ liệu thực, quy tắc kỳ/năm, múi giờ hoặc phân quyền chức năng.
+
+Postman collection được sinh tự động theo nhóm route: `dropdown`, `system` và hai cấp domain/chức năng như `K01 > K012050`; test kiểm tra thư mục và độ bao phủ endpoint.
+
+K01: đã nối đủ 51 route tường minh trong `awa-be/config/routes.js`, gồm quyển chứng từ, thiết lập chứng từ, khóa dữ liệu, mã giao dịch, phương pháp tính giá/đánh giá, tham số và lịch sử. Test HTTP/PostgreSQL riêng dùng fixture routine, chưa nghiệm thu routine thật và dữ liệu đại diện. Nhánh chi tiết tham số `K010149` loại `DM` hiện trả 503: cấu hình tham chiếu nguồn kiểu tên bảng, chưa xác định được hợp đồng datasource và routine PostgreSQL tương ứng; không coi toàn bộ hành vi K01 là hoàn thành.
+
+Quyết định: tạm hoãn nhánh `DM` theo yêu cầu người dùng. Khi xử lý lại cần xác định cột mã/tên, điều kiện lọc và thứ tự của từng nguồn `inputmask`, sau đó triển khai và kiểm thử datasource tương ứng.
 
 | ID | Hạng mục | Trạng thái | Bằng chứng / phần còn thiếu |
 |---|---|---|---|
@@ -11,7 +25,7 @@ Cập nhật: 2026-11-29 (Asia/Bangkok). Đây là nguồn trạng thái chính;
 | P04 | Nền tảng bảo mật, cấu hình, logging và DB | Đang làm | Guard kiểm tra JWT, phiên và trạng thái user; logout theo phiên, check-token và readiness PostgreSQL; test mock và PostgreSQL thử riêng đạt. Chưa có thu hồi theo user, phân quyền đầy đủ hay review bảo mật. |
 | P05 | Kiểm thử, CI, quan sát và môi trường | Đang làm | PostgreSQL 18.7 thử nghiệm riêng tại localhost; kiểm tra kết nối, bảng tạm và rollback đạt. Chưa có schema/routine nghiệp vụ, CI hay đối chiếu dữ liệu. |
 | P06 | Pilot một luồng end-to-end | Đang làm | `PUT /system/get-rates` đã nối guard/HTTP/DB; test mock và PostgreSQL cục bộ với function giả đạt, EXPLAIN function DB cấu hình đạt. Chưa đối chiếu tỷ giá hoặc function thật trên dữ liệu đại diện. |
-| P07 | Danh mục và hệ thống | Đang làm | [Kiểm kê dropdown](DROPDOWN_INVENTORY.md): 65/65 route tường minh đã nối; test mock và PostgreSQL riêng với fixture đạt. [Phạm vi đơn vị](DROPDOWN_SCOPE.md) áp dụng cho 32 route mới; chưa nghiệm thu procedure thật, quyền chức năng và 33 route trước đó. |
+| P07 | Danh mục và hệ thống | Đang làm | [Kiểm kê dropdown](DROPDOWN_INVENTORY.md): 65/65 route tường minh đã nối. Theo chỉ đạo, dropdown không tự giới hạn theo đơn vị được gán; `ma_dvcs` do client truyền vẫn là filter tùy chọn khi route hỗ trợ. Test mock và PostgreSQL riêng đạt; chưa nghiệm thu procedure thật và quyền chức năng. |
 | P08 | Người dùng và quyền | Đang làm | Login nâng cấp dần mật khẩu sang Argon2id trong bảng riêng, có test mock và PostgreSQL cục bộ; cột mã hóa cũ vẫn tồn tại. Người dùng đã tạo hai bảng trong `dbo`; chưa kiểm thử ghi/auth thật trên DB cấu hình. |
 | P09 | Chứng từ/kế toán/tài chính | Chưa làm | Chưa đối chiếu chức năng, procedure hoặc dữ liệu. |
 | P10 | Mua/bán/công nợ/thuế | Chưa làm | Phân loại nghiệp vụ mới là giả thuyết, cần xác nhận. |
@@ -33,7 +47,7 @@ Cập nhật: 2026-11-29 (Asia/Bangkok). Đây là nguồn trạng thái chính;
 - Quyền DELETE trên bảng phiên đã được xác nhận qua metadata cho tài khoản DB cấu hình; chưa thử logout ghi trên DB đó. Phiên không gắn user trong DB nên chưa thu hồi hàng loạt theo user; chưa kiểm thử đồng thời logout với request đang chạy. Nếu tài khoản được mở khóa hoặc đổi lại tên cũ trước khi phiên hết hạn, token cũ có thể hoạt động lại.
 - Nhiều dropdown trả mọi cột và không giới hạn số dòng, bao gồm view nhân viên có thể chứa dữ liệu nhạy cảm; chưa có phân quyền chức năng/đơn vị hoặc kiểm thử tải. Numeric chuyển sang JS number theo các service liên quan chưa có đảm bảo precision. Không mở cho người dùng production trước khi xử lý quyền, phạm vi dữ liệu và giới hạn.
 - Theo chỉ đạo người dùng, dropdown `get-dmnhomcc` bỏ qua `loai_nh` vì cột không tồn tại trong bảng cấu hình; kết quả không được lọc theo loại, cần tính đến phạm vi dữ liệu khi sử dụng.
-- Người dùng chọn user thường chỉ xem đơn vị được gán, admin xem tất cả cho 32 dropdown còn lại. Các view thiếu cột đơn vị chỉ cho admin truy cập; 33 dropdown trước đó chưa áp dụng phạm vi này, và hai procedure chỉ được kiểm thử bằng fixture giả. Xem [quyết định phạm vi](DROPDOWN_SCOPE.md).
+- Theo chỉ đạo mới, dropdown không giới hạn kết quả theo đơn vị được gán hoặc admin; filter `ma_dvcs` do client truyền vẫn được áp dụng khi route hỗ trợ. Có thể trả dữ liệu nhiều đơn vị; hai procedure chỉ được kiểm thử bằng fixture giả. Xem [quyết định phạm vi](DROPDOWN_SCOPE.md).
 - Đã cập nhật tài khoản quản trị hiện có và hash theo xác nhận của người dùng; chưa thử login thực tế, mật khẩu được chọn yếu và secret có thể không tương thích với backend cũ.
 - Người dùng quyết định **tạm thời cho người đã đăng nhập xem tất cả đơn vị** qua danh mục đơn vị. Chưa lọc theo đơn vị được gán; cần rà lại quyền và phạm vi dữ liệu trước production.
 - npm báo cấu hình `python` không được nhận diện và script cài đặt esbuild/argon2 chưa được duyệt, dù native binding và test hiện đạt. `crypto-js` đã ngừng bảo trì và vẫn cần để đọc mật khẩu cũ; hash bổ sung không xóa bản mã có thể giải mã. Cần kế hoạch cutover, đặt lại/nâng cấp mật khẩu còn lại, rate limiting và benchmark Argon2id trước production.

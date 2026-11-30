@@ -83,7 +83,7 @@ export class DropdownController {
   @ApiHeader({ name: 'token', required: true })
   @ApiResponse({ status: 200, description: 'Danh sách đơn vị.' })
   @ApiResponse({ status: 503, description: 'Database không khả dụng.' })
-  allUnits(): Promise<object> { return this.simpleList('units'); }
+  async allUnits(): Promise<object> { return { code: 200, message: '', data: { rows: await this.simple.getUnits() } }; }
 
   @Get('accounts')
   @ApiOperation({ summary: 'Danh sách tài khoản' })

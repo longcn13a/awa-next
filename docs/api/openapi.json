@@ -297,6 +297,1494 @@
         ]
       }
     },
+    "/k010115/financial-year": {
+      "get": {
+        "operationId": "AccountingPeriodController_getFinancialYear",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem năm tài chính",
+        "tags": [
+          "Accounting periods"
+        ]
+      },
+      "put": {
+        "operationId": "AccountingPeriodController_updateFinancialYear",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stt_rec",
+                  "ngay_dn"
+                ],
+                "properties": {
+                  "stt_rec": {
+                    "type": "integer"
+                  },
+                  "ngay_dn": {
+                    "type": "string",
+                    "example": "2026-01-01"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cập nhật ngày đầu năm tài chính",
+        "tags": [
+          "Accounting periods"
+        ]
+      }
+    },
+    "/k010117/openning-period": {
+      "get": {
+        "operationId": "AccountingPeriodController_getOpeningPeriod",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem kỳ mở sổ",
+        "tags": [
+          "Accounting periods"
+        ]
+      },
+      "put": {
+        "operationId": "AccountingPeriodController_updateOpeningPeriod",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stt_rec",
+                  "ngay_ky1"
+                ],
+                "properties": {
+                  "stt_rec": {
+                    "type": "integer"
+                  },
+                  "ngay_ky1": {
+                    "type": "string",
+                    "example": "2026-01-01"
+                  },
+                  "Nam": {
+                    "type": "integer"
+                  },
+                  "Ky": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cập nhật kỳ mở sổ",
+        "tags": [
+          "Accounting periods"
+        ]
+      }
+    },
+    "/system/system-parameter": {
+      "put": {
+        "operationId": "SystemConfigController_parameters",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Đọc tham số hệ thống",
+        "tags": [
+          "System configuration"
+        ]
+      }
+    },
+    "/system/system-var": {
+      "put": {
+        "operationId": "SystemConfigController_variable",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Đọc biến hệ thống",
+        "tags": [
+          "System configuration"
+        ]
+      }
+    },
+    "/system/display-controls-by-dmctct": {
+      "put": {
+        "operationId": "SystemConfigController_controls",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "form_id"
+                ],
+                "properties": {
+                  "form_id": {
+                    "type": "string"
+                  },
+                  "ma_ct": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Đọc cấu hình hiển thị chứng từ",
+        "tags": [
+          "System configuration"
+        ]
+      }
+    },
+    "/system/value-template-by-dmct": {
+      "put": {
+        "operationId": "SystemConfigController_template",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "form_id"
+                ],
+                "properties": {
+                  "form_id": {
+                    "type": "string"
+                  },
+                  "ma_ct": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Đọc mẫu giá trị chứng từ",
+        "tags": [
+          "System configuration"
+        ]
+      }
+    },
+    "/k010125/transaction-code-list": {
+      "put": {
+        "operationId": "MethodCatalogController_searchTransaction",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string"
+                  },
+                  "search": {
+                    "type": "string"
+                  },
+                  "sort": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "skip": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tìm mã giao dịch",
+        "tags": [
+          "Accounting methods"
+        ]
+      }
+    },
+    "/k010125/transaction-code": {
+      "get": {
+        "operationId": "MethodCatalogController_detailTransaction",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_gd",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "ma_ct",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem mã giao dịch",
+        "tags": [
+          "Accounting methods"
+        ]
+      },
+      "put": {
+        "operationId": "MethodCatalogController_updateTransaction",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_ct",
+                  "ma_gd"
+                ],
+                "properties": {
+                  "ma_ct": {
+                    "type": "string"
+                  },
+                  "ma_gd": {
+                    "type": "string"
+                  },
+                  "ten_gd": {
+                    "type": "string"
+                  },
+                  "ten_gd2": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sửa mã giao dịch",
+        "tags": [
+          "Accounting methods"
+        ]
+      }
+    },
+    "/k010129/inventory-costing-methods-list": {
+      "put": {
+        "operationId": "MethodCatalogController_searchCosting",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string"
+                  },
+                  "search": {
+                    "type": "string"
+                  },
+                  "sort": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "skip": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tìm phương pháp tính giá tồn kho",
+        "tags": [
+          "Accounting methods"
+        ]
+      }
+    },
+    "/k010129/inventory-costing-methods": {
+      "get": {
+        "operationId": "MethodCatalogController_detailCosting",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "loai_cl",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem phương pháp tính giá tồn kho",
+        "tags": [
+          "Accounting methods"
+        ]
+      },
+      "put": {
+        "operationId": "MethodCatalogController_updateCosting",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "loai_cl"
+                ],
+                "properties": {
+                  "loai_cl": {
+                    "type": "string"
+                  },
+                  "ten_loai": {
+                    "type": "string"
+                  },
+                  "ten_loai2": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sửa phương pháp tính giá tồn kho",
+        "tags": [
+          "Accounting methods"
+        ]
+      }
+    },
+    "/k010133/foreign-currency-revaluation-list": {
+      "put": {
+        "operationId": "MethodCatalogController_searchRevaluation",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string"
+                  },
+                  "search": {
+                    "type": "string"
+                  },
+                  "sort": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "skip": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tìm phương pháp đánh giá ngoại tệ",
+        "tags": [
+          "Accounting methods"
+        ]
+      }
+    },
+    "/k010133/foreign-currency-revaluation": {
+      "get": {
+        "operationId": "MethodCatalogController_detailRevaluation",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "loai_cl",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem phương pháp đánh giá ngoại tệ",
+        "tags": [
+          "Accounting methods"
+        ]
+      },
+      "put": {
+        "operationId": "MethodCatalogController_updateRevaluation",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "loai_cl"
+                ],
+                "properties": {
+                  "loai_cl": {
+                    "type": "string"
+                  },
+                  "ten_loai": {
+                    "type": "string"
+                  },
+                  "ten_loai2": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sửa phương pháp đánh giá ngoại tệ",
+        "tags": [
+          "Accounting methods"
+        ]
+      }
+    },
+    "/k010101/voucher-list": {
+      "put": {
+        "operationId": "VoucherSetupController_list",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string"
+                  },
+                  "search": {
+                    "type": "string"
+                  },
+                  "sort": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "skip": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tìm thiết lập chứng từ",
+        "tags": [
+          "Voucher configuration"
+        ]
+      }
+    },
+    "/k010101/voucher": {
+      "get": {
+        "operationId": "VoucherSetupController_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_ct",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem thiết lập chứng từ",
+        "tags": [
+          "Voucher configuration"
+        ]
+      },
+      "put": {
+        "operationId": "VoucherSetupController_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_ct"
+                ],
+                "properties": {
+                  "ma_ct": {
+                    "type": "string"
+                  },
+                  "ten_ct": {
+                    "type": "string"
+                  },
+                  "ma_gd": {
+                    "type": "string"
+                  },
+                  "ma_post": {
+                    "type": "string"
+                  },
+                  "m_loc_nsd": {
+                    "type": "integer"
+                  },
+                  "m_sl_ct0": {
+                    "type": "integer"
+                  },
+                  "so_dong_in": {
+                    "type": "integer"
+                  },
+                  "stt_ct_nkc": {
+                    "type": "integer"
+                  },
+                  "ngay_ks": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sửa thiết lập chứng từ",
+        "tags": [
+          "Voucher configuration"
+        ]
+      }
+    },
+    "/k010101/optional-information": {
+      "get": {
+        "operationId": "VoucherSetupController_optional",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_ct",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem thông tin tùy chọn",
+        "tags": [
+          "Voucher configuration"
+        ]
+      },
+      "put": {
+        "operationId": "VoucherSetupController_updateOptional",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_ct",
+                  "Detail"
+                ],
+                "properties": {
+                  "ma_ct": {
+                    "type": "string"
+                  },
+                  "Detail": {
+                    "type": "string",
+                    "example": "[{\"ma_dm\":\"m_ong_ba\",\"status3\":1}]"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sửa thông tin tùy chọn chứng từ",
+        "tags": [
+          "Voucher configuration"
+        ]
+      }
+    },
+    "/k010101/transaction-implicitly": {
+      "get": {
+        "operationId": "VoucherSetupController_transaction",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_ct",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem giao dịch ngầm định",
+        "tags": [
+          "Voucher configuration"
+        ]
+      }
+    },
+    "/k010101/handling-implicitly": {
+      "get": {
+        "operationId": "VoucherSetupController_handling",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_ct",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem xử lý ngầm định",
+        "tags": [
+          "Voucher configuration"
+        ]
+      }
+    },
+    "/k010301/data-closing-list": {
+      "put": {
+        "operationId": "VoucherSetupController_closingList",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string"
+                  },
+                  "search": {
+                    "type": "string"
+                  },
+                  "sort": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "skip": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tìm danh sách khóa dữ liệu",
+        "tags": [
+          "Voucher configuration"
+        ]
+      }
+    },
+    "/k010301/data-closing": {
+      "put": {
+        "operationId": "VoucherSetupController_close",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "Detail"
+                ],
+                "properties": {
+                  "Detail": {
+                    "type": "string",
+                    "example": "[{\"ma_ct\":\"ABC\",\"ngay_ks\":\"2026-01-01\"}]"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cập nhật ngày khóa dữ liệu",
+        "tags": [
+          "Voucher configuration"
+        ]
+      }
+    },
+    "/k010149/system-parameters-list": {
+      "put": {
+        "operationId": "AdministrationController_list",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_dvcs"
+                ],
+                "properties": {
+                  "ma_dvcs": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Đọc danh sách tham số hệ thống theo đơn vị",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/k010149/system-parameters": {
+      "get": {
+        "operationId": "AdministrationController_detail",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem tham số hệ thống",
+        "tags": [
+          "Administration"
+        ]
+      },
+      "put": {
+        "operationId": "AdministrationController_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "value",
+                  "ma_dvcs"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "ma_dvcs": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cập nhật tham số hệ thống",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/k010430/working-history": {
+      "get": {
+        "operationId": "AdministrationController_history",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_name",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem lịch sử làm việc",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/k012050/currency": {
+      "get": {
+        "operationId": "CurrencyController_detail",
+        "parameters": [
+          {
+            "name": "ma_nt",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem chi tiết tiền tệ",
+        "tags": [
+          "Currency"
+        ]
+      },
+      "post": {
+        "operationId": "CurrencyController_create",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_nt"
+                ],
+                "properties": {
+                  "ma_nt": {
+                    "type": "string",
+                    "maxLength": 3
+                  },
+                  "ten_nt": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ten_nt2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "loai_tg": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "begin1": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "point1": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "endpoint1": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "end1": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "only1": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "doc_vie": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "begin2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "point2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "endpoint2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "end2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "only2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "doc_eng": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Thêm tiền tệ và tỷ giá ban đầu",
+        "tags": [
+          "Currency"
+        ]
+      },
+      "put": {
+        "operationId": "CurrencyController_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_nt"
+                ],
+                "properties": {
+                  "ma_nt": {
+                    "type": "string",
+                    "maxLength": 3
+                  },
+                  "ten_nt": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ten_nt2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "loai_tg": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "begin1": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "point1": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "endpoint1": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "end1": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "only1": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "doc_vie": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "begin2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "point2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "endpoint2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "end2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "only2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "doc_eng": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cập nhật tiền tệ",
+        "tags": [
+          "Currency"
+        ]
+      },
+      "delete": {
+        "operationId": "CurrencyController_remove",
+        "parameters": [
+          {
+            "name": "ma_nt",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xóa tiền tệ",
+        "tags": [
+          "Currency"
+        ]
+      }
+    },
     "/k012050/currency-list": {
       "put": {
         "description": "Cần token đăng nhập. select và sort chỉ chấp nhận các cột được phép; limit tối đa 1000.",
@@ -358,6 +1846,241 @@
         ]
       }
     },
+    "/k010600/exchange-rate-list": {
+      "put": {
+        "operationId": "ExchangeRateController_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string"
+                  },
+                  "search": {
+                    "type": "string"
+                  },
+                  "sort": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "skip": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tìm danh sách tỷ giá",
+        "tags": [
+          "Exchange rates"
+        ]
+      }
+    },
+    "/k010600/exchange-rate": {
+      "get": {
+        "operationId": "ExchangeRateController_detail",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ngay_ct",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "ma_nt",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem tỷ giá theo ngày",
+        "tags": [
+          "Exchange rates"
+        ]
+      },
+      "post": {
+        "operationId": "ExchangeRateController_create",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_nt",
+                  "ngay_ct"
+                ],
+                "properties": {
+                  "ma_nt": {
+                    "type": "string",
+                    "maxLength": 3
+                  },
+                  "ngay_ct": {
+                    "type": "string",
+                    "example": "2026-01-01"
+                  },
+                  "ty_gia": {
+                    "type": "string",
+                    "example": "25000.123456"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Thêm tỷ giá",
+        "tags": [
+          "Exchange rates"
+        ]
+      },
+      "put": {
+        "operationId": "ExchangeRateController_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_nt",
+                  "ngay_ct"
+                ],
+                "properties": {
+                  "ma_nt": {
+                    "type": "string",
+                    "maxLength": 3
+                  },
+                  "ngay_ct": {
+                    "type": "string",
+                    "example": "2026-01-01"
+                  },
+                  "ty_gia": {
+                    "type": "string",
+                    "example": "25000.123456"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cập nhật tỷ giá",
+        "tags": [
+          "Exchange rates"
+        ]
+      },
+      "delete": {
+        "operationId": "ExchangeRateController_remove",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ngay_ct",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "ma_nt",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xóa tỷ giá theo ngày",
+        "tags": [
+          "Exchange rates"
+        ]
+      }
+    },
     "/k010600/currency": {
       "get": {
         "operationId": "CurrencyDropdownController_getCurrency",
@@ -383,6 +2106,217 @@
         "summary": "Danh sách tiền tệ đang hoạt động",
         "tags": [
           "Currency"
+        ]
+      }
+    },
+    "/k012051/replace-unit": {
+      "put": {
+        "operationId": "UnitController_replace",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "old_ma_dvcs",
+                  "new_ma_dvcs"
+                ],
+                "properties": {
+                  "old_ma_dvcs": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "new_ma_dvcs": {
+                    "type": "string",
+                    "maxLength": 16
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Đổi mã đơn vị",
+        "tags": [
+          "Units"
+        ]
+      }
+    },
+    "/k012051/unit": {
+      "get": {
+        "operationId": "UnitController_detail",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem chi tiết đơn vị",
+        "tags": [
+          "Units"
+        ]
+      },
+      "post": {
+        "operationId": "UnitController_create",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_dvcs"
+                ],
+                "properties": {
+                  "ma_dvcs": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "ten_dvcs": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ten_dvcs2": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Thêm đơn vị",
+        "tags": [
+          "Units"
+        ]
+      },
+      "put": {
+        "operationId": "UnitController_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_dvcs"
+                ],
+                "properties": {
+                  "ma_dvcs": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "ten_dvcs": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ten_dvcs2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cập nhật đơn vị",
+        "tags": [
+          "Units"
+        ]
+      },
+      "delete": {
+        "operationId": "UnitController_remove",
+        "parameters": [
+          {
+            "name": "ma_dvcs",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xóa đơn vị",
+        "tags": [
+          "Units"
         ]
       }
     },
@@ -444,6 +2378,338 @@
         "summary": "Tìm danh mục đơn vị",
         "tags": [
           "Units"
+        ]
+      }
+    },
+    "/k012010/voucher-book-list": {
+      "put": {
+        "operationId": "VoucherBookController_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string"
+                  },
+                  "search": {
+                    "type": "string"
+                  },
+                  "sort": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "skip": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tìm quyển chứng từ",
+        "tags": [
+          "Voucher books"
+        ]
+      }
+    },
+    "/k012010/voucher-book": {
+      "get": {
+        "operationId": "VoucherBookController_detail",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_qs",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem quyển chứng từ",
+        "tags": [
+          "Voucher books"
+        ]
+      },
+      "post": {
+        "operationId": "VoucherBookController_create",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_qs"
+                ],
+                "properties": {
+                  "ma_qs": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "ten_qs": {
+                    "type": "string"
+                  },
+                  "ten_qs2": {
+                    "type": "string"
+                  },
+                  "so_seri": {
+                    "type": "string"
+                  },
+                  "so_ct": {
+                    "type": "integer"
+                  },
+                  "ma_cts": {
+                    "type": "string"
+                  },
+                  "Ds_user_id": {
+                    "type": "string"
+                  },
+                  "ngay_qs1": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Thêm quyển chứng từ",
+        "tags": [
+          "Voucher books"
+        ]
+      },
+      "put": {
+        "operationId": "VoucherBookController_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_qs"
+                ],
+                "properties": {
+                  "ma_qs": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "ten_qs": {
+                    "type": "string"
+                  },
+                  "ten_qs2": {
+                    "type": "string"
+                  },
+                  "so_seri": {
+                    "type": "string"
+                  },
+                  "so_ct": {
+                    "type": "integer"
+                  },
+                  "ma_cts": {
+                    "type": "string"
+                  },
+                  "Ds_user_id": {
+                    "type": "string"
+                  },
+                  "ngay_qs1": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sửa quyển chứng từ",
+        "tags": [
+          "Voucher books"
+        ]
+      },
+      "delete": {
+        "operationId": "VoucherBookController_remove",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_qs",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xóa quyển chứng từ",
+        "tags": [
+          "Voucher books"
+        ]
+      }
+    },
+    "/k012010/replace-voucher-book": {
+      "put": {
+        "operationId": "VoucherBookController_replace",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "old_ma_qs",
+                  "new_ma_qs"
+                ],
+                "properties": {
+                  "old_ma_qs": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "new_ma_qs": {
+                    "type": "string",
+                    "maxLength": 16
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Đổi mã quyển chứng từ",
+        "tags": [
+          "Voucher books"
+        ]
+      }
+    },
+    "/k012010/user-all": {
+      "get": {
+        "operationId": "VoucherBookController_users",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Lấy người dùng cho quyển chứng từ",
+        "tags": [
+          "Voucher books"
+        ]
+      }
+    },
+    "/k012010/ma-cts-all": {
+      "get": {
+        "operationId": "VoucherBookController_voucherTypes",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Lấy mã chứng từ",
+        "tags": [
+          "Voucher books"
         ]
       }
     },
@@ -1471,9 +3737,6 @@
           "200": {
             "description": "Danh sách thanh toán."
           },
-          "403": {
-            "description": "Không có quyền đơn vị."
-          },
           "503": {
             "description": "Database không khả dụng."
           }
@@ -1517,9 +3780,6 @@
           "200": {
             "description": "Danh sách đối tượng phân bổ."
           },
-          "403": {
-            "description": "Không có quyền đơn vị."
-          },
           "503": {
             "description": "Database không khả dụng."
           }
@@ -1551,7 +3811,7 @@
             "description": "Database không khả dụng."
           }
         },
-        "summary": "Danh sách tài sản theo đơn vị được phân quyền",
+        "summary": "Danh sách tài sản",
         "tags": [
           "Dropdown"
         ]
@@ -1573,9 +3833,6 @@
         "responses": {
           "200": {
             "description": "Danh sách nhóm tài khoản."
-          },
-          "403": {
-            "description": "Không thể xác định phạm vi đơn vị."
           },
           "503": {
             "description": "Database không khả dụng."
@@ -1611,9 +3868,6 @@
         "responses": {
           "200": {
             "description": "Danh sách quy đổi đơn vị tính."
-          },
-          "403": {
-            "description": "Không thể xác định phạm vi đơn vị."
           },
           "503": {
             "description": "Database không khả dụng."
@@ -1654,7 +3908,7 @@
             "description": "Database không khả dụng."
           }
         },
-        "summary": "Danh sách bộ phận tài sản theo đơn vị được phân quyền",
+        "summary": "Danh sách bộ phận tài sản",
         "tags": [
           "Dropdown"
         ]
@@ -1689,7 +3943,7 @@
             "description": "Database không khả dụng."
           }
         },
-        "summary": "Danh sách bộ phận công cụ theo đơn vị được phân quyền",
+        "summary": "Danh sách bộ phận công cụ",
         "tags": [
           "Dropdown"
         ]
@@ -1732,7 +3986,7 @@
             "description": "Database không khả dụng."
           }
         },
-        "summary": "Danh sách tài sản theo đơn vị được phân quyền",
+        "summary": "Danh sách tài sản",
         "tags": [
           "Dropdown"
         ]
@@ -1767,7 +4021,7 @@
             "description": "Database không khả dụng."
           }
         },
-        "summary": "Danh sách công cụ theo đơn vị được phân quyền",
+        "summary": "Danh sách công cụ",
         "tags": [
           "Dropdown"
         ]
@@ -1805,9 +4059,6 @@
         "responses": {
           "200": {
             "description": "Dropdown rows."
-          },
-          "403": {
-            "description": "Division scope cannot be verified."
           },
           "503": {
             "description": "Database unavailable."
@@ -1868,9 +4119,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -1914,9 +4162,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -1959,9 +4204,6 @@
         "responses": {
           "200": {
             "description": "Dropdown rows."
-          },
-          "403": {
-            "description": "Division scope cannot be verified."
           },
           "503": {
             "description": "Database unavailable."
@@ -2038,9 +4280,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -2083,9 +4322,6 @@
         "responses": {
           "200": {
             "description": "Dropdown rows."
-          },
-          "403": {
-            "description": "Division scope cannot be verified."
           },
           "503": {
             "description": "Database unavailable."
@@ -2130,9 +4366,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -2175,9 +4408,6 @@
         "responses": {
           "200": {
             "description": "Dropdown rows."
-          },
-          "403": {
-            "description": "Division scope cannot be verified."
           },
           "503": {
             "description": "Database unavailable."
@@ -2222,9 +4452,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -2268,9 +4495,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -2305,9 +4529,6 @@
         "responses": {
           "200": {
             "description": "Dropdown rows."
-          },
-          "403": {
-            "description": "Division scope cannot be verified."
           },
           "503": {
             "description": "Database unavailable."
@@ -2352,9 +4573,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -2397,9 +4615,6 @@
         "responses": {
           "200": {
             "description": "Dropdown rows."
-          },
-          "403": {
-            "description": "Division scope cannot be verified."
           },
           "503": {
             "description": "Database unavailable."
@@ -2444,9 +4659,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -2481,9 +4693,6 @@
         "responses": {
           "200": {
             "description": "Dropdown rows."
-          },
-          "403": {
-            "description": "Division scope cannot be verified."
           },
           "503": {
             "description": "Database unavailable."
@@ -2527,9 +4736,6 @@
         "responses": {
           "200": {
             "description": "Dropdown rows."
-          },
-          "403": {
-            "description": "Division scope cannot be verified."
           },
           "503": {
             "description": "Database unavailable."
@@ -2590,9 +4796,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -2636,9 +4839,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -2681,9 +4881,6 @@
         "responses": {
           "200": {
             "description": "Dropdown rows."
-          },
-          "403": {
-            "description": "Division scope cannot be verified."
           },
           "503": {
             "description": "Database unavailable."
@@ -2744,9 +4941,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -2797,9 +4991,6 @@
         "responses": {
           "200": {
             "description": "Dropdown rows."
-          },
-          "403": {
-            "description": "Division scope cannot be verified."
           },
           "503": {
             "description": "Database unavailable."
@@ -2852,9 +5043,6 @@
           "200": {
             "description": "Dropdown rows."
           },
-          "403": {
-            "description": "Division scope cannot be verified."
-          },
           "503": {
             "description": "Database unavailable."
           }
@@ -2905,9 +5093,6 @@
         "responses": {
           "200": {
             "description": "Dropdown rows."
-          },
-          "403": {
-            "description": "Division scope cannot be verified."
           },
           "503": {
             "description": "Database unavailable."

@@ -1,11 +1,9 @@
-# Phạm vi đơn vị cho 32 dropdown chuyển sau
+# Phạm vi truy cập dropdown
 
-Quyết định 2026-11-29: theo lựa chọn của người dùng, user thường chỉ xem dữ liệu thuộc đơn vị được gán; admin xem tất cả. Quyết định này áp dụng cho 32 dropdown được bổ sung trong session này. Quyền xem toàn bộ danh mục đơn vị đã được quyết định trước đó vẫn giữ nguyên; 33 dropdown đã có trước session này chưa được chuyển sang cơ chế phạm vi dưới đây.
+Ngày 2026-11-30, người dùng yêu cầu bỏ giới hạn dữ liệu theo đơn vị được gán cho các route dropdown còn lại và xác nhận giữ `ma_dvcs` làm bộ lọc do client chủ động truyền. Quyết định này thay thế chính sách giới hạn theo đơn vị/admin ghi trong các session trước.
 
-- Phạm vi lấy từ `dbo.userinfo` tại thời điểm request, sau khi xác thực JWT, phiên và user hoạt động. Không dùng `is_admin` hoặc danh sách đơn vị trong token hay request làm quyền.
-- Với bảng/view có `ma_dvcs`, user thường chỉ nhận dòng có mã đơn vị khớp chính xác một trong các mã được gán. Nếu client truyền `ma_dvcs`, kết quả còn phải khớp tham số đó. Danh sách rỗng hoặc giá trị đơn vị rỗng trong dòng không cấp quyền. Admin không bị giới hạn theo danh sách được gán.
-- Không dùng `dbo.inlist2` để quyết định quyền: hàm hiện cấu hình cho phép chuỗi rỗng và so khớp tiền tố. Bộ lọc quyền sử dụng từng phần tử đã tách, bỏ khoảng trắng và so khớp không phân biệt hoa thường.
-- Với bảng/view không có cột đơn vị, không thể chứng minh dòng thuộc đơn vị được gán. User thường nhận HTTP 403, admin được phép truy vấn; tham số đơn vị không tồn tại được bỏ qua theo chỉ đạo. Những view này gồm `v_dmku`, `v_dmtd`, `v_dmtd2`, `v_dmtd3`, `dmtgts`, `dmmauhd30`, `v_dmtk0`, `v_dmqddvt`, `v_dmmagd`, `dmtk`, `dmpost` và nhánh `v_dmqs` của `get-dmqs`.
-- Với hai dropdown procedure, user thường phải truyền một mã đơn vị khớp đơn vị được gán; admin có thể truyền đơn vị khác hoặc để trống. Procedure và fetch cursor dùng cùng transaction, sau đó rollback. Test dùng procedure giả; chưa thực thi hai procedure thật hoặc xác nhận side effect ngoài transaction.
-
-Các kết quả `SELECT *`, quyền chức năng, phạm vi của 33 dropdown trước đó, precision numeric, request đồng thời, hiệu năng và đối soát dữ liệu chưa được nghiệm thu. Không bật cho production dựa riêng vào cơ chế này.
+- Các route dropdown vẫn yêu cầu JWT hợp lệ, phiên còn hạn và user hoạt động qua `UserTokenGuard`. Chưa có phân quyền theo chức năng hoặc đơn vị cho các dropdown.
+- Khi route có hỗ trợ `ma_dvcs`, giá trị do client truyền vẫn được kiểm tra, bind và dùng làm bộ lọc; nếu client không truyền, ứng dụng không tự giới hạn kết quả theo đơn vị được gán. Với route biểu mẫu vốn yêu cầu `ma_dvcs`, tham số này vẫn bắt buộc.
+- Với các bảng/view không có cột đơn vị, tham số không được dùng để tạo điều kiện SQL. Dropdown `get-dmnhomcc` tiếp tục bỏ qua `loai_nh` theo chỉ đạo trước vì cột không có trong database cấu hình.
+- Hai dropdown procedure tiếp tục truyền `ma_dvcs` do client chọn vào procedure, không đối chiếu đơn vị được gán. Procedure và fetch cursor chạy trong cùng transaction rồi rollback; test hiện dùng procedure giả, chưa kiểm thử procedure thật.
+- Các route có thể trả dữ liệu nhiều đơn vị và một số truy vấn dùng `SELECT *`, gồm dữ liệu nhân viên. Không xem chính sách này là phân quyền chức năng hay bằng chứng sẵn sàng production; cần rà phạm vi dữ liệu, trường nhạy cảm, hiệu năng và yêu cầu vận hành trước khi mở rộng sử dụng.

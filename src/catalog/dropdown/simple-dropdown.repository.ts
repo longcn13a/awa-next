@@ -38,6 +38,10 @@ export type SimpleDropdown = keyof typeof queries;
 export class SimpleDropdownRepository {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
 
+  async getUnits(): Promise<Record<string, unknown>[]> {
+    return (await this.database.query<Record<string, unknown>>(queries.units, [])).rows;
+  }
+
   async get(kind: SimpleDropdown): Promise<Record<string, unknown>[]> {
     const result = await this.database.query<Record<string, unknown>>(queries[kind], []);
     return result.rows.map(row => {

@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 
 const definitions = {
@@ -40,7 +40,7 @@ type Definition = { table: string; filters: readonly string[]; numeric?: readonl
 export class ScopedDropdownRepository {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
 
-  async get(kind: ScopedDropdown, input: Record<string, unknown>, scope: { admin: boolean; units: string[] }): Promise<Record<string, unknown>[]> {
+  async get(kind: ScopedDropdown, input: Record<string, unknown>): Promise<Record<string, unknown>[]> {
     let spec: Definition = definitions[kind];
     const form = input.form_id;
     if (form !== undefined && (typeof form !== 'string' || form.length > 256)) throw new BadRequestException('Invalid form_id');
@@ -65,13 +65,8 @@ export class ScopedDropdownRepository {
     }
     if (kind === 'dmtk' && ['k030610','k030615','k020420'].includes(String(form))) spec = { ...spec, filters:[], fixed:"loai_tk = 1 AND ma_nt IS NOT NULL AND ma_nt <> 'VND'" };
     if (kind === 'dmhdsearch' && !['k080102','k080104','k080107','k080109'].includes(String(form))) return [];
-    if (spec.noUnit && !scope.admin) throw new ForbiddenException('Division scope cannot be verified');
     const conditions: string[] = spec.fixed ? [spec.fixed] : [];
     const values: unknown[] = [];
-    if (!scope.admin && !spec.noUnit) {
-      values.push(scope.units);
-      conditions.push(`EXISTS (SELECT 1 FROM unnest($${values.length}::text[]) AS allowed(unit) JOIN unnest(string_to_array(COALESCE(ma_dvcs::text, ''), ',')) AS assigned(unit) ON lower(trim(allowed.unit)) = lower(trim(assigned.unit)) WHERE trim(assigned.unit) <> '')`);
-    }
     for (const field of [...spec.filters, ...(spec.like ?? []), ...(spec.contains ?? []), ...(spec.noUnit ? [] : ['ma_dvcs'])]) {
       const value = params[field];
       if (value === undefined || value === '') continue;
