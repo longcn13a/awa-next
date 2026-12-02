@@ -1,5 +1,6 @@
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { updateUserLog } from './audit-log';
 import { CatalogSearch, catalogSearchOptions } from '../catalog/shared/search-options';
 
 const columns = new Set('stt ma_phan_he ma_ct ten_ct ten_ct2 proc_post check_valid_store post_store process_store ma_ct_me so_ct ma_nt tieu_de_ct tieu_de2 so_lien so_lien_xac_minh ma_ct_in form stt_ct_nkc stt_ctntxt ct_nxt m_phdbf m_ctdbf m_ctgtdbf v_phdbf v_ctdbf v_ctgtdbf post_type m_sl_ct0 m_trung_so m_loc_nsd m_ong_ba m_ngay_lct date time dk_ctgs m_tk_thue ma_post ma_gd so_dong_in f11 dupdate m_bp_bh ngay_ks user_name user_name0 search m_dmqs user_id_date user_id date1 time1 user_name1 m_gc_hddt_td1 m_gc_hddt_td2 m_gc_hddt_td3 sd_hddt_yn'.split(' '));
@@ -32,7 +33,7 @@ export class VoucherSetupRepository {
       const result = await tx.query(`UPDATE dbo.dmct SET ${sets.join(', ')} WHERE ma_ct = $${values.length}`, values);
       if (result.rowCount === 0) return false;
       if (result.rowCount !== 1) throw new ServiceUnavailableException('Database unavailable');
-      await tx.query('CALL dbo.updateuserlog2($1, $2, $3)', [actor.user_name, '01.01.01', 'edit']); return true;
+      await updateUserLog(tx, actor.user_name, '01.01.01', 'edit'); return true;
     });
   }
   async updateOptional(code: string, rows: Detail[]): Promise<void> {
@@ -58,7 +59,7 @@ export class VoucherSetupRepository {
         if (result.rowCount === 0) throw missing;
         if (result.rowCount !== 1) throw new ServiceUnavailableException('Database unavailable');
       }
-      await tx.query('CALL dbo.updateuserlog2($1, $2, $3)', [actor.user_name, '01.01.01', 'edit']); return true;
+      await updateUserLog(tx, actor.user_name, '01.01.01', 'edit'); return true;
     }); } catch (cause) { if (cause === missing) return false; throw cause; }
   }
 }

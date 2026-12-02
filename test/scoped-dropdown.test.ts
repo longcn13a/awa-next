@@ -48,10 +48,11 @@ test('dropdowns require login without restricting assigned units and retain opti
       assert.deepEqual(values, ['C']);
       assert.match(query, route.startsWith('warehouse') ? /ton_kho_vv = 0/ : /vt_ton_kho = 1 AND gia_ton <> 3 AND vt_ton_lot <> 1/);
     }
-    for (const route of ['get-dmhd-magd1','get-dmdtpbck']) {
-      assert.equal((await get(route + '?ma_dvcs=C')).json().code, 200, route);
-      assert.ok(query.startsWith('FETCH ALL'), route);
-    }
+    assert.equal((await get('get-dmhd-magd1?ma_dvcs=C')).json().code, 200);
+    assert.match(query, /WITH paid AS/);
+    assert.deepEqual(values, ['', '', 'C']);
+    assert.equal((await get('get-dmdtpbck?ma_dvcs=C')).json().code, 200);
+    assert.match(query, /SELECT CASE WHEN/);
     await get('get-dmmagd?form_id=k080102'); assert.deepEqual(values, ['%PND%']);
     await get('get-dmtk?form_id=k030610'); assert.match(query, /loai_tk = 1 AND ma_nt IS NOT NULL/);
     assert.equal((await get('get-dmtk?tk_cn=invalid')).statusCode, 400);

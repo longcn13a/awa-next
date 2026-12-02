@@ -1,5 +1,6 @@
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { updateUserLog } from './audit-log';
 import { CatalogSearch, catalogSearchOptions } from '../catalog/shared/search-options';
 
 export type MethodKind = 'transaction' | 'costing' | 'revaluation';
@@ -47,7 +48,7 @@ export class MethodCatalogRepository {
       const result = await tx.query(`UPDATE dbo.${def.table} SET ${sets.join(', ')} WHERE ${where}`, values);
       if (result.rowCount === 0) return false;
       if (result.rowCount !== 1) throw new ServiceUnavailableException('Database unavailable');
-      await tx.query('CALL dbo.updateuserlog2($1, $2, $3)', [actor.user_name, def.menu, 'edit']);
+      await updateUserLog(tx, actor.user_name, def.menu, 'edit');
       return true;
     });
   }

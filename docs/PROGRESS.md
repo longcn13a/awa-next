@@ -1,5 +1,9 @@
 # Bảng tiến độ AWA Next
 
+Kiểm tra lại 2026-12-01: branch `master` tại `bf5ce41`; typecheck và build đạt với Node cục bộ. `npm test` bị lỗi `uv_os_get_passwd` trong sandbox, sau đó chạy ngoài sandbox đạt 16 test. Xem `SESSION_LOG.md`.
+
+Theo yêu cầu chuyển logic routine sang code: đã chuyển nhánh loại 3 của `smusernk`, `getrates`, sáu nhánh `dmdtpbck` cùng `inlist2`, và nhánh mặc định của `getoptions`; 7 routine trực tiếp khác còn cần điều tra và chuyển. Xem [rà soát routine](ROUTINE_MIGRATION.md). Typecheck, build, 16 test và integration fixture PostgreSQL riêng đạt; chưa đối chiếu đầy đủ dữ liệu đại diện với routine thật.
+
 Cập nhật: 2026-11-30 (Asia/Bangkok). Đây là nguồn trạng thái chính; chi tiết từng lần làm ở [SESSION_LOG.md](SESSION_LOG.md). Tỷ lệ theo số đầu việc không đại diện tỷ lệ chức năng hoàn thành. Không có lịch cam kết hoặc nhân sự được xác nhận.
 
 Tiền tệ `k012050`: đã nối xem, thêm, sửa và xóa với PostgreSQL; thêm tạo tỷ giá mặc định, xóa kiểm tra phụ thuộc và audit trong transaction. Test HTTP và rollback đạt trên PostgreSQL riêng với procedure giả lập; chưa kiểm thử procedure thật, đồng thời hoặc dữ liệu đại diện. Cần xử lý kiểm tra trùng đồng thời trước production.

@@ -25,8 +25,17 @@ async function main() {
       CREATE TABLE dbo.dmnt (ma_nt citext, ten_nt text, ten_nt2 text, loai_tg text, begin1 text, point1 text, endpoint1 text, end1 text, only1 text, doc_vie text, begin2 text, point2 text, endpoint2 text, end2 text, only2 text, doc_eng text, status text, user_id int, user_id0 int, user_name text, user_name0 text, date timestamp, date0 timestamp, search text);
       CREATE TABLE dbo.dmtgnt (ma_nt citext, ty_gia numeric, ty_giaf numeric, user_id int, user_id0 int, status text, date timestamp, date0 timestamp, search text, ma_td1 text, ma_td2 text, ma_td3 text, sl_td1 numeric, sl_td2 numeric, sl_td3 numeric, gc_td1 text, gc_td2 text, gc_td3 text, user_name text, user_name0 text, ngay_ct timestamp, CHECK (ma_nt <> 'BAD'));
       CREATE TABLE dbo.audit (user_name text, menu_id text, action text);
+      CREATE TABLE dbo.sysvar (name citext, value citext);
+      CREATE TABLE dbo.userlogs (date timestamp, time citext, user_id citext, menu_id citext, action citext, host citext);
+      CREATE TABLE dbo.userlog2 (date timestamp, date0 timestamp, user_name citext, menu_id citext, action citext, count integer DEFAULT 1);
       CREATE TABLE dbo.settings (fail_audit boolean);
+      CREATE TABLE dbo.dmdm (ma_dm citext, doi_ma citext, table_name citext, xoa_table citext);
+      CREATE TABLE dbo.references_fixture (ma_nt citext);
+      INSERT INTO dbo.dmdm VALUES ('dmnt','ma_nt','dmnt','references_fixture');
       INSERT INTO dbo.settings VALUES (false);
+      INSERT INTO dbo.sysvar VALUES ('M_DETAIL_USERLOG','1');
+      CREATE FUNCTION dbo.fixture_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF (SELECT fail_audit FROM dbo.settings) THEN RAISE EXCEPTION 'fixture failure'; END IF; INSERT INTO dbo.audit VALUES (NEW.user_id, NEW.menu_id, NEW.action); RETURN NEW; END $$;
+      CREATE TRIGGER fixture_audit BEFORE INSERT ON dbo.userlogs FOR EACH ROW EXECUTE FUNCTION dbo.fixture_audit();
       CREATE PROCEDURE dbo.checkdeletelistid(IN tab text, IN value text, INOUT p_refcur refcursor DEFAULT NULL) LANGUAGE plpgsql AS $$ BEGIN p_refcur := 'fixture_cursor'; OPEN p_refcur FOR SELECT CASE WHEN value = 'BLK' THEN 1 ELSE 0 END AS status; END $$;
       CREATE PROCEDURE dbo.updateuserlog2(IN username text, IN menu text, IN action text) LANGUAGE plpgsql AS $$ BEGIN IF (SELECT fail_audit FROM dbo.settings) THEN RAISE EXCEPTION 'fixture failure'; END IF; INSERT INTO dbo.audit VALUES (username, menu, action); END $$`);
     app = await NestFactory.create(AppModule, new FastifyAdapter(), { logger: false });
@@ -50,6 +59,7 @@ async function main() {
     assert.equal((await request('POST', '/k012050/currency', { ma_nt: 'BAD' })).statusCode, 503);
     assert.equal((await db.query("SELECT 1 FROM dbo.dmnt WHERE ma_nt='BAD'")).rowCount, 0);
     await request('POST', '/k012050/currency', { ma_nt: 'BLK' });
+    await db.query("INSERT INTO dbo.references_fixture VALUES ('BLK')");
     assert.equal((await request('DELETE', '/k012050/currency?ma_nt=BLK')).json().code, 'ACTION003');
     assert.equal((await db.query("SELECT 1 FROM dbo.dmnt WHERE ma_nt='BLK'")).rowCount, 1);
     await db.query('UPDATE dbo.settings SET fail_audit = true');

@@ -1,6 +1,8 @@
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
-import { DatabaseService, DatabaseExecutor } from '../../database/database.service';
+import { DatabaseService } from '../../database/database.service';
+import { updateUserLog } from '../../system/audit-log';
 import { CatalogSearch, catalogSearchOptions } from '../shared/search-options';
+import { checkDeleteListId } from '../shared/check-delete-list-id';
 
 const columns = new Set('ma_qs ten_qs ten_qs2 mau_hd loai_hd so_seri so_ct ngay_ct so_ct1 so_ct2 sl_huy ma_cts expr1 expr2 transform ngay_qs1 ngay_qs2 date status time user_id date0 time0 user_id0 ma_td1 ma_td2 ma_td3 ngay_td1 ngay_td2 ngay_td3 sl_td1 sl_td2 sl_td3 gc_td1 gc_td2 gc_td3 ma_tra_cuu kh_hd so_lien_hd ten_dn_in mst_dn_in ten_lien1 ten_lien2 ten_lien3 ten_lien4 ten_lien5 ten_lien6 ten_lien7 ten_lien8 ten_lien9 stt user_name user_name0 chkso_ct append_zero search kh_mau_hd is_hddt ma_dvcs from_dmqs loai_hd_thue ma_qs_hddt ds_user_id'.split(' '));
 const textFields = ['ten_qs', 'ten_qs2', 'so_seri', 'ma_cts', 'ds_user_id', 'transform', 'mau_hd', 'loai_hd', 'expr1', 'expr2'];
@@ -10,12 +12,6 @@ type Actor = { user_id: number; user_name: string };
 function normalize(row: Record<string, unknown>): Record<string, unknown> {
   for (const field of ['so_ct', 'so_ct1', 'so_ct2', 'sl_huy', 'sl_td1', 'sl_td2', 'sl_td3', 'stt', 'from_dmqs']) if (typeof row[field] === 'string') row[field] = Number(row[field]);
   return row;
-}
-async function cursor(tx: DatabaseExecutor, sql: string, values: unknown[]): Promise<Record<string, unknown>[]> {
-  const call = await tx.query<{ p_refcur: unknown }>(sql, values);
-  const name = call.rows[0]?.p_refcur;
-  if (typeof name !== 'string' || !name || name.includes('\0')) throw new ServiceUnavailableException('Database unavailable');
-  return (await tx.query<Record<string, unknown>>(`FETCH ALL FROM "${name.replace(/"/g, '""')}"`, [])).rows;
 }
 @Injectable()
 export class VoucherBookRepository {
@@ -34,9 +30,24 @@ export class VoucherBookRepository {
   }
   async users(): Promise<Record<string, unknown>[]> { return (await this.db.query('SELECT user_id, user_name, user_pre FROM dbo.userinfo', [])).rows; }
   async voucherTypes(): Promise<Record<string, unknown>[]> {
-    return this.db.transaction(async tx => (await cursor(tx, 'CALL dbo.getdmct($1)', [0])).map(row => {
+    const result = await this.db.query<Record<string, unknown>>(`SELECT a.ma_ct, a.ten_ct, a.ten_ct2, a.sd_hddt_yn
+      FROM dbo.dmct AS a
+      WHERE a.m_phdbf <> '' AND a.m_ctdbf <> ''
+        AND (SELECT COUNT(*) FROM sys.columns AS col WHERE col.object_id = (
+          SELECT oid FROM (
+            SELECT oid::integer AS oid FROM pg_catalog.pg_class WHERE lower(relname) = regexp_replace(translate(lower(a.m_phdbf::text), '[]', ''), '^.*\\.', '')
+            UNION SELECT oid::integer FROM pg_catalog.pg_constraint WHERE lower(conname) = regexp_replace(translate(lower(a.m_phdbf::text), '[]', ''), '^.*\\.', '')
+            UNION SELECT oid::integer FROM pg_catalog.pg_proc WHERE lower(proname) = regexp_replace(translate(lower(a.m_phdbf::text), '[]', ''), '^.*\\.', '')
+            UNION SELECT oid::integer FROM pg_catalog.pg_trigger WHERE lower(tgname) = regexp_replace(translate(lower(a.m_phdbf::text), '[]', ''), '^.*\\.', '')
+          ) AS candidates LIMIT 1
+        ) AND (col.name = 'ma_qs' OR col.name = 'stt_rec')) > 1
+        AND a.ma_ct NOT IN ('CMO', 'DMO')
+        AND (NOT EXISTS (SELECT 1 FROM dbo.options WHERE name LIKE 'M_QL_HD' AND value NOT LIKE '0') OR a.ma_ct NOT IN ('HDX', 'HD2'))
+        AND (NOT EXISTS (SELECT 1 FROM dbo.options WHERE name = 'M_TT_AD_HDDT' AND value = '2') OR a.ma_ct <> 'HD7')
+      ORDER BY a.stt NULLS FIRST`, []);
+    return result.rows.map(row => {
       if (typeof row.sd_hddt_yn === 'string') row.sd_hddt_yn = Number(row.sd_hddt_yn); return row;
-    }));
+    });
   }
   async create(input: Record<string, unknown>, actor: Actor): Promise<boolean> {
     return this.db.transaction(async tx => {
@@ -47,7 +58,7 @@ export class VoucherBookRepository {
       const values = [input.ma_qs, ...textFields.map(key => input[key] === undefined ? '' : input[key]), ...numericFields.map(key => input[key] === undefined || input[key] === '' ? 0 : input[key]), input.ngay_qs1 || null, now, now, actor.user_id, actor.user_id, actor.user_name, actor.user_name, '1', input.ma_qs];
       const result = await tx.query(`INSERT INTO dbo.dmqs (${fields.join(', ')}) VALUES (${values.map((_, i) => `$${i + 1}`).join(', ')})`, values);
       if (result.rowCount !== 1) throw new ServiceUnavailableException('Database unavailable');
-      await tx.query('CALL dbo.updateuserlog2($1, $2, $3)', [actor.user_name, '01.20.10', 'add']); return true;
+      await updateUserLog(tx, actor.user_name, '01.20.10', 'add'); return true;
     });
   }
   async update(input: Record<string, unknown>, actor: Actor): Promise<boolean> {
@@ -59,25 +70,23 @@ export class VoucherBookRepository {
       const result = await tx.query(`UPDATE dbo.dmqs SET ${sets.join(', ')} WHERE ma_qs = $${values.length}`, values);
       if (result.rowCount === 0) return false;
       if (result.rowCount !== 1) throw new ServiceUnavailableException('Database unavailable');
-      await tx.query('CALL dbo.updateuserlog2($1, $2, $3)', [actor.user_name, '01.20.10', 'edit']); return true;
+      await updateUserLog(tx, actor.user_name, '01.20.10', 'edit'); return true;
     });
   }
   async remove(code: string, actor: Actor): Promise<'missing' | 'blocked' | 'success'> {
     const blocked = new Error('blocked');
     try { return await this.db.transaction(async tx => {
       if (!(await tx.query('SELECT ma_qs FROM dbo.dmqs WHERE ma_qs = $1', [code])).rows.length) return 'missing';
-      const row = (await cursor(tx, 'CALL dbo.checkdeletelistid($1, $2)', ['dmqs', code]))[0];
-      if (!row || row.status === null || row.status === undefined || !Number.isFinite(Number(row.status))) throw new ServiceUnavailableException('Database unavailable');
-      if (Number(row.status) !== 0) throw blocked;
+      if (await checkDeleteListId(tx, 'dmqs', code) !== 0) throw blocked;
       const deleted = await tx.query('DELETE FROM dbo.dmqs WHERE ma_qs = $1', [code]);
       if (deleted.rowCount !== 1) throw new ServiceUnavailableException('Database unavailable');
-      await tx.query('CALL dbo.updateuserlog2($1, $2, $3)', [actor.user_name, '01.20.10', 'delete']); return 'success';
+      await updateUserLog(tx, actor.user_name, '01.20.10', 'delete'); return 'success';
     }); } catch (cause) { if (cause === blocked) return 'blocked'; throw cause; }
   }
   async replace(oldCode: string, newCode: string, actor: Actor): Promise<void> {
     await this.db.transaction(async tx => {
       await tx.query('CALL dbo.changelistid($1, $2, $3)', ['dmqs', oldCode, newCode]);
-      await tx.query('CALL dbo.updateuserlog2($1, $2, $3)', [actor.user_name, '01.20.10', 'replace']);
+      await updateUserLog(tx, actor.user_name, '01.20.10', 'replace');
     });
   }
 }

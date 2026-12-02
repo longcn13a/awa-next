@@ -30,7 +30,7 @@ test('rates requires a logged-in token and preserves the response envelope', asy
       return { rows: userActive ? [{ user_id: 1 }] : [] };
     }
     called++;
-    assert.match(sql, /dbo\.getrates\(\$1::citext/);
+    assert.match(sql, /ma_nt = \$1::citext/);
     assert.deepEqual(values, ["USD'; SELECT 1; --"]);
     if (fail) throw new ServiceUnavailableException('Database unavailable');
     return { rows: [{ rate: '2.5' }] };

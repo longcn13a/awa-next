@@ -1,5 +1,7 @@
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
+import { checkDeleteListId } from '../shared/check-delete-list-id';
+import { updateUserLog } from '../../system/audit-log';
 import { CatalogSearch, catalogSearchOptions } from '../shared/search-options';
 
 const columns = new Set(['ma_nt', 'ten_nt', 'date', 'time', 'user_id', 'date0', 'time0', 'user_id0', 'status', 'ten_nt2', 'tk_pscl_no', 'tk_pscl_co', 'tk_dgcl_no', 'tk_dgcl_co', 'ma_td1', 'ma_td2', 'ma_td3', 'ngay_td1', 'ngay_td2', 'ngay_td3', 'sl_td1', 'sl_td2', 'sl_td3', 'gc_td1', 'gc_td2', 'gc_td3', 'ma_tra_cuu', 'loai_tg', 'doc_vie', 'doc_eng', 'begin1', 'point1', 'endpoint1', 'end1', 'begin2', 'point2', 'endpoint2', 'end2', 'user_name', 'user_name0', 'only1', 'only2', 'search']);
@@ -51,17 +53,11 @@ export class CurrencyRepository {
     try {
       return await this.database.transaction(async tx => {
         if (!(await tx.query('SELECT ma_nt FROM dbo.dmnt WHERE ma_nt = $1', [code])).rows.length) return 'missing';
-        const call = await tx.query<{ p_refcur: unknown }>('CALL dbo.checkdeletelistid($1, $2)', ['dmnt', code]);
-        const cursor = call.rows[0]?.p_refcur;
-        if (typeof cursor !== 'string' || !cursor || cursor.includes('\0')) throw new ServiceUnavailableException('Database unavailable');
-        const check = await tx.query<{ status: unknown }>(`FETCH ALL FROM "${cursor.replace(/"/g, '""')}"`, []);
-        const status = check.rows[0]?.status;
-        if (status === null || status === undefined || !Number.isFinite(Number(status))) throw new ServiceUnavailableException('Database unavailable');
-        if (Number(status) !== 0) throw blocked;
+        if (await checkDeleteListId(tx, 'dmnt', code) !== 0) throw blocked;
         const removed = await tx.query('DELETE FROM dbo.dmnt WHERE ma_nt = $1', [code]);
         if (removed.rowCount !== 1) throw new ServiceUnavailableException('Database unavailable');
         await tx.query('DELETE FROM dbo.dmtgnt WHERE ma_nt = $1', [code]);
-        await tx.query('CALL dbo.updateuserlog2($1, $2, $3)', [actor.user_name, '01.20.50', 'delete']);
+        await updateUserLog(tx, actor.user_name, '01.20.50', 'delete');
         return 'success';
       });
     } catch (cause) {

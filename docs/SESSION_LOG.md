@@ -2,6 +2,39 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-12-01 — Chuyển đọc tham số hệ thống
+
+- **Phạm vi:** chuyển nhánh mặc định `getoptions` vào `src/system/administration.repository.ts`, giữ cột, thứ tự, domain và ưu tiên giá trị user/đơn vị/mặc định. Đọc thêm định nghĩa thanh toán và phụ thuộc các routine đổi mã/xóa; chưa chuyển các routine đó.
+- **Kiểm thử:** typecheck, build, 16 test và integration PostgreSQL riêng đạt; fixture kiểm tra override user, đơn vị, mặc định và mã đơn vị vượt domain. So sánh với routine thật trong transaction rollback cho user/đơn vị thử khớp 200 dòng, không in dữ liệu.
+- **Giới hạn / tiếp theo:** chưa đối chiếu trùng khóa userpro hoặc dữ liệu đại diện có override; còn 7 routine trực tiếp. Với thanh toán cần xác nhận cột, kiểu, NULL và LIKE; với đổi mã/xóa/audit phải đối chiếu metadata và các routine lồng trước khi chuyển. Cụm thử riêng được khởi động phục vụ integration.
+- **Môi trường thử:** yêu cầu dừng cụm thử bằng `pg_ctl stop -m fast -t 10` hết thời gian chờ; chưa xác nhận đã dừng và không ép dừng tiến trình.
+
+## 2026-12-01 — Chuyển dropdown phân bổ
+
+- **Phạm vi:** chuyển sáu nhánh `dmdtpbck` và logic lọc `inlist2` được sử dụng vào `src/catalog/dropdown/procedural-dropdown.repository.ts`; giữ numeric chọn nhánh, wildcard/prefix, xử lý rỗng/NULL và các cột kết quả. Nhánh thanh toán vẫn dùng procedure và rollback.
+- **Kiểm thử:** typecheck, build và 16 test đạt. Trên PostgreSQL cấu hình chỉ đọc dữ liệu đầu vào giả: so sánh 80 tổ hợp filter với `inlist2` thật và 11 tổ hợp chọn nhánh đều khớp. Integration PostgreSQL riêng kiểm tra sáu nhánh, input sai, wildcard, filter rỗng, NULL, status và auth đạt. Không ghi DB cấu hình.
+- **Giới hạn / tiếp theo:** chưa đối chiếu đầy đủ collation, dữ liệu đại diện hay toàn bộ edge case với procedure thật; tiếp tục điều tra `getoptions` và các routine còn lại. Các fixture database được giữ trong cụm thử riêng.
+- **Môi trường thử:** `pg_ctl stop -m fast -t 10` hết thời gian chờ; chưa xác nhận cụm thử đã dừng, không ép dừng tiến trình.
+
+## 2026-12-01 — Tiếp tục chuyển routine tỷ giá
+
+- **Phạm vi:** đọc định nghĩa `getrates`, helper ngày, `getdmct`, `dmdtpbck`, `inlist2` và metadata cột; chuyển logic `getrates` vào `src/system/get-rates.ts`, bao gồm numeric(19,12), mặc định 1 và thời điểm làm tròn xuống phút theo cách format/parse của routine. Không thay schema hoặc ghi DB cấu hình.
+- **Kiểm thử:** typecheck, build và 16 test đạt; integration PostgreSQL 18 riêng kiểm tra lịch sử nhiều dòng, lọc không phân biệt hoa thường, thứ tự, user không có log và filter rỗng; test auth/tỷ giá kiểm tra tỷ giá quá khứ/tương lai, NULL và không có dòng. Các database fixture được tạo mới trong cụm thử localhost.
+- **Giới hạn / tiếp theo:** chưa so sánh tỷ giá với routine thật trên dữ liệu đại diện, biên phút hoặc locale; chưa chạy integration với procedure thật. Chuyển tiếp `dmdtpbck` sau khi kiểm thử semantics ép kiểu và `inlist2`, rồi xử lý các routine có tác dụng phụ rộng. Xem `ROUTINE_MIGRATION.md`.
+- **Môi trường thử:** đã yêu cầu dừng cụm PostgreSQL riêng sau test nhưng lệnh dừng còn chờ, chưa xác nhận cụm đã dừng. Các database fixture mới được giữ lại.
+
+## 2026-12-01 — Bắt đầu chuyển logic routine vào code
+
+- **Phạm vi:** kiểm kê routine được `src` gọi, đọc định nghĩa PostgreSQL từ catalog; chuyển nhánh `smusernk` loại 3 của K010430 thành truy vấn trong `src/system/administration.repository.ts`. Cập nhật fixture `scripts/unit-crud-integration.cjs` và tạo `docs/ROUTINE_MIGRATION.md`.
+- **Kiểm thử:** `npm run typecheck`, `npm run build`, `npm test` ngoài sandbox đạt (16 test); so sánh routine thật và truy vấn mới cho user thử không tồn tại trong transaction rollback: cả hai trả 0 dòng. Test integration fixture được cập nhật nhưng chưa chạy lại vì cụm DB thử đang dừng.
+- **Giới hạn / tiếp theo:** chưa đối chiếu kết quả có dữ liệu và chưa chuyển các routine còn lại; rà đầy đủ routine lồng, tác dụng phụ, contract và test DB thử tách biệt trước khi thay từng luồng. Không xử lý race condition/locking theo quyết định hiện hành.
+
+## 2026-12-01 — Rà soát tiến độ
+
+- **Phạm vi:** đối chiếu Git, kế hoạch, tiến độ và lệnh kiểm tra hiện có; không thay đổi nghiệp vụ hoặc database. Branch `master` tại `bf5ce41`, workspace sạch trước khi cập nhật tài liệu.
+- **Kiểm tra:** dùng Node cục bộ và `npm.cmd`; `npm run typecheck` và `npm run build` đạt. `npm test` thất bại khi nạp `tsx` vì `uv_os_get_passwd` trả `ENOMEM` trong sandbox, trước khi chạy các test; chưa kết luận lỗi nghiệp vụ. PowerShell chặn `npm.ps1`, dùng `npm.cmd` thay thế.
+- **Giới hạn / tiếp theo:** chạy lại test trong môi trường phù hợp; ưu tiên xác minh môi trường auth, thiết kế thu hồi phiên theo user và quyền chức năng/đơn vị, rồi tiếp tục từng luồng nghiệp vụ và kiểm thử routine thật trên DB thử được phép. Nhánh DM vẫn tạm hoãn theo quyết định đã ghi.
+
 ## 2026-11-30 — Tạm hoãn datasource DM
 
 - **Quyết định:** người dùng xác nhận tạm thời ghi nhận nhánh `DM` của `GET /k010149/system-parameters`; nhánh này vẫn trả HTTP 503 và chưa được coi là hoàn thành.

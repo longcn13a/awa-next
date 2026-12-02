@@ -6,7 +6,8 @@ test('exchange rate binds currency and converts a numeric result', async () => {
   const currency = "USD'; SELECT 1; --";
   const database = {
     async query(sql, values) {
-      assert.equal(sql, 'SELECT dbo.getrates($1::citext, LOCALTIMESTAMP) AS rate');
+      assert.match(sql, /FROM dbo\.dmtgnt/);
+      assert.match(sql, /ma_nt = \$1::citext/);
       assert.deepEqual(values, [currency]);
       return { rows: [{ rate: '2.5' }] };
     },

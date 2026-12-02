@@ -47,9 +47,14 @@ async function main() {
     assert.equal(loggedIn.data.user.user_id, 1);
     assert.equal(loggedIn.data.user.password, undefined);
     assert.equal(loggedIn.data.user.password_hash, undefined);
-    await db.query('CREATE FUNCTION dbo.getrates(citext, timestamp without time zone) RETURNS numeric LANGUAGE sql AS $$ SELECT 2.5::numeric $$');
+    await db.query('CREATE TABLE dbo.dmtgnt (ma_nt citext, ngay_ct timestamp, ty_gia numeric(19,12))');
+    await db.query("INSERT INTO dbo.dmtgnt VALUES ('TEST', LOCALTIMESTAMP - interval '1 day', 2.5), ('TEST', LOCALTIMESTAMP + interval '1 day', 9), ('NULLRATE', LOCALTIMESTAMP - interval '1 day', NULL)");
     const rates = await server.inject({ method: 'PUT', url: '/system/get-rates', headers: { token: loggedIn.data.token }, payload: { ma_nt: 'TEST' } });
     assert.deepEqual(rates.json(), { code: 200, message: '', data: { rate: 2.5 } });
+    const missingRate = await server.inject({ method: 'PUT', url: '/system/get-rates', headers: { token: loggedIn.data.token }, payload: { ma_nt: 'MISSING' } });
+    assert.deepEqual(missingRate.json().data, { rate: 1 });
+    const nullRate = await server.inject({ method: 'PUT', url: '/system/get-rates', headers: { token: loggedIn.data.token }, payload: { ma_nt: 'NULLRATE' } });
+    assert.deepEqual(nullRate.json().data, { rate: 1 });
     await db.query("UPDATE dbo.userinfo SET trang_thai = '0' WHERE user_id = $1", [1]);
     const disabled = await server.inject({ method: 'PUT', url: '/system/get-rates', headers: { token: loggedIn.data.token }, payload: { ma_nt: 'TEST' } });
     assert.equal(disabled.json().code, 'SYS030');
@@ -207,15 +212,21 @@ async function main() {
       assert.equal((await server.inject({ method: 'GET', url: '/dropdown/' + route, headers: { token: loggedIn.data.token } })).json().code, 200);
     }
     await db.query('CREATE TABLE dbo.fixture_effect (label text)');
-    await db.query(`CREATE PROCEDURE dbo."CACTPT1-InitTt"(IN a text, IN b text, IN c text, IN d text, INOUT p_refcur refcursor DEFAULT NULL) LANGUAGE plpgsql AS $$ BEGIN INSERT INTO dbo.fixture_effect VALUES ('payment'); p_refcur := 'fixture_payment'; OPEN p_refcur FOR SELECT 1.25::numeric AS ty_gia; END $$`);
-    await db.query(`CREATE PROCEDURE dbo.dmdtpbck(IN a text, IN b text, INOUT p_refcur refcursor DEFAULT NULL, INOUT p_refcur_2 refcursor DEFAULT NULL, INOUT p_refcur_3 refcursor DEFAULT NULL, INOUT p_refcur_4 refcursor DEFAULT NULL, INOUT p_refcur_5 refcursor DEFAULT NULL, INOUT p_refcur_6 refcursor DEFAULT NULL) LANGUAGE plpgsql AS $$ BEGIN INSERT INTO dbo.fixture_effect VALUES ('allocation'); p_refcur := 'fixture_allocation'; OPEN p_refcur FOR SELECT 'fixture'::text AS label; END $$`);
-    for (const route of ['get-dmhd-magd1', 'get-dmdtpbck']) {
+    await db.query(`CREATE DOMAIN dbo.udt_para_ma_dm AS citext CHECK (length(VALUE::text) <= 128);
+      CREATE DOMAIN dbo.udt_tien_nt AS numeric(16,2);
+      CREATE TABLE dbo.options (name citext, value citext);
+      INSERT INTO dbo.options VALUES ('M_PB_DVCS_CK','0');
+      CREATE TABLE dbo.cttt20 (stt_rec citext, stt_rec_tt citext, ma_ct citext, ma_kh citext, ma_dvcs citext, ma_tt numeric, ngay_ct timestamp, han_tt numeric, tien_hd dbo.udt_tien_nt, tien_dt dbo.udt_tien_nt, ty_gia numeric);
+      INSERT INTO dbo.cttt20 VALUES ('INV',NULL,'HD1','','A',0,'2024-01-01',0,100,0,1.25)`);
+    for (const route of ['get-dmhd-magd1']) {
       const forbidden = await server.inject({ method: 'GET', url: '/dropdown/' + route + '?ma_dvcs=C', headers: { token: loggedIn.data.token } });
       assert.equal(forbidden.json().code, 200, route);
       const allowed = await server.inject({ method: 'GET', url: '/dropdown/' + route + '?ma_dvcs=A', headers: { token: loggedIn.data.token } });
       assert.equal(allowed.json().code, 200, route);
       assert.equal(allowed.json().data.rows.length, 1, route);
     }
+    const allocation = await server.inject({ method: 'GET', url: '/dropdown/get-dmdtpbck?ma_dvcs=A', headers: { token: loggedIn.data.token } });
+    assert.deepEqual(allocation.json().data.rows, []);
     assert.equal((await db.query('SELECT COUNT(*)::integer AS count FROM dbo.fixture_effect')).rows[0].count, 0);
     await db.query('CREATE TABLE dbo.dmqs (ma_dvcs text, status text)');
     await db.query("INSERT INTO dbo.dmqs VALUES ('A','1'),('C','1')");
