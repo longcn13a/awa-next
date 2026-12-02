@@ -6,7 +6,6 @@ type SearchConfig = { table_name: string; table_view: string | null; key: string
 const unsupported = (): never => { throw new ServiceUnavailableException('Unsupported search configuration'); };
 const sqlIdentifier = (name: string): string => `"${name.replace(/"/g, '""')}"`;
 const trim = (value: string): string => value.replace(/^ +| +$/g, '');
-const split = (value: string | null): string[] => value ? value.replace(/ +$/, '').split(';') : [];
 
 /** Update configured search fields after a list identifier changes, in the caller's transaction. */
 export async function updateRenameSearch(tx: DatabaseExecutor, category: 'dmqs' | 'dmdvcs', newCode: string): Promise<void> {
@@ -14,17 +13,9 @@ export async function updateRenameSearch(tx: DatabaseExecutor, category: 'dmqs' 
     'SELECT doi_ma, doi_ma_table FROM dbo.dmdm WHERE ma_dm = $1::citext', [category]);
   if (!configs.rows.length) return;
   const config = configs.rows[configs.rows.length - 1];
-  const fields = split(config.doi_ma).filter(field => field.replace(/ +$/, '') !== '').map(trim);
-  if (!fields.length) return;
-  const tables = split(config.doi_ma_table);
-  const candidates = await tx.query<SearchConfig>(`SELECT d.table_name, d.table_view, d."key", a.attname AS key_doi_ma
-    FROM pg_catalog.pg_namespace n JOIN pg_catalog.pg_class c ON c.relnamespace=n.oid
-    JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped
-    JOIN dbo.dmdm d ON d.table_name=c.relname::citext
-    WHERE n.nspname='dbo' AND c.relkind IN ('r','p','v','m') AND a.attname::citext=ANY($1::citext[])
-      AND (NOT $2::boolean OR c.relname::citext=ANY($3::citext[]))`, [fields, tables.length > 0, tables]);
+  const candidates = await getRenameSearchCandidates(tx, config.doi_ma, config.doi_ma_table);
 
-  for (const candidate of candidates.rows) {
+  for (const candidate of candidates) {
     const table = trim(candidate.table_name);
     const tableMeta = await relation(tx, table);
     if (!tableMeta.some(column => column.column_name.toLowerCase() === 'search')) continue;
@@ -58,6 +49,35 @@ export async function updateRenameSearch(tx: DatabaseExecutor, category: 'dmqs' 
   }
 }
 
+// The original routine materializes each step: the order can change which view
+// supplies the final search value when several mappings target the same row.
+export async function getRenameSearchCandidates(tx: DatabaseExecutor, fields: string | null, allowed: string | null): Promise<SearchConfig[]> {
+  // Explicit pg_temp qualification makes cleanup safe even if a regular table has this name.
+  await tx.query('DROP TABLE IF EXISTS pg_temp.awa_next_rename_search_fields, pg_temp.awa_next_rename_search_list, pg_temp.awa_next_rename_search_result', []);
+  await tx.query(`CREATE TEMP TABLE awa_next_rename_search_fields ON COMMIT DROP AS
+    SELECT DISTINCT rtrim(ltrim(items)) AS fields, row_number() OVER (ORDER BY (SELECT NULL))::bigint AS id
+    FROM dbo.split($1::citext, ';'::citext) WHERE rtrim(COALESCE(items, '')) <> ''`, [fields]);
+  await tx.query(`CREATE TEMP TABLE awa_next_rename_search_list ON COMMIT DROP AS
+    SELECT table_name, column_name AS key_doi_ma FROM tsqlcompat.information_schema_columns WHERE 1=0`, []);
+  const rows = await tx.query<{ fields: string }>('SELECT fields FROM pg_temp.awa_next_rename_search_fields ORDER BY id', []);
+  for (const row of rows.rows) {
+    await tx.query(`INSERT INTO pg_temp.awa_next_rename_search_list (table_name, key_doi_ma)
+      SELECT table_name, $1::citext FROM tsqlcompat.information_schema_columns WHERE column_name = rtrim(ltrim($1::citext))`, [row.fields]);
+  }
+  if (allowed !== null && allowed !== '') {
+    await tx.query(`DELETE FROM pg_temp.awa_next_rename_search_list
+      WHERE table_name NOT IN (SELECT items FROM dbo.split($1::citext, ';'::citext))`, [allowed]);
+  }
+  await tx.query(`CREATE TEMP TABLE awa_next_rename_search_result ON COMMIT DROP AS
+    SELECT DISTINCT a.table_name, a.table_view, a."key", b.key_doi_ma,
+      row_number() OVER (ORDER BY (SELECT NULL))::bigint AS id
+    FROM dbo.dmdm a, pg_temp.awa_next_rename_search_list b WHERE a.table_name = b.table_name`, []);
+  const result = await tx.query<SearchConfig>(`SELECT table_name, table_view, "key", key_doi_ma
+    FROM pg_temp.awa_next_rename_search_result ORDER BY id`, []);
+  await tx.query('DROP TABLE pg_temp.awa_next_rename_search_fields, pg_temp.awa_next_rename_search_list, pg_temp.awa_next_rename_search_result', []);
+  return result.rows;
+}
+
 function column(meta: Relation[], name: string): Relation {
   const matches = meta.filter(item => item.column_name.toLowerCase() === name.toLowerCase());
   return matches.length === 1 ? matches[0] : unsupported();
@@ -79,7 +99,9 @@ async function normalizeExpression(tx: DatabaseExecutor, source: string, values:
   const base = Array.from(byIndex.get(1) || '');
   let expr = source;
   for (let i = 2; i <= mapping.rows.length; i++) {
-    const group = byIndex.get(i); if (group === undefined || group === null) continue;
+    const group = byIndex.get(i);
+    if (group === undefined) return unsupported();
+    if (group === null) continue;
     const replacement = base[i - 2];
     if (replacement === undefined && group.length) unsupported();
     for (const character of Array.from(group)) {

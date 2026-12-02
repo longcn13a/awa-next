@@ -3,6 +3,8 @@ import { DatabaseService } from '../../database/database.service';
 import { updateUserLog } from '../../system/audit-log';
 import { CatalogSearch, catalogSearchOptions } from '../shared/search-options';
 import { checkDeleteListId } from '../shared/check-delete-list-id';
+import { renameList } from '../shared/rename-list';
+import { updateRenameSearch } from '../shared/rename-search';
 
 const columns = new Set('ma_qs ten_qs ten_qs2 mau_hd loai_hd so_seri so_ct ngay_ct so_ct1 so_ct2 sl_huy ma_cts expr1 expr2 transform ngay_qs1 ngay_qs2 date status time user_id date0 time0 user_id0 ma_td1 ma_td2 ma_td3 ngay_td1 ngay_td2 ngay_td3 sl_td1 sl_td2 sl_td3 gc_td1 gc_td2 gc_td3 ma_tra_cuu kh_hd so_lien_hd ten_dn_in mst_dn_in ten_lien1 ten_lien2 ten_lien3 ten_lien4 ten_lien5 ten_lien6 ten_lien7 ten_lien8 ten_lien9 stt user_name user_name0 chkso_ct append_zero search kh_mau_hd is_hddt ma_dvcs from_dmqs loai_hd_thue ma_qs_hddt ds_user_id'.split(' '));
 const textFields = ['ten_qs', 'ten_qs2', 'so_seri', 'ma_cts', 'ds_user_id', 'transform', 'mau_hd', 'loai_hd', 'expr1', 'expr2'];
@@ -85,7 +87,7 @@ export class VoucherBookRepository {
   }
   async replace(oldCode: string, newCode: string, actor: Actor): Promise<void> {
     await this.db.transaction(async tx => {
-      await tx.query('CALL dbo.changelistid($1, $2, $3)', ['dmqs', oldCode, newCode]);
+      await renameList(tx, 'dmqs', oldCode, newCode, updateRenameSearch);
       await updateUserLog(tx, actor.user_name, '01.20.10', 'replace');
     });
   }

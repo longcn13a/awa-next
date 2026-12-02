@@ -45,6 +45,10 @@ async function main() {
       ('P4','OVER','TT','KH','B',1,'2024-01-01',0,0,60000000000000)`);
     await assert.rejects(payment.get('payment', { stt_rec: 'SKIP', ma_kh: 'KH', ma_dvcs: 'A' }));
     await db.query("DELETE FROM dbo.cttt20 WHERE stt_rec IN ('OVER','P3','P4')");
+    // The original procedure computes due dates before filtering out other units or paid invoices.
+    await db.query("INSERT INTO dbo.cttt20 VALUES ('BADDATE',NULL,'HD1','KH','B',0,'2024-01-01',1000000000000,0,0)");
+    await assert.rejects(payment.get('payment', { stt_rec: 'SKIP', ma_kh: 'KH', ma_dvcs: 'A' }));
+    await db.query("DELETE FROM dbo.cttt20 WHERE stt_rec='BADDATE'");
     await db.query("UPDATE dbo.options SET value='0' WHERE name='M_PB_DVCS_CK'");
     assert.deepEqual((await payment.get('payment', { stt_rec: 'SKIP', ma_kh: 'KH', ma_dvcs: 'A' })).map(row => row.stt_rec).sort(), ['INV1','INV2','INV4']);
     const voucher = new VoucherBookRepository(service);

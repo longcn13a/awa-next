@@ -12,6 +12,8 @@ const { AdministrationRepository } = require('../dist/system/administration.repo
 async function main() {
   if (process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '55433' || process.env.PGUSER !== 'awa_auth_test' || !/^awa_auth_test[0-9]+$/.test(process.env.PGDATABASE || '')) throw new Error('Dedicated local database required');
   process.env.LEGACY_AUTH_SECRET = 'integration-fixture-secret';
+  // Match the configured PostgreSQL search path used by the renamed catalog operations.
+  process.env.PGOPTIONS = '-c search_path=dbo,public';
   const db = new Client(); await db.connect(); let app;
   try {
     const target = await db.query('SELECT current_database() AS name, host(inet_server_addr()) AS host, inet_server_port() AS port');
@@ -20,6 +22,7 @@ async function main() {
     await db.query(`CREATE SCHEMA dbo; CREATE EXTENSION citext;
       CREATE DOMAIN dbo.udt_ma_dvcs AS citext CHECK (length(VALUE::text) <= 16);
       CREATE DOMAIN dbo.udt_user_id AS integer;
+      CREATE DOMAIN dbo.udt_para_ma_dm AS citext CHECK (length(VALUE::text) <= 32);
       CREATE TABLE dbo.userinfo (user_id int, user_name citext, trang_thai text, user_pre citext, comment text);
       CREATE TABLE dbo.awa_auth_sessions (id int, expired_at timestamptz);
       INSERT INTO dbo.userinfo VALUES (1,'fixture','1','','Fixture user');
@@ -36,6 +39,15 @@ async function main() {
       CREATE TABLE dbo.dmct (ma_ct citext, stt numeric, search citext, post_store citext, ten_ct citext, ten_ct2 citext, ma_gd citext, ma_post citext, m_loc_nsd numeric, m_sl_ct0 numeric, so_dong_in numeric, stt_ct_nkc numeric, m_ong_ba numeric, m_ngay_lct numeric, ngay_ks timestamp, date timestamp, user_id integer, user_name citext, m_phdbf citext, m_ctdbf citext, sd_hddt_yn numeric);
       CREATE SCHEMA sys;
       CREATE VIEW sys.columns AS SELECT attrelid::integer AS object_id, attname::citext AS name FROM pg_attribute WHERE attnum > 0 AND NOT attisdropped;
+      CREATE VIEW sys.objects AS SELECT c.oid::int AS object_id,c.relname::citext AS name,'U'::citext AS type FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='dbo' AND c.relkind='r';
+      CREATE SCHEMA tsqlcompat;
+      CREATE VIEW tsqlcompat.information_schema_columns AS SELECT c.relname::citext AS table_name,a.attname::citext AS column_name FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_attribute a ON a.attrelid=c.oid WHERE n.nspname='dbo' AND c.relkind IN ('r','p','v','m') AND a.attnum>0 AND NOT a.attisdropped;
+      CREATE FUNCTION dbo.split(p citext, separator citext) RETURNS TABLE(items citext) LANGUAGE plpgsql AS $$ DECLARE part text := ''; character text; BEGIN
+        IF p IS NULL OR rtrim(p::text) = '' THEN RETURN; END IF;
+        FOR i IN 1..length(rtrim(p::text)) LOOP character := substr(p::text,i,1);
+          IF lower(character)=lower(left(separator::text,1)) THEN items := part; RETURN NEXT; part := '';
+          ELSE part := part || character; END IF;
+        END LOOP; items := part; RETURN NEXT; END $$;
       CREATE TABLE dbo.ph_test (ma_qs text, stt_rec text);
       CREATE TABLE dbo.dmctct (ma_ct citext, ma_dm citext, status smallint, status2 smallint, status3 smallint, caption citext, caption2 citext, "order" numeric, order2 numeric, width numeric, carry numeric);
       CREATE TABLE dbo.dmpost (ma_ct citext, ma_post citext, ten_post citext, ten_post2 citext);
@@ -43,6 +55,8 @@ async function main() {
       CREATE TABLE dbo.dmtktggs (loai_cl citext, ten_loai citext, ten_loai2 citext, status smallint, date timestamp, user_id int, user_name citext);
       CREATE TABLE dbo.dmmagd (ma_ct citext, ma_gd citext, ten_gd citext, ten_gd2 citext, status smallint, date timestamp, user_id int, user_name citext, stt numeric);
       CREATE TABLE dbo.dmqs (ma_qs citext, ten_qs citext, ten_qs2 citext, so_seri citext, ma_cts citext, ds_user_id citext NOT NULL DEFAULT '', transform citext, mau_hd citext, loai_hd citext, expr1 citext, expr2 citext, so_ct numeric, so_ct1 numeric, so_ct2 numeric, chkso_ct integer, append_zero integer, ngay_qs1 timestamp, date timestamp, date0 timestamp, user_id integer, user_id0 integer, user_name citext, user_name0 citext, status citext, search citext);
+      CREATE VIEW dbo.v_dmqs AS SELECT * FROM dbo.dmqs;
+      CREATE TABLE dbo.dmuserqs (user_id int, ma_qs citext);
       CREATE VIEW dbo.v_dmmagd AS SELECT *, '1'::citext AS loai_ct FROM dbo.dmmagd;
       INSERT INTO dbo.dmvtgiatk VALUES ('1','Cost','Cost EN',1,NULL,NULL,NULL);
       INSERT INTO dbo.dmtktggs VALUES ('2','Rate','Rate EN',1,NULL,NULL,NULL);
@@ -56,22 +70,20 @@ async function main() {
       INSERT INTO dbo.dmctct (ma_ct,ma_dm,status,status3,caption) VALUES ('PXD','m_ong_ba',1,1,'Fixture');
       INSERT INTO dbo.dmpost VALUES ('PXD','1','Posting','Posting EN');
       CREATE TABLE dbo.dmdvcs (ma_dvcs citext NOT NULL, ten_dvcs citext, ten_dvcs2 citext, status citext, search citext, user_id0 int, user_id int, user_name0 citext, user_name citext, date0 timestamp, date timestamp, ma_td1 citext, ma_td2 citext, ma_td3 citext, sl_td1 numeric, sl_td2 numeric, sl_td3 numeric, gc_td1 citext, gc_td2 citext, gc_td3 citext, ho_ten_gd citext NOT NULL DEFAULT '', ho_ten_gd2 citext NOT NULL DEFAULT '', ho_ten_ktt citext NOT NULL DEFAULT '', ho_ten_ktt2 citext NOT NULL DEFAULT '', dia_chi citext NOT NULL DEFAULT '', dia_chi2 citext NOT NULL DEFAULT '', ma_so_thue citext NOT NULL DEFAULT '', dien_thoai citext NOT NULL DEFAULT '', fax citext NOT NULL DEFAULT '', email citext NOT NULL DEFAULT '', di_dong citext NOT NULL DEFAULT '', CHECK (ma_dvcs <> 'BAD'));
+      CREATE VIEW dbo.v_dmdvcs AS SELECT * FROM dbo.dmdvcs;
+      CREATE TABLE dbo.vietnamchar (stt int, key citext);
       CREATE TABLE dbo.audit (user_name text, menu_id text, action text);
       CREATE TABLE dbo.userlogs (date timestamp, time citext, user_id citext, menu_id citext, action citext, host citext);
       CREATE TABLE dbo.references_fixture (ma_dvcs citext, ma_qs citext);
-      CREATE TABLE dbo.dmdm (ma_dm citext, doi_ma citext, table_name citext, xoa_table citext);
-      INSERT INTO dbo.dmdm VALUES ('dmdvcs','ma_dvcs','dmdvcs','references_fixture'),('dmqs','ma_qs','dmqs','references_fixture');
-      CREATE TABLE dbo.settings (fail_audit boolean, bad_cursor boolean);
-      INSERT INTO dbo.settings VALUES (false, false);
+      CREATE TABLE dbo.dmdm (ma_dm citext, doi_ma citext, table_name citext, xoa_table citext, value citext, doi_ma_table citext, store_gopsd citext, table_view citext, "key" citext, field_search citext);
+      INSERT INTO dbo.dmdm VALUES ('dmdvcs','ma_dvcs','dmdvcs','references_fixture','ma_dvcs','',NULL,'v_dmdvcs','ma_dvcs','ma_dvcs'),('dmqs','ma_qs','dmqs','references_fixture','ma_qs','',NULL,'v_dmqs','ma_qs','ma_qs');
+      CREATE TABLE dbo.settings (fail_audit boolean);
+      INSERT INTO dbo.settings VALUES (false);
       INSERT INTO dbo.sysvar VALUES ('M_DETAIL_USERLOG','1');
       CREATE FUNCTION dbo.fixture_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF (SELECT fail_audit FROM dbo.settings) THEN RAISE EXCEPTION 'fixture failure'; END IF; INSERT INTO dbo.audit VALUES (NEW.user_id, NEW.menu_id, NEW.action); RETURN NEW; END $$;
       CREATE TRIGGER fixture_audit BEFORE INSERT ON dbo.userlogs FOR EACH ROW EXECUTE FUNCTION dbo.fixture_audit();
-      CREATE PROCEDURE dbo.checkdeletelistid(IN tab text, IN value text, INOUT p_refcur refcursor DEFAULT NULL) LANGUAGE plpgsql AS $$ BEGIN IF (SELECT bad_cursor FROM dbo.settings) THEN RETURN; END IF; p_refcur := 'fixture_cursor'; OPEN p_refcur FOR SELECT CASE WHEN value = 'BLK' THEN 1 ELSE 0 END AS status; END $$;
-      CREATE PROCEDURE dbo.change_ma_dvcs(IN tab text, IN old_code citext, IN new_code citext) LANGUAGE plpgsql AS $$ BEGIN UPDATE dbo.dmdvcs SET ma_dvcs = new_code WHERE ma_dvcs = old_code; UPDATE dbo.references_fixture SET ma_dvcs = new_code WHERE ma_dvcs = old_code; IF new_code = 'FAIL' THEN RAISE EXCEPTION 'fixture failure'; END IF; END $$;
-      CREATE PROCEDURE dbo.changelistid(IN tab text, IN old_code citext, IN new_code citext) LANGUAGE plpgsql AS $$ BEGIN UPDATE dbo.dmqs SET ma_qs = new_code WHERE ma_qs = old_code; IF new_code = 'FAIL' THEN RAISE EXCEPTION 'fixture failure'; END IF; END $$;
-      CREATE PROCEDURE dbo.getdmct(IN flag integer, INOUT p_refcur refcursor DEFAULT NULL) LANGUAGE plpgsql AS $$ BEGIN p_refcur := 'fixture_vouchers'; OPEN p_refcur FOR SELECT 'ABC'::text AS ma_ct, 1::numeric AS sd_hddt_yn; END $$;
-      CREATE PROCEDURE dbo.updateoption(IN opt_name citext, IN opt_value citext, IN user_id citext, IN unit citext) LANGUAGE plpgsql AS $$ BEGIN UPDATE dbo.options SET value=opt_value WHERE name=opt_name; END $$;
-      CREATE PROCEDURE dbo.updateuserlog2(IN username text, IN menu text, IN action text) LANGUAGE plpgsql AS $$ BEGIN IF (SELECT fail_audit FROM dbo.settings) THEN RAISE EXCEPTION 'fixture failure'; END IF; INSERT INTO dbo.audit VALUES (username, menu, action); END $$`);
+      CREATE FUNCTION dbo.fixture_reject_rename() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.ma_dvcs = 'FAIL' THEN RAISE EXCEPTION 'fixture failure'; END IF; RETURN NEW; END $$;
+      CREATE TRIGGER fixture_reject_rename BEFORE UPDATE OF ma_dvcs ON dbo.dmdvcs FOR EACH ROW EXECUTE FUNCTION dbo.fixture_reject_rename()`);
     app = await NestFactory.create(AppModule, new FastifyAdapter(), { logger: false });
     await app.init(); const server = app.getHttpAdapter().getInstance(); await server.ready();
     const token = jwt.sign({ id: 1, expiredAt: new Date(Date.now() + 60000).toISOString(), user: { user_id: 1, user_name: 'fixture' } }, 'integration-fixture-secret@!5#', { expiresIn: '1h' });
@@ -122,14 +134,19 @@ async function main() {
     assert.equal((await request('POST', '/k012010/voucher-book', { ma_qs: 'book' })).json().code, 'VALIDATE003');
     assert.equal((await request('GET', '/k012010/voucher-book?ma_qs=BOOK')).json().data.ds_user_id, '1');
     assert.equal((await request('PUT', '/k012010/voucher-book-list', { search: 'BOOK' })).json().data.total, 1);
+    await db.query("INSERT INTO dbo.references_fixture (ma_qs) VALUES ('BOOK')");
     await db.query('UPDATE dbo.settings SET fail_audit = true');
     assert.equal((await request('PUT', '/k012010/voucher-book', { ma_qs: 'BOOK', ten_qs: 'Change' })).statusCode, 503);
     assert.equal((await request('GET', '/k012010/voucher-book?ma_qs=BOOK')).json().data.ten_qs, 'Fixture');
     assert.equal((await request('PUT', '/k012010/replace-voucher-book', { old_ma_qs: 'BOOK', new_ma_qs: 'NEXT' })).statusCode, 503);
     assert.equal((await request('GET', '/k012010/voucher-book?ma_qs=BOOK')).json().data.ma_qs, 'BOOK');
+    assert.equal((await db.query("SELECT 1 FROM dbo.references_fixture WHERE ma_qs='BOOK'")).rowCount, 1);
     await db.query('UPDATE dbo.settings SET fail_audit = false');
     assert.equal((await request('PUT', '/k012010/voucher-book', { ma_qs: 'BOOK', ten_qs: 'Change' })).json().data, 'successful');
     assert.equal((await request('PUT', '/k012010/replace-voucher-book', { old_ma_qs: 'BOOK', new_ma_qs: 'NEXT' })).json().data, 'successful');
+    assert.equal((await db.query("SELECT search FROM dbo.dmqs WHERE ma_qs='NEXT'")).rows[0].search, 'NEXT');
+    assert.equal((await db.query("SELECT 1 FROM dbo.references_fixture WHERE ma_qs='NEXT'")).rowCount, 1);
+    await db.query("DELETE FROM dbo.references_fixture WHERE ma_qs='NEXT'");
     assert.equal((await request('DELETE', '/k012010/voucher-book?ma_qs=NEXT')).json().data, 'successful');
     await request('POST', '/k012010/voucher-book', { ma_qs: 'BLK' });
     await db.query("INSERT INTO dbo.references_fixture (ma_qs) VALUES ('BLK')");
@@ -194,6 +211,7 @@ async function main() {
     assert.equal((await db.query("SELECT 1 FROM dbo.references_fixture WHERE ma_dvcs='CTY'")).rowCount, 1);
     assert.equal((await request('PUT', '/k012051/replace-unit', { old_ma_dvcs: 'CTY', new_ma_dvcs: 'NEW' })).json().data, 'successful');
     assert.equal((await db.query("SELECT 1 FROM dbo.references_fixture WHERE ma_dvcs='NEW'")).rowCount, 1);
+    assert.equal((await db.query("SELECT search FROM dbo.dmdvcs WHERE ma_dvcs='NEW'")).rows[0].search, 'NEW');
     assert.equal((await request('PUT', '/k012051/replace-unit', { old_ma_dvcs: 'NEW', new_ma_dvcs: 'CTY' })).json().data, 'successful');
     assert.equal((await request('PUT', '/k012051/unit', { ma_dvcs: 'XXX' })).json().code, 'VALIDATE003');
     assert.equal((await request('POST', '/k012051/unit', { ma_dvcs: 'BAD' })).statusCode, 503);

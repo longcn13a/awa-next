@@ -16,6 +16,12 @@ async function main() {
       CREATE TABLE dbo.dmqs (ma_qs citext); CREATE TABLE dbo.dmuserqs (user_id int, ma_qs citext);
       CREATE TABLE dbo.voucher_refs (ma_qs citext); CREATE TABLE dbo.dmdvcs (ma_dvcs citext);
       CREATE TABLE dbo.unit_refs (ma_dvcs citext, ma_dvcs_i citext);
+      CREATE TABLE dbo.rename_trace (table_name text, column_name text);
+      CREATE FUNCTION dbo.trace_rename() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+        INSERT INTO dbo.rename_trace VALUES (TG_TABLE_NAME, TG_ARGV[0]); RETURN NULL; END $$;
+      CREATE TRIGGER trace_unit_main AFTER UPDATE OF ma_dvcs ON dbo.dmdvcs FOR EACH STATEMENT EXECUTE FUNCTION dbo.trace_rename('ma_dvcs');
+      CREATE TRIGGER trace_unit_ref AFTER UPDATE OF ma_dvcs ON dbo.unit_refs FOR EACH STATEMENT EXECUTE FUNCTION dbo.trace_rename('ma_dvcs');
+      CREATE TRIGGER trace_unit_ref_i AFTER UPDATE OF ma_dvcs_i ON dbo.unit_refs FOR EACH STATEMENT EXECUTE FUNCTION dbo.trace_rename('ma_dvcs_i');
       CREATE VIEW sys.objects AS SELECT c.oid::int AS object_id,c.relname::citext AS name,'U'::citext AS type FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='dbo' AND c.relkind='r';
       CREATE VIEW sys.columns AS SELECT a.attrelid::int AS object_id,a.attname::citext AS name FROM pg_attribute a WHERE a.attnum>0 AND NOT a.attisdropped;
       INSERT INTO dbo.dmqs VALUES ('OLD'),('NEW'); INSERT INTO dbo.dmuserqs VALUES (1,'OLD'),(1,'NEW'),(2,'OLD');
@@ -26,7 +32,11 @@ async function main() {
     assert.deepEqual((await tx.query('SELECT ma_qs::text FROM dbo.dmqs')).rows, [{ ma_qs: 'NEW' }]);
     assert.deepEqual((await tx.query('SELECT user_id,ma_qs::text FROM dbo.dmuserqs ORDER BY user_id')).rows, [{ user_id: 1, ma_qs: 'NEW' }, { user_id: 2, ma_qs: 'NEW' }]);
     assert.equal((await tx.query('SELECT ma_qs FROM dbo.voucher_refs')).rows[0].ma_qs, 'NEW');
+    const expectedOrder = (await tx.query(`SELECT DISTINCT c.name AS column_name, o.name AS table_name
+      FROM sys.objects AS o JOIN sys.columns AS c ON c.object_id = o.object_id
+      WHERE o.type = 'U' AND c.name = ANY($1::citext[]) ORDER BY o.name NULLS FIRST`, [['ma_dvcs', 'ma_dvcs_i']])).rows;
     await renameList(tx, 'dmdvcs', 'A', 'B', async (_tx, category, code) => calls.push([category, code]));
+    assert.deepEqual((await tx.query('SELECT table_name, column_name FROM dbo.rename_trace ORDER BY ctid')).rows, expectedOrder);
     assert.deepEqual((await tx.query('SELECT ma_dvcs::text,ma_dvcs_i::text FROM dbo.unit_refs')).rows, [{ ma_dvcs: 'B', ma_dvcs_i: 'B' }]);
     assert.deepEqual(calls, [['dmqs','NEW'],['dmdvcs','B']]);
     await tx.query('ROLLBACK');

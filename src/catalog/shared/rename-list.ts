@@ -1,4 +1,4 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
 import { DatabaseExecutor } from '../../database/database.service';
 
 type Category = 'dmqs' | 'dmdvcs';
@@ -19,15 +19,36 @@ async function checkedTable(tx: DatabaseExecutor, name: string, column: string):
 
 export async function renameList(tx: DatabaseExecutor, category: Category, oldCode: string, newCode: string,
   updateRenameSearch: (executor: DatabaseExecutor, category: Category, code: string) => Promise<void>): Promise<void> {
+  // A same-code rename would delete the existing row before updating references.
+  const comparison = await tx.query<{ same: boolean }>('SELECT $1::citext = $2::citext AS same', [oldCode, newCode]);
+  if (comparison.rows[0]?.same !== false) {
+    if (comparison.rows[0]?.same === true) throw new BadRequestException('Old and new codes must be different');
+    throw new ServiceUnavailableException('Database unavailable');
+  }
   if (category === 'dmqs') await tx.query('SELECT $1::dbo.udt_para_ma_dm, $2::dbo.udt_para_ma_dm', [oldCode, newCode]);
   const row = (await tx.query<Config>('SELECT doi_ma, table_name, value, doi_ma_table, store_gopsd FROM dbo.dmdm WHERE ma_dm = $1 LIMIT 1', [category])).rows[0];
   if (!row?.doi_ma || !row.table_name || !row.value || (row.store_gopsd !== null && row.store_gopsd !== '')) throw new ServiceUnavailableException('Unsupported rename configuration');
   const fields = row.doi_ma.replace(/ +$/, '').split(';').filter(Boolean);
   if (!fields.length) throw new ServiceUnavailableException('Unsupported rename configuration');
-  const targets = (await tx.query<Target>(`SELECT o.object_id, o.name::text AS table_name, c.name::text AS column_name
-    FROM sys.objects AS o JOIN sys.columns AS c ON c.object_id = o.object_id
-    WHERE o.type = 'U' AND c.name = ANY($1::citext[])
-    ORDER BY o.object_id`, [fields])).rows;
+  let targets: Target[];
+  if (category === 'dmdvcs') {
+    // Preserve the original DISTINCT projection and database ordering; adding OID changes tie order.
+    const pairs = await tx.query<{ table_name: string; column_name: string }>(`SELECT DISTINCT c.name AS column_name, o.name AS table_name
+      FROM sys.objects AS o JOIN sys.columns AS c ON c.object_id = o.object_id
+      WHERE o.type = 'U' AND c.name = ANY($1::citext[]) ORDER BY o.name NULLS FIRST`, [fields]);
+    targets = [];
+    for (const pair of pairs.rows) {
+      const matches = await tx.query<{ object_id: number }>(`SELECT o.object_id FROM sys.objects AS o
+        JOIN sys.columns AS c ON c.object_id = o.object_id
+        WHERE o.type = 'U' AND o.name = $1::citext AND c.name = $2::citext`, [pair.table_name, pair.column_name]);
+      if (matches.rows.length !== 1) throw new ServiceUnavailableException('Ambiguous rename table');
+      targets.push({ ...pair, object_id: matches.rows[0].object_id });
+    }
+  } else {
+    targets = (await tx.query<Target>(`SELECT o.object_id, o.name AS table_name, c.name AS column_name
+      FROM sys.objects AS o JOIN sys.columns AS c ON c.object_id = o.object_id
+      WHERE o.type = 'U' AND c.name = ANY($1::citext[]) ORDER BY o.object_id`, [fields])).rows;
+  }
   const allowedTables = row.doi_ma_table !== null && row.doi_ma_table !== '' ? row.doi_ma_table.replace(/ +$/, '').split(';').map(name => name.toLowerCase()) : null;
   const applicable = category === 'dmqs' && allowedTables ? targets.filter(item => allowedTables.includes(item.table_name.toLowerCase())) : targets;
   if (!applicable.length) throw new ServiceUnavailableException('Unsupported rename configuration');

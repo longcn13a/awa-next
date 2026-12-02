@@ -1,8 +1,10 @@
 # Bảng tiến độ AWA Next
 
+Kiểm tra 2026-12-02: bảy procedure trực tiếp còn lại trong phạm vi API đã chuyển không còn được gọi từ `src`; logic được nối vào code, gồm cả hai luồng đổi mã. Typecheck, build, 20 test và 10 integration script với database fixture riêng đạt. Mã cũ/mới bằng nhau theo `citext` nay trả HTTP 400 để tránh tự xóa bản ghi. Search đổi mã vẫn dùng `dbo.split`, `sys`/`tsqlcompat` metadata và phụ thuộc thứ tự không được đảm bảo của routine gốc; callback động và cấu hình không hỗ trợ bị từ chối và rollback. Chưa đối chiếu toàn bộ tác dụng phụ với routine thật trên dữ liệu đại diện, đặc biệt đổi mã và nhánh kế toán TT133/TT200/QD48; chưa nghiệm thu production. Xem [rà soát routine](ROUTINE_MIGRATION.md) và `SESSION_LOG.md`.
+
 Kiểm tra lại 2026-12-01: branch `master` tại `bf5ce41`; typecheck và build đạt với Node cục bộ. `npm test` bị lỗi `uv_os_get_passwd` trong sandbox, sau đó chạy ngoài sandbox đạt 16 test. Xem `SESSION_LOG.md`.
 
-Theo yêu cầu chuyển logic routine sang code: đã chuyển nhánh loại 3 của `smusernk`, `getrates`, sáu nhánh `dmdtpbck` cùng `inlist2`, và nhánh mặc định của `getoptions`; 7 routine trực tiếp khác còn cần điều tra và chuyển. Xem [rà soát routine](ROUTINE_MIGRATION.md). Typecheck, build, 16 test và integration fixture PostgreSQL riêng đạt; chưa đối chiếu đầy đủ dữ liệu đại diện với routine thật.
+Trạng thái 01/12 trước đợt tiếp tục: đã chuyển nhánh loại 3 của `smusernk`, `getrates`, sáu nhánh `dmdtpbck` cùng `inlist2`, và nhánh mặc định của `getoptions`.
 
 Cập nhật: 2026-11-30 (Asia/Bangkok). Đây là nguồn trạng thái chính; chi tiết từng lần làm ở [SESSION_LOG.md](SESSION_LOG.md). Tỷ lệ theo số đầu việc không đại diện tỷ lệ chức năng hoàn thành. Không có lịch cam kết hoặc nhân sự được xác nhận.
 

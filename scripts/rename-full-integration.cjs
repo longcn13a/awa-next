@@ -10,7 +10,10 @@ async function main() {
   const tx = new Client(); await tx.connect();
   try {
     if ((await tx.query("SELECT 1 FROM pg_namespace WHERE nspname='dbo'")).rowCount) throw new Error('Empty database required');
-    await tx.query(`CREATE SCHEMA dbo; CREATE SCHEMA sys; CREATE EXTENSION citext;
+    await tx.query(`CREATE SCHEMA dbo; CREATE SCHEMA sys; CREATE SCHEMA tsqlcompat; CREATE EXTENSION citext;
+      CREATE VIEW tsqlcompat.information_schema_columns AS SELECT c.relname::citext AS table_name, a.attname::citext AS column_name
+        FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+        JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid WHERE n.nspname='dbo' AND c.relkind IN ('r','p','v','m') AND a.attnum>0 AND NOT a.attisdropped;
       CREATE FUNCTION dbo.split(p citext, separator citext) RETURNS TABLE(items citext) LANGUAGE plpgsql AS $$
       DECLARE part text := ''; character text; BEGIN
         IF p IS NULL OR rtrim(p::text) = '' THEN RETURN; END IF;
@@ -37,6 +40,21 @@ async function main() {
       INSERT INTO dbo.dmuserqs VALUES (1,'OLD'),(1,'NEW'),(2,'OLD');
       INSERT INTO dbo.voucher_refs VALUES ('R1','OLD','before'),('R2','ROLL','before');
       INSERT INTO dbo.dmdvcs VALUES ('A','Á-unit','before'); INSERT INTO dbo.unit_refs VALUES ('A','A')`);
+    const snapshot = async () => ({
+      books: (await tx.query('SELECT * FROM dbo.dmqs ORDER BY ma_qs')).rows,
+      bookUsers: (await tx.query('SELECT * FROM dbo.dmuserqs ORDER BY user_id, ma_qs')).rows,
+      bookRefs: (await tx.query('SELECT * FROM dbo.voucher_refs ORDER BY id')).rows,
+      units: (await tx.query('SELECT * FROM dbo.dmdvcs ORDER BY ma_dvcs')).rows,
+      unitRefs: (await tx.query('SELECT * FROM dbo.unit_refs ORDER BY ma_dvcs')).rows,
+    });
+    const before = await snapshot();
+    for (const [category, oldCode, newCode] of [['dmqs','OLD','OLD'], ['dmqs','OLD','old'], ['dmdvcs','A','A'], ['dmdvcs','A','a']]) {
+      await tx.query('BEGIN'); await tx.query('SET LOCAL search_path TO dbo,public');
+      await assert.rejects(renameList(tx, category, oldCode, newCode, updateRenameSearch), error => error.getStatus?.() === 400);
+      assert.deepEqual(await snapshot(), before);
+      await tx.query('ROLLBACK');
+      assert.deepEqual(await snapshot(), before);
+    }
     await tx.query('BEGIN'); await tx.query('SET LOCAL search_path TO dbo,public');
     await renameList(tx, 'dmqs', 'OLD', 'NEW', updateRenameSearch);
     await renameList(tx, 'dmdvcs', 'A', 'B', updateRenameSearch);

@@ -35,9 +35,7 @@ async function main() {
       INSERT INTO dbo.settings VALUES (false);
       INSERT INTO dbo.sysvar VALUES ('M_DETAIL_USERLOG','1');
       CREATE FUNCTION dbo.fixture_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF (SELECT fail_audit FROM dbo.settings) THEN RAISE EXCEPTION 'fixture failure'; END IF; INSERT INTO dbo.audit VALUES (NEW.user_id, NEW.menu_id, NEW.action); RETURN NEW; END $$;
-      CREATE TRIGGER fixture_audit BEFORE INSERT ON dbo.userlogs FOR EACH ROW EXECUTE FUNCTION dbo.fixture_audit();
-      CREATE PROCEDURE dbo.checkdeletelistid(IN tab text, IN value text, INOUT p_refcur refcursor DEFAULT NULL) LANGUAGE plpgsql AS $$ BEGIN p_refcur := 'fixture_cursor'; OPEN p_refcur FOR SELECT CASE WHEN value = 'BLK' THEN 1 ELSE 0 END AS status; END $$;
-      CREATE PROCEDURE dbo.updateuserlog2(IN username text, IN menu text, IN action text) LANGUAGE plpgsql AS $$ BEGIN IF (SELECT fail_audit FROM dbo.settings) THEN RAISE EXCEPTION 'fixture failure'; END IF; INSERT INTO dbo.audit VALUES (username, menu, action); END $$`);
+      CREATE TRIGGER fixture_audit BEFORE INSERT ON dbo.userlogs FOR EACH ROW EXECUTE FUNCTION dbo.fixture_audit()`);
     app = await NestFactory.create(AppModule, new FastifyAdapter(), { logger: false });
     await app.init(); const server = app.getHttpAdapter().getInstance(); await server.ready();
     const token = jwt.sign({ id: 1, expiredAt: new Date(Date.now() + 60000).toISOString(), user: { user_id: 1, user_name: 'fixture' } }, 'integration-fixture-secret@!5#', { expiresIn: '1h' });

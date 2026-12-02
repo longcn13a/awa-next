@@ -9,7 +9,10 @@ async function main() {
   const db = new Client(); await db.connect();
   try {
     if ((await db.query("SELECT 1 FROM pg_namespace WHERE nspname='dbo'")).rowCount) throw new Error('Fixture database must be empty');
-    await db.query(`CREATE SCHEMA dbo; CREATE EXTENSION citext;
+    await db.query(`CREATE SCHEMA dbo; CREATE SCHEMA tsqlcompat; CREATE EXTENSION citext;
+      CREATE VIEW tsqlcompat.information_schema_columns AS SELECT c.relname::citext AS table_name, a.attname::citext AS column_name
+        FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+        JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid WHERE n.nspname='dbo' AND c.relkind IN ('r','p','v','m') AND a.attnum>0 AND NOT a.attisdropped;
       CREATE FUNCTION dbo.split(p citext, separator citext) RETURNS TABLE(items citext) LANGUAGE plpgsql AS $$
       DECLARE part text := ''; character text; BEGIN
         IF p IS NULL OR rtrim(p::text) = '' THEN RETURN; END IF;
@@ -56,6 +59,12 @@ async function main() {
     await db.query("UPDATE dbo.dmdm SET field_search='id;amount' WHERE table_name='other'");
     await assert.rejects(updateRenameSearch(db, 'dmqs', 'NEW'));
     await db.query('ROLLBACK');
+    await db.query('BEGIN');
+    await db.query("DELETE FROM dbo.vietnamchar WHERE stt=2");
+    await db.query("INSERT INTO dbo.vietnamchar VALUES (3,'é')");
+    await assert.rejects(updateRenameSearch(db, 'dmqs', 'NEW'));
+    await db.query('ROLLBACK');
+    assert.equal((await db.query("SELECT search FROM dbo.dmqs WHERE ma_qs='NEW'")).rows[0].search, 'before');
     console.log('Rename search PostgreSQL integration passed');
   } finally { await db.end(); }
 }

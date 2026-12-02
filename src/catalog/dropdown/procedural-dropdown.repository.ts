@@ -42,19 +42,21 @@ export class ProceduralDropdownRepository {
     const values = [read('stt_rec'), read('ma_kh'), unit, read('ma_nt')];
     // Validate all four domains, including the currency which the source routine does not use.
     await this.database.query('SELECT $1::dbo.udt_para_ma_dm, $2::dbo.udt_para_ma_dm, $3::dbo.udt_para_ma_dm, $4::dbo.udt_para_ma_dm', values);
-    const result = await this.database.query<Record<string, unknown>>(`WITH paid AS (
+    const result = await this.database.query<Record<string, unknown>>(`WITH invoice_base AS MATERIALIZED (
+      SELECT i AS invoice, i.ngay_ct + (COALESCE(i.han_tt, 0)::numeric || ' DAY')::interval AS ngay_dh
+      FROM dbo.cttt20 AS i
+      WHERE i.ma_ct LIKE 'HD%' AND i.ma_kh = $2::dbo.udt_para_ma_dm AND i.ma_tt = 0
+    ), paid AS (
       SELECT stt_rec_tt, SUM(tien_dt) AS tien_dt FROM dbo.cttt20
       WHERE ma_tt = 1 AND stt_rec NOT LIKE $1::dbo.udt_para_ma_dm
-        AND EXISTS (SELECT 1 FROM dbo.cttt20 AS h WHERE h.ma_ct LIKE 'HD%' AND h.ma_kh = $2::dbo.udt_para_ma_dm
-          AND h.ma_tt = 0 AND h.stt_rec = cttt20.stt_rec_tt::citext)
+        AND EXISTS (SELECT 1 FROM invoice_base AS h WHERE (h.invoice).stt_rec = cttt20.stt_rec_tt::citext)
       GROUP BY stt_rec_tt
     ), invoices AS MATERIALIZED (
-      SELECT i AS invoice, COALESCE(p.tien_dt, 0)::dbo.udt_tien_nt AS paid_amount
-      FROM dbo.cttt20 AS i LEFT JOIN paid AS p ON i.stt_rec = p.stt_rec_tt
-      WHERE i.ma_ct LIKE 'HD%' AND i.ma_kh = $2::dbo.udt_para_ma_dm AND i.ma_tt = 0
+      SELECT i.invoice, i.ngay_dh, COALESCE(p.tien_dt, 0)::dbo.udt_tien_nt AS paid_amount
+      FROM invoice_base AS i LEFT JOIN paid AS p ON (i.invoice).stt_rec = p.stt_rec_tt
     )
     SELECT (jsonb_populate_record(invoice, jsonb_build_object('tien_dt', paid_amount))).*,
-      (invoice).ngay_ct + (COALESCE((invoice).han_tt, 0)::numeric || ' DAY')::interval AS ngay_dh,
+      ngay_dh,
       (invoice).tien_hd - paid_amount AS tien_cl
     FROM invoices
     WHERE (paid_amount >= (invoice).tien_hd) IS NOT TRUE

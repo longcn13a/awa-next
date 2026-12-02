@@ -49,7 +49,7 @@ test('dropdowns require login without restricting assigned units and retain opti
       assert.match(query, route.startsWith('warehouse') ? /ton_kho_vv = 0/ : /vt_ton_kho = 1 AND gia_ton <> 3 AND vt_ton_lot <> 1/);
     }
     assert.equal((await get('get-dmhd-magd1?ma_dvcs=C')).json().code, 200);
-    assert.match(query, /WITH paid AS/);
+    assert.match(query, /FROM dbo\.cttt20/);
     assert.deepEqual(values, ['', '', 'C']);
     assert.equal((await get('get-dmdtpbck?ma_dvcs=C')).json().code, 200);
     assert.match(query, /SELECT CASE WHEN/);

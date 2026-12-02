@@ -2,6 +2,21 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-12-02 — Rà soát procedure giả trong test tích hợp
+
+- Đã bỏ sáu định nghĩa procedure fixture không còn caller tại `unit-crud-integration.cjs` và `currency-crud-integration.cjs`: getdmct, updateoption, updateuserlog2 và checkdeletelistid. Giữ trigger fixture để mô phỏng lỗi audit và kiểm tra rollback.
+- Build, 20 unit test và hai integration test unit/currency chạy thành công; integration test dùng database thử mới trong cluster local.
+- Đối chiếu `updateoption`/`updateoptions` bằng procedure gốc sao chép vào database fixture: năm tình huống TT133, TT200, QD48, mau2 và không khớp cho cùng snapshot trên 10 bảng. Shim chỉ mô phỏng dispatch T-SQL, chưa kiểm chứng translator gốc, NULL, bản ghi trùng hay dữ liệu đại diện. Script đối chiếu có chủ đích tạo bản sao procedure trong database test, không phải dependency của ứng dụng.
+- `dbo.split` còn được gọi trong rename-search. Thử thay hai vị trí nhưng chưa giữ thay đổi vì thứ tự không được SQL bảo đảm và cần thêm bằng chứng đối chiếu hành vi; function qua view và cấu hình động chưa được migrate toàn diện.
+
+## 2026-12-02 — Hoàn thiện bảy caller procedure
+
+- **Phạm vi:** chuyển `getdmct`, `CACTPT1-InitTt`, `updateoption`/nhánh `updateoptions`, `updateuserlog2`, `checkdeletelistid`, `changelistid`, `change_ma_dvcs` tại caller đã migrate. Helper mới ở `src/system/` và `src/catalog/shared/`; cập nhật các repository, fixture và test tương ứng.
+- **Review:** tái hiện thứ tự metadata/UPDATE đổi mã; đối chiếu metadata thực dmqs 138 và dmdvcs 273 cặp, search 21/31 mapping theo thứ tự. Bổ sung tính ngày đến hạn trước filter. Chặn mã đổi tương đương theo `citext` bằng HTTP 400 để tránh tự xóa bản ghi.
+- **Kiểm thử:** `npm run typecheck`, `npm run build`, `npm test` (20 test) đạt. Chạy 10 script integration với các database mới trên PostgreSQL thử riêng: allocation, audit-option, check-delete-list-id, payment-voucher, rename-list, rename-search, rename-full, unit-crud, currency-crud, auth đều đạt. Kiểm tra HTTP, commit, rollback khi audit/trigger/search lỗi và dữ liệu giả; không ghi DB cấu hình.
+- **Giới hạn / tiếp theo:** chưa đối chiếu toàn bộ tác dụng phụ đổi mã với procedure thật trên dữ liệu đại diện; TT133/TT200/QD48 chưa được so với routine lồng thật. Search vẫn dùng `dbo.split`, `sys`/`tsqlcompat` metadata; thứ tự không có ORDER BY trong SQL cũ không đảm bảo xuyên planner/phiên bản. Callback động hoặc cấu hình search lạ bị từ chối và rollback. Cần kiểm thử trong môi trường được phép và xác nhận nghiệp vụ trước production; giữ tạm hoãn thay đổi concurrency/locking.
+- **Môi trường thử:** sau kiểm thử, `pg_ctl stop -m fast -t 10` hết thời gian chờ; chưa xác nhận cụm thử đã dừng, không ép dừng tiến trình. Các database fixture được giữ lại.
+
 ## 2026-12-01 — Chuyển đọc tham số hệ thống
 
 - **Phạm vi:** chuyển nhánh mặc định `getoptions` vào `src/system/administration.repository.ts`, giữ cột, thứ tự, domain và ưu tiên giá trị user/đơn vị/mặc định. Đọc thêm định nghĩa thanh toán và phụ thuộc các routine đổi mã/xóa; chưa chuyển các routine đó.

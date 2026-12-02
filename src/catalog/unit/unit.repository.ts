@@ -2,6 +2,8 @@ import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common'
 import { DatabaseService } from '../../database/database.service';
 import { checkDeleteListId } from '../shared/check-delete-list-id';
 import { updateUserLog } from '../../system/audit-log';
+import { renameList } from '../shared/rename-list';
+import { updateRenameSearch } from '../shared/rename-search';
 import { CatalogSearch, catalogSearchOptions } from '../shared/search-options';
 
 const columns = new Set(['ma_dvcs', 'ten_dvcs', 'ten_dvcs2', 'date', 'time', 'user_id', 'date0', 'time0', 'user_id0', 'status', 'ma_td1', 'ma_td2', 'ma_td3', 'ngay_td1', 'ngay_td2', 'ngay_td3', 'sl_td1', 'sl_td2', 'sl_td3', 'gc_td1', 'gc_td2', 'gc_td3', 'ma_tra_cuu', 'user_name', 'user_name0', 'search', 'ho_ten_gd', 'ho_ten_gd2', 'ho_ten_ktt', 'ho_ten_ktt2', 'dia_chi', 'dia_chi2', 'ma_so_thue', 'dien_thoai', 'fax', 'email', 'di_dong']);
@@ -18,7 +20,7 @@ export class UnitRepository {
 
   async replace(oldCode: string, newCode: string): Promise<void> {
     await this.database.transaction(async tx => {
-      await tx.query('CALL dbo.change_ma_dvcs($1, $2, $3)', ['dmdvcs', oldCode, newCode]);
+      await renameList(tx, 'dmdvcs', oldCode, newCode, updateRenameSearch);
     });
   }
 

@@ -1,5 +1,13 @@
 # Rà soát routine của nghiệp vụ đã chuyển
 
+## Cập nhật 2026-12-02
+
+Bảy procedure còn lại đã được thay tại các caller: `getdmct`, `CACTPT1-InitTt`, `updateoption` (gồm các nhánh `updateoptions` được gọi), `updateuserlog2`, `checkdeletelistid`, `changelistid` và `change_ma_dvcs`. Typecheck, build, 20 test và 10 integration script PostgreSQL fixture đạt, bao gồm HTTP, audit lỗi, đổi mã, search và rollback. `getdmct` được đối chiếu 45 dòng với routine thật; audit và các nhánh thông thường của option được đối chiếu trên fixture với routine thật. Chưa đối chiếu đầy đủ các nhánh TT133/TT200/QD48, thanh toán có dữ liệu đại diện, hoặc toàn bộ tác dụng phụ của đổi mã với routine thật.
+
+Hai luồng đổi mã dùng metadata để xác định bảng/cột và cập nhật search trong cùng transaction. Mã cũ và mới tương đương theo `citext` bị từ chối HTTP 400 để tránh procedure cũ có thể xóa chính bản ghi đó. Callback `store_gopsd` không rỗng, tên bảng mơ hồ và cấu hình search không hỗ trợ bị từ chối an toàn; đây là thay đổi hành vi cần được đánh giá khi cấu hình khác. Search còn dùng `dbo.split`, metadata `sys`/`tsqlcompat` và các domain; thứ tự `DISTINCT`/`STRING_AGG` cũ không được đảm bảo giữa planner hoặc phiên bản. Các function, trigger, view hoặc routine gián tiếp khác chưa được kiểm kê đầy đủ. Không coi các test fixture là nghiệm thu production.
+
+## Ghi nhận tại thời điểm kiểm kê ban đầu
+
 Kiểm kê lời gọi trực tiếp trong `src` ngày 2026-12-01; định nghĩa routine trong PostgreSQL cấu hình được đọc từ catalog. Đây là danh sách đầu vào, chưa chứng minh đã bao quát function gọi gián tiếp trong view, trigger hay routine lồng.
 
 | Routine | Caller / phạm vi | Nhận xét và trạng thái |
