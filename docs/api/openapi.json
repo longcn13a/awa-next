@@ -5103,6 +5103,114 @@
           "Dropdown"
         ]
       }
+    },
+    "/k020101/master": {
+      "put": {
+        "operationId": "K020101ReadController_master",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Danh sách chứng từ PK1",
+        "tags": [
+          "K020101"
+        ]
+      }
+    },
+    "/k020101/detail": {
+      "put": {
+        "operationId": "K020101ReadController_detail",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stt_rec"
+                ],
+                "properties": {
+                  "stt_rec": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Chi tiết chứng từ PK1",
+        "tags": [
+          "K020101"
+        ]
+      }
+    },
+    "/k020101/get": {
+      "get": {
+        "operationId": "K020101ReadController_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stt_rec",
+            "required": true,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem chứng từ PK1",
+        "tags": [
+          "K020101"
+        ]
+      }
     }
   },
   "info": {

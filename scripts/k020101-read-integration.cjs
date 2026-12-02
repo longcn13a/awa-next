@@ -1,0 +1,91 @@
+'use strict';
+// Run only on a newly created database in the dedicated local test cluster.
+require('reflect-metadata');
+const assert = require('node:assert/strict');
+const { Client } = require('pg');
+const jwt = require('jsonwebtoken');
+const { NestFactory } = require('@nestjs/core');
+const { FastifyAdapter } = require('@nestjs/platform-fastify');
+const { AppModule } = require('../dist/app.module');
+
+async function main() {
+  if (process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '55433' || process.env.PGUSER !== 'awa_auth_test' || !/^awa_auth_test[0-9]+$/.test(process.env.PGDATABASE || '')) throw new Error('Dedicated local database required');
+  process.env.LEGACY_AUTH_SECRET = 'integration-fixture-secret';
+  process.env.PGOPTIONS = '-c search_path=dbo,public';
+  const db = new Client();
+  await db.connect();
+  let app;
+  try {
+    const target = await db.query('SELECT current_database() AS name, host(inet_server_addr()) AS host, inet_server_port() AS port');
+    assert.deepEqual(target.rows[0], { name: process.env.PGDATABASE, host: '127.0.0.1', port: 55433 });
+    if ((await db.query("SELECT 1 FROM pg_namespace WHERE nspname='dbo'")).rowCount) throw new Error('Fixture database must be empty');
+    await db.query(`CREATE SCHEMA dbo; CREATE EXTENSION citext;
+      CREATE TABLE dbo.userinfo (user_id int, user_name citext, trang_thai text, user_pre citext, comment text);
+      CREATE TABLE dbo.awa_auth_sessions (id int, expired_at timestamptz);
+      INSERT INTO dbo.userinfo VALUES (1,'fixture','1','','Fixture user');
+      INSERT INTO dbo.awa_auth_sessions VALUES (1, now() + interval '1 hour');
+      CREATE TABLE dbo.dmct (ma_ct citext, v_phdbf citext, v_ctdbf citext, v_ctgtdbf citext, "order" citext);
+      INSERT INTO dbo.dmct VALUES ('PK1','v_ph11','v_ct11','v_ct11gt','ngay_ct, so_ct');
+      CREATE TABLE dbo.ph11 (stt_rec citext, ngay_ct timestamp, so_ct citext, ma_dvcs citext, ma_qs citext, tk citext, status citext, user_id int);
+      CREATE TABLE dbo.ct11 (stt_rec citext, stt_rec0 citext, tk_i citext, ma_kh_i citext);
+      CREATE TABLE dbo.ct11gt (stt_rec citext, stt_rec0 citext);
+      CREATE VIEW dbo.v_ph11 AS SELECT * FROM dbo.ph11;
+      CREATE VIEW dbo.v_ct11 AS SELECT * FROM dbo.ct11;
+      CREATE VIEW dbo.v_ct11gt AS SELECT * FROM dbo.ct11gt;
+      INSERT INTO dbo.ph11 VALUES ('ONE','2024-01-01','001','A','Q1','111','1',1), ('TWO','2024-02-01','002','B','Q2','222','0',2);
+      INSERT INTO dbo.ct11 VALUES ('ONE','0001','111','KH1'),('ONE','0002','112','KH2'),('TWO','0001','222','KH2');
+      INSERT INTO dbo.ct11gt VALUES ('ONE','0001'),('TWO','0001');
+      ALTER TABLE dbo.ph11 ADD COLUMN t_tien numeric;
+      ALTER TABLE dbo.ct11 ADD COLUMN ps_no numeric;
+      ALTER TABLE dbo.ct11gt ADD COLUMN t_thue numeric;
+      UPDATE dbo.ph11 SET t_tien = 12.5 WHERE stt_rec = 'ONE';
+      UPDATE dbo.ct11 SET ps_no = 7.25 WHERE stt_rec = 'ONE' AND stt_rec0 = '0001';
+      UPDATE dbo.ct11gt SET t_thue = 1.5 WHERE stt_rec = 'ONE';
+      CREATE OR REPLACE VIEW dbo.v_ph11 AS SELECT * FROM dbo.ph11;
+      CREATE OR REPLACE VIEW dbo.v_ct11 AS SELECT * FROM dbo.ct11;
+      CREATE OR REPLACE VIEW dbo.v_ct11gt AS SELECT * FROM dbo.ct11gt;`);
+    app = await NestFactory.create(AppModule, new FastifyAdapter(), { logger: false });
+    await app.init();
+    const server = app.getHttpAdapter().getInstance();
+    await server.ready();
+    const token = jwt.sign({ id: 1, expiredAt: new Date(Date.now() + 60000).toISOString(), user: { user_id: 1, user_name: 'fixture' } }, 'integration-fixture-secret@!5#', { expiresIn: '1h' });
+    const request = (method, url, payload, authenticated = true) => server.inject({ method, url, headers: authenticated ? { token } : {}, ...(payload ? { payload } : {}) });
+    assert.equal((await request('GET', '/k020101/get', undefined, false)).json().code, 'SYS002');
+    const master = await request('PUT', '/k020101/master', {});
+    assert.equal(master.json().code, 200);
+    assert.deepEqual(master.json().data.rows.map(row => row.stt_rec), ['ONE', 'TWO']);
+    const scoped = await request('PUT', '/k020101/master', { ma_dvcs: 'A', m_loc_nsd: 1 });
+    assert.deepEqual(scoped.json().data.rows.map(row => row.stt_rec), ['ONE']);
+    const malicious = await request('PUT', '/k020101/master', { so_ct: "' OR 1=1 --" });
+    assert.deepEqual(malicious.json().data.rows, []);
+    const detail = await request('PUT', '/k020101/detail', { stt_rec: 'ONE' });
+    assert.equal(detail.json().code, 200);
+    assert.deepEqual(detail.json().data.detail.map(row => row.stt_rec0), ['0001', '0002']);
+    assert.deepEqual(detail.json().data.detailTax.map(row => row.stt_rec), ['ONE']);
+    const filtered = await request('PUT', '/k020101/detail', { stt_rec: 'ONE', tk_i: '111' });
+    assert.deepEqual(filtered.json().data.detail.map(row => row.stt_rec0), ['0001', '0002']);
+    const single = await request('GET', '/k020101/get?stt_rec=ONE');
+    assert.equal(single.json().code, 200);
+    assert.equal(single.json().data.master.stt_rec, 'ONE');
+    assert.equal(single.json().data.master.t_tien, 12.5);
+    assert.equal(single.json().data.detail.length, 2);
+    assert.equal(single.json().data.detail[0].ps_no, 7.25);
+    assert.equal(single.json().data.detail[1].ps_no, null);
+    assert.equal(single.json().data.detailTax.length, 1);
+    assert.equal(single.json().data.detailTax[0].t_thue, 1.5);
+    assert.equal((await request('GET', '/k020101/get?stt_rec=missing')).json().code, 'VALIDATE004');
+    assert.equal((await request('PUT', '/k020101/detail', {})).json().code, 'VALIDATE001');
+    // Unsupported configuration must fail safely rather than interpolate executable SQL.
+    await db.query('UPDATE dbo.dmct SET v_phdbf=$1', ['v_ph11; DROP TABLE dbo.ph11']);
+    assert.equal((await request('PUT', '/k020101/master', {})).statusCode, 503);
+    assert.equal((await db.query('SELECT count(*)::int AS count FROM dbo.ph11')).rows[0].count, 2);
+    await db.query('UPDATE dbo.dmct SET v_phdbf=$1, "order"=$2', ['v_ph11', 'ngay_ct; DROP TABLE dbo.ph11']);
+    assert.equal((await request('PUT', '/k020101/master', {})).statusCode, 503);
+    assert.equal((await db.query('SELECT count(*)::int AS count FROM dbo.ph11')).rows[0].count, 2);
+    console.log('k020101 read PostgreSQL integration passed');
+  } finally {
+    if (app) await app.close();
+    await db.end();
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

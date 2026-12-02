@@ -2,6 +2,13 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-12-02 — Bắt đầu K020101
+
+- Chuyển ba API đọc master/detail/get PK1, theo cấu hình view và thứ tự `dmct`, dùng tham số và từ chối cấu hình SQL không hỗ trợ; cập nhật OpenAPI và Postman.
+- Typecheck, build, 20 unit test và integration HTTP/PostgreSQL với database fixture riêng đạt; test lọc, xác thực, chi tiết thuế và cấu hình lỗi. Chưa đối chiếu đầu ra với `LoadVoucher` thật hoặc dữ liệu đại diện; numeric chuyển sang number theo contract cũ, có thể mất precision.
+- Thêm/sửa/xóa chưa được chuyển: `GLCTPK1-Post` và `DeleteVoucher` có nhiều routine lồng và tác động tới hạch toán; xem `K020101_WRITE_ANALYSIS.md`. Tiếp theo cần chuyển và đối chiếu các bước này cùng transaction, audit và rollback trước khi mở luồng ghi.
+- Đã tách kiểm tra trùng hóa đơn đầu vào `CheckExistsHDVao` thành helper chưa nối vào API ghi; so sánh với routine gốc sao chép trong database thử ở bảy tình huống. Helper vẫn dùng hàm tương thích ngày `tsqlcompat.str_to_datetime`; chưa đối chiếu dữ liệu đại diện và đồng thời.
+
 ## 2026-12-02 — Rà soát procedure giả trong test tích hợp
 
 - Đã bỏ sáu định nghĩa procedure fixture không còn caller tại `unit-crud-integration.cjs` và `currency-crud-integration.cjs`: getdmct, updateoption, updateuserlog2 và checkdeletelistid. Giữ trigger fixture để mô phỏng lỗi audit và kiểm tra rollback.

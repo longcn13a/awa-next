@@ -1,5 +1,7 @@
 # Bảng tiến độ AWA Next
 
+K020101: đã nối ba API đọc `master`, `detail`, `get`, chuyển nhánh đọc PK1 của `LoadVoucher` sang truy vấn tham số. Test HTTP/PostgreSQL riêng đạt; chưa đối chiếu procedure thật hoặc dữ liệu đại diện. Numeric chuyển sang number theo contract cũ, có rủi ro mất precision. Chưa triển khai thêm/sửa/xóa và hạch toán; xem [khảo sát luồng ghi](K020101_WRITE_ANALYSIS.md).
+
 Kiểm tra 2026-12-02: bảy procedure trực tiếp còn lại trong phạm vi API đã chuyển không còn được gọi từ `src`; logic được nối vào code, gồm cả hai luồng đổi mã. Typecheck, build, 20 test và 10 integration script với database fixture riêng đạt. Mã cũ/mới bằng nhau theo `citext` nay trả HTTP 400 để tránh tự xóa bản ghi. Search đổi mã vẫn dùng `dbo.split`, `sys`/`tsqlcompat` metadata và phụ thuộc thứ tự không được đảm bảo của routine gốc; callback động và cấu hình không hỗ trợ bị từ chối và rollback. Chưa đối chiếu toàn bộ tác dụng phụ với routine thật trên dữ liệu đại diện, đặc biệt đổi mã và nhánh kế toán TT133/TT200/QD48; chưa nghiệm thu production. Xem [rà soát routine](ROUTINE_MIGRATION.md) và `SESSION_LOG.md`.
 
 Kiểm tra lại 2026-12-01: branch `master` tại `bf5ce41`; typecheck và build đạt với Node cục bộ. `npm test` bị lỗi `uv_os_get_passwd` trong sandbox, sau đó chạy ngoài sandbox đạt 16 test. Xem `SESSION_LOG.md`.
