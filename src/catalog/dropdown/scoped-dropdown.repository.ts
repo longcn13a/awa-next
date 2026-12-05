@@ -1,5 +1,6 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
+import { DropdownPage, DropdownPageSpec, emptyDropdownPage, queryDropdownPage } from './dropdown-query';
 
 const definitions = {
   dmbpts: { table: 'v_dmbpts', filters: [] },
@@ -36,11 +37,44 @@ const definitions = {
 export type ScopedDropdown = keyof typeof definitions;
 type Definition = { table: string; filters: readonly string[]; numeric?: readonly string[]; like?: readonly string[]; contains?: readonly string[]; fixed?: string; noUnit?: boolean; select?: string; order?: string };
 
+const pageSpecs: Record<ScopedDropdown, DropdownPageSpec> = {
+  dmbpts: { columns: ['ma_bpht', 'ten_bpht', 'ten_bpht2', 'ma_dvcs'], searchColumns: ['ma_bpht', 'ten_bpht', 'ten_bpht2'], orderBy: ['ma_bpht'] },
+  dmbpcc: { columns: ['ma_bpcc', 'ten_bpcc', 'ten_bpcc2', 'ma_dvcs'], searchColumns: ['ma_bpcc', 'ten_bpcc', 'ten_bpcc2'], orderBy: ['ma_bpcc'] },
+  dmts0: { columns: ['so_the_ts', 'ten_ts', 'ten_ts2', 'ma_dvcs', 'kieu_kh'], searchColumns: ['so_the_ts', 'ten_ts', 'ten_ts2'], orderBy: ['so_the_ts'] },
+  dmcc0: { columns: ['ma_cc', 'ten_cc', 'ten_cc2', 'ma_dvcs'], searchColumns: ['ma_cc', 'ten_cc', 'ten_cc2'], orderBy: ['ma_cc'] },
+  dmlot: { columns: ['ma_vt', 'ma_kho', 'ma_lo', 'ten_lo', 'status'], searchColumns: ['ma_vt', 'ma_kho', 'ma_lo', 'ten_lo'], orderBy: ['ma_vt', 'ma_kho', 'ma_lo'] },
+  dmlotxuat: { columns: ['ma_vt', 'ma_kho', 'ma_lo', 'ten_lo', 'ton13', 'status'], searchColumns: ['ma_vt', 'ma_kho', 'ma_lo', 'ten_lo'], orderBy: ['ma_vt', 'ma_kho', 'ma_lo'] },
+  dmvv: { columns: ['ma_vv', 'ten_vv', 'ten_vv2', 'su_dung', 'ma_dvcs'], searchColumns: ['ma_vv', 'ten_vv', 'ten_vv2'], orderBy: ['ma_vv'] },
+  dmkh: { columns: ['ma_kh', 'ten_kh', 'ten_kh2', 'status', 'ma_dvcs'], searchColumns: ['ma_kh', 'ten_kh', 'ten_kh2'], orderBy: ['ma_kh'] },
+  dmvt: { columns: ['ma_vt', 'ten_vt', 'ten_vt2', 'dvt', 'ma_dvt', 'status', 'vt_ton_kho', 'gia_ton', 'loai_vt', 'ma_dvcs'], searchColumns: ['ma_vt', 'ten_vt', 'ten_vt2'], orderBy: ['ma_vt'] },
+  dmkho: { columns: ['ma_kho', 'ten_kho', 'ten_kho2', 'status', 'ma_dvcs'], searchColumns: ['ma_kho', 'ten_kho', 'ten_kho2'], orderBy: ['ma_kho'] },
+  dmbpht: { columns: ['ma_bpht', 'ten_bpht', 'ten_bpht2', 'status', 'ma_dvcs'], searchColumns: ['ma_bpht', 'ten_bpht', 'ten_bpht2'], orderBy: ['ma_bpht'] },
+  dmtd4: { columns: ['ma_td', 'ten_td', 'ten_td2', 'status', 'ma_dvcs'], searchColumns: ['ma_td', 'ten_td', 'ten_td2'], orderBy: ['ma_td'] },
+  dmhdm: { columns: ['ma_hd', 'ten_hd', 'ten_hd2', 'status', 'ma_dvcs'], searchColumns: ['ma_hd', 'ten_hd', 'ten_hd2'], orderBy: ['ma_hd'] },
+  lsxph: { columns: ['so_lsx', 'ten_lsx', 'ma_vt', 'status', 'ma_dvcs'], searchColumns: ['so_lsx', 'ten_lsx', 'ma_vt'], orderBy: ['so_lsx'] },
+  dmku: { columns: ['ma_ku', 'ten_ku', 'ten_ku2', 'status1'], searchColumns: ['ma_ku', 'ten_ku', 'ten_ku2'], orderBy: ['ma_ku'] },
+  dmtd: { columns: ['ma_td', 'ten_td', 'ten_td2', 'status'], searchColumns: ['ma_td', 'ten_td', 'ten_td2'], orderBy: ['ma_td'] },
+  dmtd2: { columns: ['ma_td', 'ten_td', 'ten_td2', 'status'], searchColumns: ['ma_td', 'ten_td', 'ten_td2'], orderBy: ['ma_td'] },
+  dmtd3: { columns: ['ma_td', 'ten_td', 'ten_td2', 'status'], searchColumns: ['ma_td', 'ten_td', 'ten_td2'], orderBy: ['ma_td'] },
+  dmtgts: { columns: ['loai_tg_ts', 'ten_tg_ts', 'ten_tg_ts2'], searchColumns: ['loai_tg_ts', 'ten_tg_ts', 'ten_tg_ts2'], orderBy: ['loai_tg_ts'] },
+  dmmauhd30: { columns: ['kh_mau_hd', 'ten_mau_hd', 'ten_mau_hd2', 'status'], searchColumns: ['kh_mau_hd', 'ten_mau_hd', 'ten_mau_hd2'], orderBy: ['kh_mau_hd'] },
+  dmts: { columns: ['so_the_ts', 'ten_ts', 'ten_ts2', 'ma_dvcs'], searchColumns: ['so_the_ts', 'ten_ts', 'ten_ts2'], orderBy: ['so_the_ts'] },
+  dmnhtk0: { columns: ['ma_nh', 'ten_nh', 'ten_nh2'], searchColumns: ['ma_nh', 'ten_nh', 'ten_nh2'], orderBy: ['ma_nh'] },
+  dmqdvt: { columns: ['ma_dvt', 'ten_dvt', 'he_so_qd', 'ma_vt'], searchColumns: ['ma_dvt', 'ten_dvt', 'ma_vt'], orderBy: ['ma_vt', 'ma_dvt'] },
+  dmhdsearch: { columns: ['ma_hd', 'ten_hd', 'ten_hd2', 'status', 'ma_dvcs'], searchColumns: ['ma_hd', 'ten_hd', 'ten_hd2'], orderBy: ['ma_hd'] },
+  dmmagd: { columns: ['ma_gd', 'ten_gd', 'ten_gd2', 'ma_ct', 'status'], searchColumns: ['ma_gd', 'ten_gd', 'ten_gd2'], orderBy: ['ma_gd'] },
+  dmtk: { columns: ['tk', 'ten_tk', 'ten_tk2', 'loai_tk', 'tk_cn', 'ma_nt'], searchColumns: ['tk', 'ten_tk', 'ten_tk2'], orderBy: ['tk'] },
+  dmqs: { columns: ['ma_qs', 'ten_qs', 'ten_qs2', 'ma_cts', 'status'], searchColumns: ['ma_qs', 'ten_qs', 'ten_qs2'], orderBy: ['ma_qs'] },
+  dmpost: { columns: ['ma_post', 'ten_act', 'ten_act2'], searchColumns: ['ma_post', 'ten_act', 'ten_act2'], orderBy: ['display_order', 'ma_post'] },
+  warehouseForm: { columns: ['ma_kho', 'ten_kho', 'ten_kho2'], searchColumns: ['ma_kho', 'ten_kho', 'ten_kho2'], orderBy: ['ma_kho'] },
+  materialsForm: { columns: ['ma_vt', 'ten_vt', 'ten_vt2', 'dvt', 'ma_dvcs'], searchColumns: ['ma_vt', 'ten_vt', 'ten_vt2'], orderBy: ['ma_vt'] },
+};
+
 @Injectable()
 export class ScopedDropdownRepository {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
 
-  async get(kind: ScopedDropdown, input: Record<string, unknown>): Promise<Record<string, unknown>[]> {
+  async get(kind: ScopedDropdown, input: Record<string, unknown>): Promise<DropdownPage<Record<string, unknown>>> {
     let spec: Definition = definitions[kind];
     const form = input.form_id;
     if (form !== undefined && (typeof form !== 'string' || form.length > 256)) throw new BadRequestException('Invalid form_id');
@@ -64,7 +98,7 @@ export class ScopedDropdownRepository {
       spec = { ...spec, fixed: "status = '1'" + (extra ? ` AND ${extra}` : '') };
     }
     if (kind === 'dmtk' && ['k030610','k030615','k020420'].includes(String(form))) spec = { ...spec, filters:[], fixed:"loai_tk = 1 AND ma_nt IS NOT NULL AND ma_nt <> 'VND'" };
-    if (kind === 'dmhdsearch' && !['k080102','k080104','k080107','k080109'].includes(String(form))) return [];
+    if (kind === 'dmhdsearch' && !['k080102','k080104','k080107','k080109'].includes(String(form))) return emptyDropdownPage(input);
     const conditions: string[] = spec.fixed ? [spec.fixed] : [];
     const values: unknown[] = [];
     for (const field of [...spec.filters, ...(spec.like ?? []), ...(spec.contains ?? []), ...(spec.noUnit ? [] : ['ma_dvcs'])]) {
@@ -81,16 +115,15 @@ export class ScopedDropdownRepository {
       if (maCt !== undefined && (typeof maCt !== 'string' || maCt.length > 256)) throw new BadRequestException('Invalid ma_ct');
       const where = maCt ? (values.push(`%${maCt}%`), ` WHERE ma_ct LIKE $${values.length}`) : '';
       const all = params.has_all === '1' ? "SELECT '%' AS ma_post, 'Tất cả' AS ten_act, 'All' AS ten_act2, 0 AS display_order UNION " : '';
-      return (await this.database.query<Record<string, unknown>>(`${all}SELECT ma_post, ten_act, ten_act2, 1 AS display_order FROM dbo.dmpost${where} ORDER BY display_order`, values)).rows;
+      return queryDropdownPage(this.database, `${all}SELECT ma_post, ten_act, ten_act2, 1 AS display_order FROM dbo.dmpost${where}`, values, input, pageSpecs[kind]);
     }
     const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
-    const order = spec.order ? ` ORDER BY ${spec.order}` : '';
-    const result = await this.database.query<Record<string, unknown>>(`SELECT ${spec.select ?? '*'} FROM dbo.${spec.table}${where}${order}`, values);
-    return result.rows.map(row => {
+    const result = await queryDropdownPage(this.database, `SELECT ${spec.select ?? '*'} FROM dbo.${spec.table}${where}`, values, input, pageSpecs[kind]);
+    return { ...result, rows: result.rows.map(row => {
       const copy = { ...row };
       for (const field of spec.numeric ?? []) if (typeof copy[field] === 'string') copy[field] = Number(copy[field]);
       if (kind === 'dmlotxuat' && typeof copy.status === 'number') copy.status = String(copy.status);
       return copy;
-    });
+    }) };
   }
 }

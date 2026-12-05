@@ -135,9 +135,9 @@ async function main(){
     await assert.rejects(writePk1Voucher(executor,posted),/audit fixture failure/);
     assert.deepEqual(await snapshot(),before,'post failure restores old ledger, balance, voucher, number and audit');
     await db.query(`DROP TRIGGER fixture_reject_post ON dbo.ctgt30;
-      CREATE TABLE dbo.userinfo (user_id int,user_name citext,trang_thai text,user_pre citext,comment text);
+      CREATE TABLE dbo.userinfo (user_id int,user_name citext,trang_thai text,user_pre citext,comment text,r_read citext,r_add citext,r_edit citext,r_del citext);
       CREATE TABLE dbo.awa_auth_sessions(id int,expired_at timestamptz);
-      INSERT INTO dbo.userinfo VALUES(7,'test','1','','Fixture');
+      INSERT INTO dbo.userinfo VALUES(7,'test','1','','Fixture','02.01.01','02.01.01','02.01.01','02.01.01');
       INSERT INTO dbo.awa_auth_sessions VALUES(1,now()+interval '1 hour');
       CREATE TABLE dbo.x_ph11 AS TABLE dbo.ph11 WITH NO DATA;
       CREATE TABLE dbo.x_ct11 AS TABLE dbo.ct11 WITH NO DATA;
@@ -149,6 +149,13 @@ async function main(){
     const token=jwt.sign({id:1,expiredAt:new Date(Date.now()+60000).toISOString(),user:{user_id:7,user_name:'test'}},'integration-fixture-secret@!5#',{expiresIn:'1h'});
     const request=(method,url,payload,headers={token})=>server.inject({method,url,headers,...(payload?{payload}:{})});
     assert.equal((await request('POST','/k020101/add',{},{})).json().code,'SYS002');
+    await db.query("UPDATE dbo.userinfo SET r_add=''");
+    assert.equal((await request('POST','/k020101/add',{so_ct:'DENIED',ma_nt:'VND',status:'0',ma_qs:'BOOK'})).json().code,'SYS030');
+    await db.query("UPDATE dbo.userinfo SET r_add='02.01.01', r_edit=''");
+    assert.equal((await request('PUT','/k020101/update',{stt_rec:'REC',dien_giai:'denied'})).json().code,'SYS030');
+    await db.query("UPDATE dbo.userinfo SET r_edit='02.01.01', r_del=''");
+    assert.equal((await request('DELETE','/k020101/delete',{stt_rec:'REC'})).json().code,'SYS030');
+    await db.query("UPDATE dbo.userinfo SET r_del='02.01.01'");
     assert.equal((await request('POST','/k020101/add',{so_ct:'HTTP',ma_nt:'VND',status:'0',ma_qs:'BOOK',ngay_ct:'2024-02-31'})).json().code,'VALIDATE002');
     const httpInput={so_ct:'004',ma_nt:'VND',status:'0',ma_qs:'BOOK',ngay_ct:'2024-03-01',user_id:999,user_name:'forged'};
     await db.query('CREATE TRIGGER fixture_reject_audit BEFORE INSERT ON dbo.userlogs FOR EACH ROW EXECUTE FUNCTION dbo.fixture_reject_audit()');

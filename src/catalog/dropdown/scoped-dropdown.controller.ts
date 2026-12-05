@@ -1,14 +1,24 @@
-import { Controller, Get, Headers, Inject, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Headers, Inject, Query, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { UserTokenGuard } from '../../auth/user-token.guard';
 import { ScopedDropdown, ScopedDropdownRepository } from './scoped-dropdown.repository';
 import { ProceduralDropdownRepository } from './procedural-dropdown.repository';
+import { DropdownPage } from './dropdown-query';
+import { DropdownResponseCacheInterceptor } from './dropdown-response-cache.interceptor';
 
 @ApiTags('Dropdown')
+@ApiQuery({ name: 'limit', required: false, type: Number, description: 'Mặc định 50, tối đa 100.' })
+@ApiQuery({ name: 'offset', required: false, type: Number, description: 'Vị trí bắt đầu, mặc định 0, tối đa 100000.' })
+@ApiQuery({ name: 'search', required: false, type: String, description: 'Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự.' })
 @Controller('dropdown')
 @UseGuards(UserTokenGuard)
+@UseInterceptors(DropdownResponseCacheInterceptor)
 export class ScopedDropdownController {
   constructor(@Inject(ScopedDropdownRepository) private readonly repository: ScopedDropdownRepository, @Inject(ProceduralDropdownRepository) private readonly procedural: ProceduralDropdownRepository) {}
+
+  private response(result: DropdownPage<Record<string, unknown>>): object {
+    return { code: 200, message: '', data: { rows: result.rows, pagination: result.pagination } };
+  }
 
   private async list(kind: ScopedDropdown, _token: unknown, query: Record<string, unknown>): Promise<object> {
     const input = { ...query };
@@ -16,7 +26,7 @@ export class ScopedDropdownController {
       if (input.vt_ton_kho === undefined) input.vt_ton_kho = '1';
       if (input.gia_ton === undefined) input.gia_ton = '1';
     }
-    return { code: 200, message: '', data: { rows: await this.repository.get(kind, input) } };
+    return this.response(await this.repository.get(kind, input));
   }
 
   @Get('get-dmhd-magd1')
@@ -29,7 +39,7 @@ export class ScopedDropdownController {
   @ApiResponse({ status: 200, description: 'Danh sách thanh toán.' })
   @ApiResponse({ status: 503, description: 'Database không khả dụng.' })
   async payments(@Headers('token') _token: unknown, @Query() query: Record<string, unknown>): Promise<object> {
-    return { code: 200, message: '', data: { rows: await this.procedural.get('payment', query) } };
+    return this.response(await this.procedural.get('payment', query));
   }
 
   @Get('get-dmdtpbck')
@@ -40,7 +50,7 @@ export class ScopedDropdownController {
   @ApiResponse({ status: 200, description: 'Danh sách đối tượng phân bổ.' })
   @ApiResponse({ status: 503, description: 'Database không khả dụng.' })
   async allocation(@Headers('token') _token: unknown, @Query() query: Record<string, unknown>): Promise<object> {
-    return { code: 200, message: '', data: { rows: await this.procedural.get('allocation', query) } };
+    return this.response(await this.procedural.get('allocation', query));
   }
 
   @Get('get-dmts')

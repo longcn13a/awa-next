@@ -33,16 +33,16 @@ test('legacy dropdowns require login and do not restrict results by division', a
     for (const route of ['units', 'get-dmdvcs']) {
       assert.equal((await get(route, false)).json().code, 'SYS002');
       assert.equal((await get(route)).json().code, 200);
-      assert.deepEqual(lastValues, []);
+      assert.deepEqual(lastValues, [51, 0]);
     }
     for (const route of ['materials', 'lots', 'get-dmhd', 'get-dmcc']) {
       assert.equal((await get(route)).json().code, 200, route);
       assert.ok(!lastSql.includes('unnest'));
-      assert.deepEqual(lastValues, []);
+      assert.deepEqual(lastValues.slice(-2), [51, 0]);
     }
     units = '';
     await get('materials');
-    assert.deepEqual(lastValues, []);
+    assert.deepEqual(lastValues.slice(-2), [51, 0]);
     const unscoped = ['dmnt', 'units-dvt', 'get-dmnhkh', 'get-dmphi', 'accounts', 'materials-type', 'pp-tk', 'taxs', 'get-dmkieukh', 'get-dmnhomts', 'get-dmplts', 'get-dmbp', 'get-dmcachhs', 'get-dmcachpb', 'get-dmdtpb', 'get-dmnv', 'get-dmplcc', 'get-dmtgcc', 'get-dmkieupb', 'get-dmthck', 'get-dmthue30', 'get-dmms', 'get-dmnhphi', 'get-dmnhthue', 'get-dmnhomcc', 'lotgroups-by-loai-nh?loai_nh=1', 'get-dmtktggs?form_id=fixture'];
     assert.equal(unscoped.length, 27);
     const before = catalogCalls;
@@ -55,7 +55,7 @@ test('legacy dropdowns require login and do not restrict results by division', a
     for (const route of ['materials', 'lots', 'get-dmhd', 'get-dmcc', 'get-dmnv']) {
       assert.equal((await get(route)).json().code, 200, route);
       assert.ok(!lastSql.includes('unnest'));
-      assert.deepEqual(lastValues, []);
+      assert.deepEqual(lastValues.slice(-2), [51, 0]);
     }
   } finally {
     await app.close();

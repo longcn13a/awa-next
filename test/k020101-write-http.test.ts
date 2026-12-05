@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { Module } from '@nestjs/common';
+import { HttpException, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import { AuthService } from '../src/auth/auth.service';
@@ -9,10 +9,11 @@ import { UserTokenGuard } from '../src/auth/user-token.guard';
 import { K020101WriteController, K020101WriteGateway } from '../src/accounting/k020101/k020101-write.controller';
 import { Pk1WriteInput, Pk1WriteRejected } from '../src/accounting/k020101/voucher-write-workflow';
 import { DeletePk1Request, DeletePk1Result } from '../src/accounting/k020101/delete-pk1-voucher';
+import { K020101Action, K020101PermissionService } from '../src/accounting/k020101/k020101-permission.service';
 
 test('PK1 write HTTP validates input, uses authenticated actor and maps legacy results', async () => {
   const saves: Pk1WriteInput[] = []; const deletes: DeletePk1Request[] = [];
-  let failure: string | undefined; let deleteResult: DeletePk1Result = 'deleted';
+  let failure: string | undefined; let deleteResult: DeletePk1Result = 'deleted'; let deniedAction: K020101Action | undefined;
   const gateway = {
     save: async (input: Pk1WriteInput) => { saves.push(input); if (failure) throw new Pk1WriteRejected(failure); },
     remove: async (input: DeletePk1Request) => { deletes.push(input); return deleteResult; },
@@ -21,8 +22,12 @@ test('PK1 write HTTP validates input, uses authenticated actor and maps legacy r
     authorizeUser: async (token: unknown) => token === 'test-token' ? undefined : { code: 'SYS002', message: 'Login required', data: null },
     authenticatedActor: async () => ({ user_id: 7, user_name: 'authenticated' }),
   };
+  const permission = { require: async (actor: { user_id: number; user_name: string }, action: K020101Action) => {
+    assert.deepEqual(actor, { user_id: 7, user_name: 'authenticated' });
+    if (action === deniedAction) throw new HttpException({ code: 'SYS030', message: 'There is not enough permission to access.', data: null }, 200);
+  } };
   class FixtureModule {}
-  Module({ controllers: [K020101WriteController], providers: [UserTokenGuard, { provide: K020101WriteGateway, useValue: gateway }, { provide: AuthService, useValue: auth }] })(FixtureModule);
+  Module({ controllers: [K020101WriteController], providers: [UserTokenGuard, { provide: K020101WriteGateway, useValue: gateway }, { provide: AuthService, useValue: auth }, { provide: K020101PermissionService, useValue: permission }] })(FixtureModule);
   const app = await NestFactory.create<NestFastifyApplication>(FixtureModule, new FastifyAdapter(), { logger: false });
   try {
     await app.init(); const server = app.getHttpAdapter().getInstance(); await server.ready();
@@ -32,6 +37,10 @@ test('PK1 write HTTP validates input, uses authenticated actor and maps legacy r
     assert.equal((await request('POST', 'add', {})).json().code, 'VALIDATE001');
     assert.equal(saves.length, 0);
     const payload = { so_ct: '001', ma_nt: 'VND', status: '0', ma_qs: 'BOOK', user_id: 999, user_name: 'spoof', Detail: '[{"tk_i":"111","ps_no":"1.25"}]' };
+    deniedAction = 'add'; assert.equal((await request('POST', 'add', payload)).json().code, 'SYS030'); assert.equal(saves.length, 0);
+    deniedAction = 'edit'; assert.equal((await request('PUT', 'update', { stt_rec: 'REC' })).json().code, 'SYS030'); assert.equal(saves.length, 0);
+    deniedAction = 'delete'; assert.equal((await request('DELETE', 'delete', { stt_rec: 'REC' })).json().code, 'SYS030'); assert.equal(deletes.length, 0);
+    deniedAction = undefined;
     assert.deepEqual((await request('POST', 'add', payload)).json(), { code: 200, message: '', data: 'successful' });
     assert.equal(saves[0].userId, 7); assert.equal(saves[0].userName, 'authenticated'); assert.equal(saves[0].detail[0].ps_no, '1.25');
     assert.equal((await request('PUT', 'update', { stt_rec: 'REC', dien_giai: 'edited' })).json().code, 200);

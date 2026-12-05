@@ -7,7 +7,7 @@ import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from '../src/app.module';
 
-type RequestItem = { name?: string; item?: RequestItem[]; request?: { method: string; url: { raw: string; query?: Array<{ disabled?: boolean }> }; header?: Array<{ key: string; value: string }>; body?: { raw: string } }; event?: Array<{ script: { exec: string[] } }> };
+type RequestItem = { name?: string; item?: RequestItem[]; request?: { method: string; url: { raw: string; query?: Array<{ key: string; disabled?: boolean }> }; header?: Array<{ key: string; value: string }>; body?: { raw: string } }; event?: Array<{ script: { exec: string[] } }> };
 
 test('generated OpenAPI and Postman cover the current routes and login workflow', async () => {
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter(), { logger: false });
@@ -17,6 +17,13 @@ test('generated OpenAPI and Postman cover the current routes and login workflow'
     const saved = JSON.parse(readFileSync('docs/api/openapi.json', 'utf8')) as typeof actual;
     const routes = (document: typeof actual) => Object.entries(document.paths).flatMap(([url, methods]) => Object.keys(methods || {}).map(method => method.toUpperCase() + ' ' + url)).sort();
     assert.deepEqual(routes(saved), routes(actual));
+    const dropdownPaths = Object.keys(actual.paths).filter(path => path.startsWith('/dropdown/') || path === '/k010600/currency');
+    for (const path of dropdownPaths) {
+      const parameters = actual.paths[path]?.get?.parameters ?? [];
+      const queryNames = parameters.flatMap(parameter =>
+        'in' in parameter && parameter.in === 'query' ? [parameter.name] : []);
+      for (const name of ['limit', 'offset', 'search']) assert.equal(queryNames.filter(queryName => queryName === name).length, 1, `${path} ${name}`);
+    }
     const k01Routes: Record<string, string[]> = {
       k010115: ['GET financial-year', 'PUT financial-year'], k010117: ['GET openning-period', 'PUT openning-period'],
       k012050: ['PUT currency-list', 'GET currency', 'POST currency', 'PUT currency', 'DELETE currency'],
@@ -68,6 +75,12 @@ test('generated OpenAPI and Postman cover the current routes and login workflow'
     for (const route of routes(actual)) {
       const [method, url] = route.split(' ');
       assert.equal(items.filter(item => item.request?.method === method && item.request.url.raw.split('?')[0] === '{{baseUrl}}' + url).length, 1, route);
+    }
+    for (const path of dropdownPaths) {
+      const request = items.find(item => item.request?.method === 'GET' && item.request.url.raw.split('?')[0] === '{{baseUrl}}' + path)?.request;
+      const queryNames = request?.url.query?.map(parameter => parameter.key) ?? [];
+      for (const name of ['limit', 'offset', 'search']) assert.ok(queryNames.includes(name), `${path} ${name}`);
+      assert.ok(request?.url.query?.filter(parameter => ['limit', 'offset', 'search'].includes(parameter.key)).every(parameter => parameter.disabled), path);
     }
     const login = items.find(item => item.request?.url.raw === '{{baseUrl}}/user/login');
     assert.ok(login?.request?.body);

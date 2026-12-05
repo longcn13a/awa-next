@@ -37,7 +37,7 @@ Khi chuyển stored procedure/function vào code, trước khi viết implementa
 16. Một thao tác ghi phải xác định DB nguồn, ranh giới transaction, kết quả số dòng, lỗi, commit/rollback và audit. Dùng cùng transaction/client khi cần tính nguyên tử; không kiểm tra trên DB này rồi ghi DB khác.
 17. Không dùng `number` JS cho tính tiền chính xác nếu không có phương án xác nhận; dùng decimal hoặc quy ước số nguyên phù hợp. Định nghĩa precision, scale, làm tròn và contract với FE; test giá trị biên và đối chiếu hệ cũ.
 18. Làm rõ ngày nghiệp vụ, timezone, NULL, Unicode, collation và phân trang ổn định; không giả định semantics SQL Server bằng PostgreSQL. Kiểm tra signature routine, overload, cursor và side effect trên connection.
-19. Không tự ý đổi schema, constraint hoặc locking khi chưa được yêu cầu; yêu cầu lịch sử đang tạm hoãn xử lý race condition trong migration cũ. Ghi rủi ro, đánh giá và kiểm thử theo chỉ đạo trước production.
+19. Không tự ý đổi schema, constraint hoặc locking khi chưa được yêu cầu. Người dùng đã cho phép riêng K020101 nghiên cứu và thử giải pháp đồng thời trên database test; chưa cho phép thay schema production. Phạm vi migration cũ khác vẫn tạm hoãn theo yêu cầu lịch sử. Ghi rủi ro, đánh giá và kiểm thử theo chỉ đạo trước production.
 20. Audit phải ghi đúng ai/làm gì/đối tượng/thời điểm/kết quả phù hợp yêu cầu, tránh chứa bí mật. Không coi log kỹ thuật là audit nghiệp vụ; không báo thành công nếu bước bắt buộc thất bại.
 
 ## Test, review và vận hành

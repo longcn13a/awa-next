@@ -198,7 +198,26 @@
                 "dropdown",
                 "dmnt"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -225,7 +244,26 @@
                 "dropdown",
                 "get-dmdvcs"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": "Người đã đăng nhập tạm thời được xem tất cả đơn vị."
           },
@@ -252,7 +290,26 @@
                 "dropdown",
                 "units-dvt"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -285,6 +342,24 @@
                   "value": "0",
                   "disabled": true,
                   "description": "Số nguyên lọc loại nhóm."
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -319,6 +394,24 @@
                   "value": "",
                   "disabled": true,
                   "description": "Mã phí cần lọc."
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -347,7 +440,26 @@
                 "dropdown",
                 "units"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -374,7 +486,26 @@
                 "dropdown",
                 "accounts"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -401,7 +532,26 @@
                 "dropdown",
                 "materials"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -428,7 +578,26 @@
                 "dropdown",
                 "materials-type"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -455,7 +624,26 @@
                 "dropdown",
                 "pp-tk"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -482,7 +670,26 @@
                 "dropdown",
                 "taxs"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -509,7 +716,26 @@
                 "dropdown",
                 "lots"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -536,7 +762,26 @@
                 "dropdown",
                 "get-dmkieukh"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -563,7 +808,26 @@
                 "dropdown",
                 "get-dmnhomts"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -590,7 +854,26 @@
                 "dropdown",
                 "get-dmplts"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -617,7 +900,26 @@
                 "dropdown",
                 "get-dmbp"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -644,7 +946,26 @@
                 "dropdown",
                 "get-dmcachhs"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -671,7 +992,26 @@
                 "dropdown",
                 "get-dmcachpb"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -698,7 +1038,26 @@
                 "dropdown",
                 "get-dmdtpb"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -725,7 +1084,26 @@
                 "dropdown",
                 "get-dmnv"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -752,7 +1130,26 @@
                 "dropdown",
                 "get-dmplcc"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -779,7 +1176,26 @@
                 "dropdown",
                 "get-dmtgcc"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -806,7 +1222,26 @@
                 "dropdown",
                 "get-dmkieupb"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -833,7 +1268,26 @@
                 "dropdown",
                 "get-dmthck"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -860,7 +1314,26 @@
                 "dropdown",
                 "get-dmthue30"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -887,7 +1360,26 @@
                 "dropdown",
                 "get-dmms"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -914,7 +1406,26 @@
                 "dropdown",
                 "get-dmhd"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -941,7 +1452,26 @@
                 "dropdown",
                 "get-dmcc"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -974,6 +1504,24 @@
                   "value": "0",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1008,6 +1556,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1042,6 +1608,24 @@
                   "value": "",
                   "disabled": true,
                   "description": "Được bỏ qua."
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1076,6 +1660,24 @@
                   "value": "0",
                   "disabled": false,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1110,6 +1712,24 @@
                   "value": "",
                   "disabled": false,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1162,6 +1782,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1202,6 +1840,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1230,7 +1886,26 @@
                 "dropdown",
                 "get-dmts"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -1257,7 +1932,26 @@
                 "dropdown",
                 "get-dmnhtk0"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
+                }
+              ]
             },
             "description": ""
           },
@@ -1290,6 +1984,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1324,6 +2036,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1358,6 +2088,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1398,6 +2146,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1432,6 +2198,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1472,6 +2256,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1524,6 +2326,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1564,6 +2384,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1604,6 +2442,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1668,6 +2524,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1708,6 +2582,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1748,6 +2640,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1788,6 +2698,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1828,6 +2756,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1868,6 +2814,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1902,6 +2866,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1942,6 +2924,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -1982,6 +2982,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -2022,6 +3040,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -2056,6 +3092,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -2096,6 +3150,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -2148,6 +3220,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -2188,6 +3278,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -2228,6 +3336,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -2280,6 +3406,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -2326,6 +3470,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -2372,6 +3534,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -2418,6 +3598,24 @@
                   "value": "",
                   "disabled": true,
                   "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Tìm trên các cột mã/tên allowlist; tối đa 100 ký tự."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                },
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Mặc định 50, tối đa 100."
                 }
               ]
             },
@@ -3728,7 +4926,26 @@
                     "k010600",
                     "currency"
                   ],
-                  "query": []
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Tìm theo mã hoặc tên tiền tệ; tối đa 100 ký tự."
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0",
+                      "disabled": true,
+                      "description": "Vị trí bắt đầu, mặc định 0, tối đa 100000."
+                    },
+                    {
+                      "key": "limit",
+                      "value": "0",
+                      "disabled": true,
+                      "description": "Mặc định 50, tối đa 100."
+                    }
+                  ]
                 },
                 "description": ""
               },

@@ -20,9 +20,9 @@ async function main() {
     assert.deepEqual(target.rows[0], { name: process.env.PGDATABASE, host: '127.0.0.1', port: 55433 });
     if ((await db.query("SELECT 1 FROM pg_namespace WHERE nspname='dbo'")).rowCount) throw new Error('Fixture database must be empty');
     await db.query(`CREATE SCHEMA dbo; CREATE EXTENSION citext;
-      CREATE TABLE dbo.userinfo (user_id int, user_name citext, trang_thai text, user_pre citext, comment text);
+      CREATE TABLE dbo.userinfo (user_id int, user_name citext, trang_thai text, user_pre citext, comment text, r_read citext, r_add citext, r_edit citext, r_del citext);
       CREATE TABLE dbo.awa_auth_sessions (id int, expired_at timestamptz);
-      INSERT INTO dbo.userinfo VALUES (1,'fixture','1','','Fixture user');
+      INSERT INTO dbo.userinfo VALUES (1,'fixture','1','','Fixture user','02.01.01','02.01.01','02.01.01','02.01.01');
       INSERT INTO dbo.awa_auth_sessions VALUES (1, now() + interval '1 hour');
       CREATE TABLE dbo.dmct (ma_ct citext, v_phdbf citext, v_ctdbf citext, v_ctgtdbf citext, "order" citext);
       INSERT INTO dbo.dmct VALUES ('PK1','v_ph11','v_ct11','v_ct11gt','ngay_ct, so_ct');
@@ -51,6 +51,14 @@ async function main() {
     const token = jwt.sign({ id: 1, expiredAt: new Date(Date.now() + 60000).toISOString(), user: { user_id: 1, user_name: 'fixture' } }, 'integration-fixture-secret@!5#', { expiresIn: '1h' });
     const request = (method, url, payload, authenticated = true) => server.inject({ method, url, headers: authenticated ? { token } : {}, ...(payload ? { payload } : {}) });
     assert.equal((await request('GET', '/k020101/get', undefined, false)).json().code, 'SYS002');
+    await db.query("UPDATE dbo.userinfo SET r_read=''");
+    assert.equal((await request('GET', '/k020101/get?stt_rec=ONE')).json().code, 'SYS030');
+    assert.equal((await request('PUT', '/k020101/master', {})).json().code, 'SYS030');
+    assert.equal((await request('PUT', '/k020101/detail', { stt_rec: 'ONE' })).json().code, 'SYS030');
+    await db.query("UPDATE dbo.userinfo SET r_read='02.01.01'");
+    await db.query("INSERT INTO dbo.userinfo VALUES (1,'duplicate','1','','Duplicate fixture','02.01.01','','','')");
+    assert.equal((await request('GET', '/k020101/get?stt_rec=ONE')).json().code, 'SYS030');
+    await db.query("DELETE FROM dbo.userinfo WHERE user_name='duplicate'");
     const master = await request('PUT', '/k020101/master', {});
     assert.equal(master.json().code, 200);
     assert.deepEqual(master.json().data.rows.map(row => row.stt_rec), ['ONE', 'TWO']);

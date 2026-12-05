@@ -19,3 +19,15 @@ Các route auth chỉ hoạt động khi có `LEGACY_AUTH_SECRET` và các bản
 Sau khi cài dependency, chạy `npm run api:generate`. Lệnh build ứng dụng, tạo `openapi.json`, rồi chuyển sang collection. Chạy `npm test` để kiểm tra route thực tế khớp tài liệu và các tham số đăng nhập chính. Các JSON sinh tự động bị ghi đè khi tạo lại; lưu bản Postman có tùy biến hoặc dữ liệu riêng ở nơi khác.
 
 Khi thêm route, bổ sung `@ApiOperation`, `@ApiHeader`, `@ApiBody` và các metadata Swagger phù hợp rồi tạo lại tài liệu. Bộ chuyển đổi collection hiện hỗ trợ header, query, JSON body, schema cơ bản và `$ref` cục bộ; các loại input, security scheme hoặc schema phức tạp mới cần mở rộng bộ chuyển đổi và kiểm thử. Nội dung ví dụ không thay thế validation runtime hoặc kiểm thử contract/database.
+
+## Dropdown và danh sách lựa chọn
+
+Các endpoint `GET /dropdown/*` và `GET /k010600/currency` hỗ trợ:
+
+- `limit`: mặc định `50`, nhận từ `1` đến `100`.
+- `offset`: mặc định `0`, tối đa `100000`.
+- `search`: tìm chuỗi con không phân biệt hoa/thường trên các cột mã/tên được allowlist cho từng route; tối đa 100 ký tự.
+
+Response giữ `data.rows` để tương thích và bổ sung `data.pagination` gồm `limit`, `offset`, `hasMore` và `nextOffset`. Dùng `nextOffset` cho trang kế tiếp; `null` nghĩa là đã hết dữ liệu. Trường `ma_dvcs` tiếp tục là filter tùy chọn ở route hỗ trợ, không phải kiểm tra quyền. Theo quyết định hiện tại, user đã đăng nhập vẫn xem được nhiều đơn vị; cần xác nhận policy trước khi production.
+
+Các endpoint này cache in-memory tối đa 30 giây, giới hạn 500 entry mỗi instance. Cache key dùng fingerprint token phiên, path và toàn bộ query đã chuẩn hóa; lỗi không được cache. Cache không chia sẻ giữa nhiều instance và không có invalidation sớm. Các field trả về dùng projection allowlist theo contract code hiện biết; câu truy vấn ngoài chỉ SELECT các cột đó trước khi dữ liệu được chuyển về ứng dụng. Một số SQL nguồn vẫn dùng `SELECT *` bên trong; cần metadata/schema và đối chiếu client để xác minh PostgreSQL có thể loại bỏ cột dư trong plan.

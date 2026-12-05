@@ -13,7 +13,7 @@ Làm theo chỉ dẫn người dùng và quy định cấp cao hơn. Đây là d
 
 Không thay đổi schema/dữ liệu production, deploy hoặc thao tác phá hủy khi chưa được yêu cầu và có quyền thích hợp. Giữ hợp đồng API cũ trừ khi cần sửa lỗi đã được chứng minh; khi sửa phải nêu rõ khác biệt và tác động tới client. Các test ghi database phải dùng môi trường, quyền và dữ liệu phù hợp; không dựa vào quyền đối với `csfa` để giả định được phép thao tác mọi database.
 
-Yêu cầu lịch sử đang tạm hoãn xử lý race condition, constraint và locking trong migration PostgreSQL cũ. Chỉ ghi nhận, lên phương án và test không phá hủy; không tự thay đổi các cơ chế này khi chưa có chỉ đạo mới. Không coi yêu cầu hoãn đó là chấp nhận rủi ro cho nghiệm thu production.
+Yêu cầu lịch sử đang tạm hoãn thay đổi race condition, constraint và locking trong migration PostgreSQL cũ. Người dùng đã cho phép riêng K020101 nghiên cứu và thử giải pháp đồng thời trên database test; chưa cho phép thay schema production. Với phạm vi khác, chỉ ghi nhận, lên phương án và test không phá hủy khi chưa có chỉ đạo mới. Không coi yêu cầu hoãn đó là chấp nhận rủi ro cho nghiệm thu production.
 
 ## Khi chuyển routine vào code
 

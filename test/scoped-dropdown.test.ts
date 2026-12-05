@@ -33,32 +33,32 @@ test('dropdowns require login without restricting assigned units and retain opti
     for (const route of ['get-dmbpts','get-dmbpcc','get-dmts0','get-dmcc0','dmlot','dmlotxuat','get-dmvv','get-dmkh','get-dmvt','get-dmkho','get-dmbpht','get-dmtd4','get-dmhdm','get-lsxph','get-dmts']) {
       assert.equal((await get(route, false)).json().code, 'SYS002', route);
       assert.equal((await get(route)).json().code, 200, route);
-      assert.deepEqual(values, [], route);
+      assert.deepEqual(values, [51, 0], route);
       assert.ok(!query.includes('allowed(unit)'), route);
       assert.equal((await get(route + '?ma_dvcs=C')).json().code, 200, route);
-      assert.deepEqual(values, ['C'], route);
+      assert.deepEqual(values, ['C', 51, 0], route);
     }
     for (const route of ['get-dmku','get-dmtd','get-dmtd2','get-dmtd3','get-dmtgts','get-dmmauhd30','get-dmnhtk0','dmqdvt-by-ma-vt']) {
       assert.equal((await get(route)).json().code, 200, route);
-      assert.deepEqual(values, [], route);
+      assert.deepEqual(values, [51, 0], route);
     }
     for (const route of ['warehouse-by-form-id','materials-by-form-id']) {
       assert.equal((await get(route)).statusCode, 400);
       assert.equal((await get(route + '?ma_dvcs=C&form_id=k080116')).json().code, 200);
-      assert.deepEqual(values, ['C']);
+      assert.deepEqual(values, ['C', 51, 0]);
       assert.match(query, route.startsWith('warehouse') ? /ton_kho_vv = 0/ : /vt_ton_kho = 1 AND gia_ton <> 3 AND vt_ton_lot <> 1/);
     }
     assert.equal((await get('get-dmhd-magd1?ma_dvcs=C')).json().code, 200);
     assert.match(query, /FROM dbo\.cttt20/);
-    assert.deepEqual(values, ['', '', 'C']);
+    assert.deepEqual(values, ['', '', 'C', 51, 0]);
     assert.equal((await get('get-dmdtpbck?ma_dvcs=C')).json().code, 200);
     assert.match(query, /SELECT CASE WHEN/);
-    await get('get-dmmagd?form_id=k080102'); assert.deepEqual(values, ['%PND%']);
+    await get('get-dmmagd?form_id=k080102'); assert.deepEqual(values, ['%PND%', 51, 0]);
     await get('get-dmtk?form_id=k030610'); assert.match(query, /loai_tk = 1 AND ma_nt IS NOT NULL/);
     assert.equal((await get('get-dmtk?tk_cn=invalid')).statusCode, 400);
-    await get('get-dmtk?tk_cn=1'); assert.deepEqual(values, [1]);
-    await get('get-dmPost?form_id=k080104&has_all=1'); assert.deepEqual(values, ['%PXD%']);
-    await get('get-dmqs?form_id=k080102'); assert.deepEqual(values, ['%PND%']);
+    await get('get-dmtk?tk_cn=1'); assert.deepEqual(values, [1, 51, 0]);
+    await get('get-dmPost?form_id=k080104&has_all=1'); assert.deepEqual(values, ['%PXD%', 51, 0]);
+    await get('get-dmqs?form_id=k080102'); assert.deepEqual(values, ['%PND%', 51, 0]);
   } finally {
     await app.close();
     if (previous === undefined) delete process.env.LEGACY_AUTH_SECRET;

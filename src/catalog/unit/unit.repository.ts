@@ -5,6 +5,7 @@ import { updateUserLog } from '../../system/audit-log';
 import { renameList } from '../shared/rename-list';
 import { updateRenameSearch } from '../shared/rename-search';
 import { CatalogSearch, catalogSearchOptions } from '../shared/search-options';
+import { DropdownPage, queryDropdownPage } from '../dropdown/dropdown-query';
 
 const columns = new Set(['ma_dvcs', 'ten_dvcs', 'ten_dvcs2', 'date', 'time', 'user_id', 'date0', 'time0', 'user_id0', 'status', 'ma_td1', 'ma_td2', 'ma_td3', 'ngay_td1', 'ngay_td2', 'ngay_td3', 'sl_td1', 'sl_td2', 'sl_td3', 'gc_td1', 'gc_td2', 'gc_td3', 'ma_tra_cuu', 'user_name', 'user_name0', 'search', 'ho_ten_gd', 'ho_ten_gd2', 'ho_ten_ktt', 'ho_ten_ktt2', 'dia_chi', 'dia_chi2', 'ma_so_thue', 'dien_thoai', 'fax', 'email', 'di_dong']);
 type Actor = { user_id: number; user_name: string };
@@ -69,11 +70,9 @@ export class UnitRepository {
     }
   }
 
-  async getDropdown(): Promise<Array<{ ma_dvcs: string; ten_dvcs: string | null; ten_dvcs2: string | null }>> {
-    const result = await this.database.query<{ ma_dvcs: string; ten_dvcs: string | null; ten_dvcs2: string | null }>(
-      'SELECT ma_dvcs, ten_dvcs, ten_dvcs2 FROM dbo.dmdvcs', [],
-    );
-    return result.rows;
+  async getDropdown(input: Record<string, unknown> = {}): Promise<DropdownPage<Record<string, unknown>>> {
+    return queryDropdownPage(this.database, 'SELECT ma_dvcs, ten_dvcs, ten_dvcs2 FROM dbo.dmdvcs', [], input,
+      { columns: ['ma_dvcs', 'ten_dvcs', 'ten_dvcs2'], searchColumns: ['ma_dvcs', 'ten_dvcs', 'ten_dvcs2'], orderBy: ['ma_dvcs'] });
   }
 
   async search(input: CatalogSearch): Promise<{ total: number; rows: Record<string, unknown>[] }> {
