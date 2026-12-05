@@ -25,6 +25,8 @@
 
 ## Kết thúc session
 
+Sau mỗi request của người dùng, kể cả request chỉ hỏi trạng thái hoặc thay đổi tài liệu, báo cáo kết quả trước khi kết thúc lượt. Nêu rõ việc đã làm, file/phạm vi ảnh hưởng, kiểm thử và kết quả, phần chưa xác minh hoặc bị chặn; kết thúc bằng 1–3 việc tiếp theo cụ thể và ưu tiên. Với request nhiều phần, nêu trạng thái từng phần; không mô tả phần chưa kiểm thử/nghiệm thu là hoàn tất.
+
 Cập nhật `PROGRESS.md`: trạng thái, bằng chứng, rủi ro, quyết định chờ và 1–3 bước tiếp theo. Thêm đầu mục mới ở `SESSION_LOG.md`: ngày, mục tiêu, file, hành động, lệnh/kết quả, chưa kiểm thử, hạn chế, bước tiếp. Khi một module đã có nhiều bằng chứng, tạo tài liệu riêng và liên kết trong bảng tiến độ; giữ log ngắn, truy xuất được. Không đánh dấu % tùy ý.
 
 Mẫu log:

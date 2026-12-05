@@ -23,6 +23,17 @@ Node LTS được hỗ trợ; TypeScript strict; dependency và lockfile đượ
 
 Tầng DB dùng pool có giới hạn, timeout, TLS và đóng kết nối; bind tham số, allowlist identifier; transaction cho từng luồng. Lựa chọn driver/query builder/ORM dựa trên pilot; SQL phức tạp/routine có thể tiếp tục dùng SQL có tham số. Không suy đoán signature function/procedure, refcursor hoặc side effect. Mật khẩu dùng IdP hoặc hash thích hợp, có kế hoạch chuyển đổi tài khoản cũ; không copy khóa cũ vào source mới.
 
+### Ranh giới triển khai module
+
+Luồng mặc định: HTTP controller → application service/use case → repository/adapter → PostgreSQL.
+
+- Controller xử lý route, validation giao thức và response tương thích; không chứa SQL hoặc quyết định nghiệp vụ.
+- Service tổ chức use case, kiểm tra quyền, chọn transaction và xử lý kết quả/lỗi.
+- Repository sở hữu SQL có tham số, mapping kiểu dữ liệu và hợp đồng kết quả. Routine có adapter riêng khi cần xác minh signature, cursor hoặc side effect.
+- Thành phần dùng chung chỉ chứa hành vi đã được chứng minh dùng chung như kết nối, transaction, auth, validation và logging an toàn. Giữ quy tắc đặc thù ở module; không tạo `BaseCrudService` hay abstraction chỉ để gom code giống hình thức.
+
+Khi gom logic, đối chiếu `rows`/`rowCount`, lỗi, commit/rollback, precision, NULL, thời gian và filter đơn vị. Ưu tiên tái sử dụng sau khi có ít nhất hai luồng tương đương đã được kiểm tra; tên bảng/cột/sort phải qua allowlist. Tách code hoặc thêm test mock không thay thế kiểm thử PostgreSQL, đối chiếu dữ liệu hay nghiệm thu nghiệp vụ.
+
 ## 4. Trình tự và cổng nghiệm thu
 
 | Giai đoạn | Việc cần làm | Đầu ra / điều kiện qua cổng |

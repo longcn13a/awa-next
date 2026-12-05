@@ -4,9 +4,9 @@ Khảo sát tĩnh ngày 2026-11-29 trên `D:\Project\AWA\awa-be`, commit `5bb825
 
 ## Danh mục có thể tái tạo
 
-- [ROUTE_INVENTORY.csv](ROUTE_INVENTORY.csv): 858 khai báo route đang hoạt động trong `config/routes.js`, kèm dòng, action, đường dẫn file và các mẫu policy khớp theo quy tắc so sánh tĩnh bên dưới. Không có key route trùng; cả 858 action đều có file controller tương ứng. GET 194, PUT 468, POST 94, DELETE 102.
-- [POLICY_INVENTORY.csv](POLICY_INVENTORY.csv): 261 mapping đang hoạt động trong `config/policies.js`, kèm dòng, key và giá trị nguyên văn; không có key trùng. [POLICY_FILES.csv](POLICY_FILES.csv) liệt kê cả 5 file policy: `is-super-admin` không được nhắc trong mapping tường minh; không kết luận nó không thể được dùng ở nơi khác.
-- [ACTION_CANDIDATES.csv](ACTION_CANDIDATES.csv): 859 file JS dưới `api/controllers`, coi đường dẫn tương đối là action **ứng viên**, không khẳng định Sails công bố mọi file thành route. `connection/test` là file duy nhất không có route tường minh trong bảng; route connection trong `routes.js` đã comment. `config/blueprints.js` tắt REST/shortcuts, còn `actions: false` bị comment; phải kiểm tra bảng route của runtime trước khi loại trừ route tự sinh, đặc biệt action connection.
+- [ROUTE_INVENTORY.csv](generated/ROUTE_INVENTORY.csv): 858 khai báo route đang hoạt động trong `config/routes.js`, kèm dòng, action, đường dẫn file và các mẫu policy khớp theo quy tắc so sánh tĩnh bên dưới. Không có key route trùng; cả 858 action đều có file controller tương ứng. GET 194, PUT 468, POST 94, DELETE 102.
+- [POLICY_INVENTORY.csv](generated/POLICY_INVENTORY.csv): 261 mapping đang hoạt động trong `config/policies.js`, kèm dòng, key và giá trị nguyên văn; không có key trùng. [POLICY_FILES.csv](generated/POLICY_FILES.csv) liệt kê cả 5 file policy: `is-super-admin` không được nhắc trong mapping tường minh; không kết luận nó không thể được dùng ở nơi khác.
+- [ACTION_CANDIDATES.csv](generated/ACTION_CANDIDATES.csv): 859 file JS dưới `api/controllers`, coi đường dẫn tương đối là action **ứng viên**, không khẳng định Sails công bố mọi file thành route. `connection/test` là file duy nhất không có route tường minh trong bảng; route connection trong `routes.js` đã comment. `config/blueprints.js` tắt REST/shortcuts, còn `actions: false` bị comment; phải kiểm tra bảng route của runtime trước khi loại trừ route tự sinh, đặc biệt action connection.
 - Tạo lại từ `awa-next`: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/inventory-routes.ps1`. Script từ chối các khai báo key đang hoạt động không đúng dạng nó hỗ trợ; CSV là ảnh chụp, cần tạo lại sau thay đổi source.
 
 Script so action với policy key chính xác hoặc tiền tố của key kết thúc `/*`; CSV liệt kê mọi mẫu khớp, không áp dụng thứ tự ưu tiên, mặc định, override môi trường hoặc semantics nội bộ Sails. Có 191 route không khớp mẫu theo phép tính này: 133 action `k08`, 51 `k01`, 6 `report`, 1 `user`. Ví dụ policy `k010115/*` khác action `k01/k010115/financial-year`; policy `report/*` đang comment. **Không coi các số này là số endpoint công khai**: cần xác minh identity, middleware, policy mặc định và runtime. Đây là điểm cần ưu tiên review an toàn, bao gồm `user/division`.
@@ -20,6 +20,15 @@ Script so action với policy key chính xác hoặc tiền tố của key kết
 5. Lỗi thiếu input trả `USER001`/`USER002`; sai tài khoản hoặc không tìm thấy bản ghi auth đi tới `VALIDATE004`, sai đơn vị đi tới `USER003`. `mssql.query` có thể trả đối tượng lỗi thay vì throw; `loginUsername` coi kết quả không có recordset là không tìm thấy user, nên lỗi DB có thể bị che thành lỗi login. Cần kiểm thử nhánh lỗi và thời hạn/thu hồi phiên, không suy ra từ static review.
 
 Mật khẩu giải mã được và policy có nhánh log token/secret là rủi ro cần xử lý trong thiết kế migration; không thay code cũ trong khảo sát này. Không thấy test trực tiếp cho controller login hoặc policy login trong lượt tìm kiếm `test/`; không đồng nghĩa toàn bộ hệ thống thiếu test ở nơi khác.
+
+## Khảo sát token và danh sách đơn vị
+
+Các ghi chú dưới đây là khảo sát tĩnh bổ sung cho luồng login, chưa xác minh runtime:
+
+- `GET /auth/get-token` gọi `authService.add`, tạo bản ghi `Auth`, mã hóa payload và đặt hạn 10 ngày. Datastore thực tế phụ thuộc cấu hình triển khai.
+- `PUT /auth/check-token` giải mã token và đặt lại `expiredAt` 10 ngày; action không tự kiểm tra phiên hoặc DB.
+- `GET /user/division` gọi `dmdvcsService.getAll()` qua `mssql.query`, đọc ba cột từ `dmdvcs` mà không thấy filter/sort ở câu SQL. Không tìm thấy mapping policy riêng trong cấu hình tĩnh; điều đó không chứng minh route công khai.
+- Chưa xác minh caller, semantics token/phiên, cấu hình datastore runtime hoặc test trực tiếp cho các endpoint này. `user/division` và các nhánh auth cần được kiểm tra trong môi trường an toàn trước khi quyết định contract/quyền.
 
 ## Caller đã tìm
 

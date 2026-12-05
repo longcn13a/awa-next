@@ -12,7 +12,7 @@ export class AuthRepository {
 
   async createSession(now: Date, expires: Date): Promise<Session> {
     const result = await this.database.query<Session>(
-      'INSERT INTO dbo.awa_auth_sessions (created_at, updated_at, expired_at) VALUES ($1, $1, $2) RETURNING id, created_at AS "createdAt", updated_at AS "updatedAt", expired_at AS "expiredAt"',
+      'INSERT INTO dbo.awa_auth_sessions (created_at, updated_at, expired_at, user_id) VALUES ($1, $1, $2, NULL) RETURNING id, created_at AS "createdAt", updated_at AS "updatedAt", expired_at AS "expiredAt"',
       [now, expires],
     );
     return result.rows[0];
@@ -26,11 +26,11 @@ export class AuthRepository {
     return result.rows[0];
   }
 
-  async findSessionExpiry(id: number): Promise<Date | undefined> {
-    const result = await this.database.query<{ expired_at: Date }>(
-      'SELECT expired_at FROM dbo.awa_auth_sessions WHERE id = $1', [id],
+  async findSession(id: number): Promise<{ expired_at: Date; user_id: number | null } | undefined> {
+    const result = await this.database.query<{ expired_at: Date; user_id: number | null }>(
+      'SELECT expired_at, user_id FROM dbo.awa_auth_sessions WHERE id = $1', [id],
     );
-    return result.rows[0]?.expired_at;
+    return result.rows[0];
   }
 
   async isActiveUser(id: number, username: string): Promise<boolean> {
@@ -47,10 +47,17 @@ export class AuthRepository {
     return result.rows.length === 1;
   }
 
-  private async updateSession(executor: DatabaseExecutor, id: number, now: Date, expires: Date): Promise<Session | undefined> {
+  async deleteSessionsForUser(userId: number): Promise<number> {
+    const result = await this.database.query<{ id: number }>(
+      'DELETE FROM dbo.awa_auth_sessions WHERE user_id = $1 RETURNING id', [userId],
+    );
+    return result.rows.length;
+  }
+
+  private async updateSession(executor: DatabaseExecutor, id: number, userId: number, now: Date, expires: Date): Promise<Session | undefined> {
     const result = await executor.query<Session>(
-      'UPDATE dbo.awa_auth_sessions SET updated_at = $2, expired_at = $3 WHERE id = $1 AND expired_at > CURRENT_TIMESTAMP RETURNING id, created_at AS "createdAt", updated_at AS "updatedAt", expired_at AS "expiredAt"',
-      [id, now, expires],
+      'UPDATE dbo.awa_auth_sessions SET updated_at = $2, expired_at = $3, user_id = $4 WHERE id = $1 AND expired_at > CURRENT_TIMESTAMP AND (user_id IS NULL OR user_id = $4) RETURNING id, created_at AS "createdAt", updated_at AS "updatedAt", expired_at AS "expiredAt"',
+      [id, now, expires, userId],
     );
     return result.rows[0];
   }
@@ -63,10 +70,10 @@ export class AuthRepository {
     return Boolean(result.rows[0]);
   }
 
-  async completeLogin(id: number, now: Date, expires: Date, upgrade?: PasswordUpgrade): Promise<Session | undefined> {
+  async completeLogin(id: number, userId: number, now: Date, expires: Date, upgrade?: PasswordUpgrade): Promise<Session | undefined> {
     try {
       return await this.database.transaction(async executor => {
-        const session = await this.updateSession(executor, id, now, expires);
+        const session = await this.updateSession(executor, id, userId, now, expires);
         if (!session) throw new LoginRejected();
         if (upgrade && !await this.savePasswordHash(executor, upgrade.userId, upgrade.hash, upgrade.fingerprint, upgrade.previousPassword)) {
           throw new LoginRejected();

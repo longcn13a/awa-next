@@ -7096,6 +7096,57 @@
           "K020101"
         ]
       }
+    },
+    "/k020125/calculate": {
+      "put": {
+        "operationId": "K020125CalculateController_calculate",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nam2",
+                  "tk1"
+                ],
+                "properties": {
+                  "nam2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9999
+                  },
+                  "tk1": {
+                    "type": "string"
+                  },
+                  "tk2": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tính lại số dư đầu kỳ khách hàng",
+        "tags": [
+          "K020125"
+        ]
+      }
     }
   },
   "info": {

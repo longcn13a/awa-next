@@ -6,7 +6,7 @@ import { DatabaseService } from '../../database/database.service';
 import { deletePk1Voucher, DeletePk1Request, DeletePk1Result } from './delete-pk1-voucher';
 import { normalizeVoucherWrite } from './normalize-voucher-write';
 import { Pk1WriteInput, Pk1WriteRejected, writePk1Voucher } from './voucher-write-workflow';
-import { K020101PermissionService } from './k020101-permission.service';
+import { MenuPermissionAction, MenuPermissionService } from '../../auth/menu-permission.service';
 
 type Input = Record<string, unknown>;
 type ApiError = { code: string; message: string; data: null; field?: string };
@@ -25,11 +25,11 @@ export class K020101WriteGateway {
 
 @ApiTags('K020101') @ApiHeader({ name: 'token', required: true }) @UseGuards(UserTokenGuard) @Controller('k020101')
 export class K020101WriteController {
-  constructor(@Inject(K020101WriteGateway) private readonly gateway: K020101WriteGateway, @Inject(AuthService) private readonly auth: AuthService, @Inject(K020101PermissionService) private readonly permissions: K020101PermissionService) {}
+  constructor(@Inject(K020101WriteGateway) private readonly gateway: K020101WriteGateway, @Inject(AuthService) private readonly auth: AuthService, @Inject(MenuPermissionService) private readonly permissions: MenuPermissionService) {}
 
   private async save(action: 'add' | 'edit', body: Input | undefined, query: Input, token: unknown): Promise<object> {
     const actor = await this.auth.authenticatedActor(token);
-    await this.permissions.require(actor, action);
+    await this.permissions.require(actor, '02.01.01', action);
     const parsed = normalizeVoucherWrite(action, { ...query, ...body }, actor);
     if (!parsed.ok) {
       if (parsed.code === 'SYS030') return error('SYS030', 'There is not enough permission to access. Please login.');
@@ -60,7 +60,7 @@ export class K020101WriteController {
   @Delete('delete') @ApiOperation({ summary: 'Xóa chứng từ PK1' })
   async remove(@Body() body: Input | undefined, @Query() query: Input, @Headers('token') token: unknown): Promise<object> {
     const actor = await this.auth.authenticatedActor(token);
-    await this.permissions.require(actor, 'delete');
+    await this.permissions.require(actor, '02.01.01', 'delete');
     const input = { ...query, ...body };
     const parsed = normalizeVoucherWrite('edit', { stt_rec: input.stt_rec, ngay_ct: input.ngay_ct }, actor);
     if (!parsed.ok) {

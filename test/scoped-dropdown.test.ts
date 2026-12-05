@@ -15,7 +15,7 @@ test('dropdowns require login without restricting assigned units and retain opti
   let query = '';
   let values: unknown[] = [];
   db.query = (async (sql: string, params: unknown[]) => {
-    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
+    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000), user_id: null }] };
     if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) return { rows: [{ user_id: 1 }] };
     query = sql; values = params;
     return { rows: [] };

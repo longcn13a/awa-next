@@ -2,6 +2,47 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-12-05 — Migrate API/procedure K020125
+
+- **Phạm vi:** theo ưu tiên mới, chuyển `PUT /k020125/calculate` sang NestJS và gọi các PostgreSQL procedures đã có; người dùng chọn quyền `r_edit` menu `02.01.25`.
+- **Thay đổi:** thêm controller/repository K020125; normalize `nam2`, giữ `tk1` bắt buộc/`tk2` tùy chọn, ép `type='KH'`; gọi `glsdkc`, `insdkc` với điều kiện cố định `gia_ton <> 3`, rồi `updateuserlog2` trong cùng transaction. Dọn cursor bằng `CLOSE ALL` và `tsqlcompat.rs_reset` trước/sau calls. Tách permission service menu dùng chung; giữ K020101 kiểm tra cùng menu/action như trước. OpenAPI và Postman đã sinh lại.
+- **Hành vi/rủi ro:** transaction nguyên tử khác legacy vốn gọi tuần tự; audit lỗi giờ làm rollback thay vì bị bỏ qua. Năm không hợp lệ bị từ chối thay vì service fallback về 0. DB errors trả lỗi 503 của DatabaseService thay vì legacy `ACTION004`. Quyền chức năng là thay đổi được người dùng chọn so với legacy token/login. Routine có tác động ghi rộng lên số dư; không chạy trên dữ liệu DB cấu hình.
+- **Kiểm thử:** Node 24.22.3 `npm run typecheck`, `npm run api:generate` và `npm test` đạt; 36/36 test. `git diff --check` đạt. Test procedure/HTTP dùng mock; không phải integration DB.
+- **DB/source:** chỉ kiểm tra read-only chữ ký PostgreSQL và helper cursor qua `.env.local`; không gọi `glsdkc`, `insdkc` hay `updateuserlog2`, không đọc/ghi hàng nghiệp vụ. Chưa có định nghĩa SQL Server gốc để so sánh thân procedure; chưa đối chiếu kết quả trên dữ liệu đại diện.
+- **File:** `src/accounting/k020125/`, `src/auth/menu-permission.service.ts`, caller K020101 permission, `test/k020125-calculate.test.ts`, `test/k020101-permission.test.ts`, `docs/api/openapi.json`, `docs/api/awa-next.postman_collection.json`, `docs/PROGRESS.md`.
+- **Bước tiếp:** (1) khảo sát `/k020110/calculate-allocation` và `Glctpbdk-New`; (2) chuẩn bị DB disposable riêng để test transaction/cursor K020125; (3) lấy SQL Server routine source/expected result để đối chiếu. Không ưu tiên UAT/concurrency K020101 theo chỉ đạo hiện tại.
+
+## 2026-12-05 — Áp migration phiên trên DB test/staging
+
+- **Phạm vi:** người dùng yêu cầu dùng `.env.local`, xác nhận target là test/staging và chọn áp migration `003`; không mở API thu hồi phiên.
+- **Kiểm tra trước:** kết nối chỉ đọc cho thấy PostgreSQL 17.11, bảng `dbo.awa_auth_sessions` tồn tại và chưa có `user_id`. Không in credential/database identity; không đọc hàng phiên hay dữ liệu nghiệp vụ.
+- **Thay đổi DB:** chạy `sql/003_auth_session_user_id.sql` trong transaction, với `lock_timeout` 3 giây và `statement_timeout` 15 giây; thêm `user_id integer NULL` và index. Xác minh lại sau commit bằng transaction chỉ đọc; cột/index tồn tại đúng kiểu. Không sửa hàng nghiệp vụ.
+- **Giới hạn:** chưa chạy login/logout/revoke qua ứng dụng với dữ liệu DB thật. Hết hạn được guard/check-token từ chối; hàng hết hạn không tự bị xóa. Service nội bộ không có API/caller.
+- **Bước tiếp:** kiểm thử auth với tài khoản test; dùng DB/port riêng của fixture concurrency và credential test riêng (không đổi target sang `.env.local`); chọn ca K020101 trên test/staging được phê duyệt để đối chiếu kết quả mà không ghi dữ liệu nhạy cảm vào báo cáo.
+
+## 2026-12-05 — Bắt buộc báo cáo sau mỗi request
+
+- **Phạm vi:** quy định bàn giao cho mọi request của người dùng, không chỉ request có thay đổi code.
+- **Thay đổi:** cập nhật `AGENTS.md`, `docs/WORKFLOW.md` và liên kết trong `docs/PROGRESS.md`: báo kết quả, phạm vi/file, kiểm thử, giới hạn và 1–3 việc tiếp theo; phân biệt rõ phần đã hoàn tất với phần còn chặn.
+- **Kiểm thử:** chỉ thay đổi tài liệu; không cần chạy kiểm thử ứng dụng.
+- **Bước tiếp:** tiếp tục các mục ưu tiên đang mở trong `PROGRESS.md`; sau mỗi request báo cáo trạng thái và bước kế tiếp theo quy tắc mới.
+
+## 2026-12-05 — Gắn user cho phiên và thử timeout khóa K020101
+
+- **Phạm vi:** theo quyết định người dùng, thêm khả năng thu hồi phiên theo user bằng service nội bộ; không mở endpoint quản trị. Thử timeout cho helper advisory lock K020101, không nối khóa vào workflow.
+- **Thay đổi:** migration `sql/003_auth_session_user_id.sql` thêm `user_id` nullable và index; phiên mới được gắn user sau đăng nhập trong transaction. Thêm `AuthService.revokeSessionsForUser`, kiểm tra token khớp chủ phiên khi authorize/refresh; phiên cũ không backfill, tiếp tục đến hết hạn. Bổ sung helper timeout tùy chọn và fixture khóa với DB cố định, yêu cầu `AWA_PK1_TEST_PGPASSWORD`; inventory các writer PH11/CTTT30 trong `src`, chưa xác minh routine/trigger ngoài repository. Cập nhật các HTTP test mock theo trường `user_id`.
+- **Kiểm thử:** Node 24.22.3: `npm run typecheck`, `npm run build`, `npm test` đạt 32/32; test lock riêng 3/3; `git diff --check` và cú pháp fixture đạt.
+- **Chưa kiểm thử:** không chạy migration hay DB integration mới. Fixture khóa chỉ định database test cục bộ nhưng kết nối bị từ chối do server yêu cầu SCRAM password; không dùng credential. Không có DB auth thật hoặc đối soát nghiệp vụ/dữ liệu đại diện.
+- **Rủi ro/giới hạn:** helper lock chưa được workflow dùng; inventory trong source không chứng minh coverage routine/trigger bên ngoài. Service thu hồi chưa có caller/endpoint có authorization. DB cấu hình chưa có cột `user_id`; phải áp migration trên môi trường được phê duyệt trước khi triển khai code mới.
+- **Bước tiếp:** có credential cho PostgreSQL test riêng để chạy migration/fixture; lấy fixture phi nhạy cảm cùng expected results được owner duyệt để đối chiếu K020101. Thiết kế quyền cho caller quản trị trước khi mở service qua API; không đổi quyền xem đơn vị hiện tại.
+
+## 2026-12-05 — Dọn cấu trúc tài liệu
+
+- **Phạm vi:** chuẩn hóa tài liệu chính, lưu trữ ghi chú đã gộp và chuyển CSV kiểm kê sang `docs/generated/`; không xóa dữ liệu.
+- **Thay đổi:** bổ sung ranh giới module vào `MASTER_PLAN.md`; nhập ghi chú token/đơn vị vào `ROUTES_AND_LOGIN.md`; đồng bộ P01/P03/P09; cập nhật script và liên kết CSV. Hai tài liệu nguồn được chuyển vào `docs/archive/` để giữ lịch sử.
+- **Kiểm thử:** chạy script kiểm kê để xác minh đường dẫn và số dòng; thay đổi tài liệu không yêu cầu kiểm thử ứng dụng.
+- **Giới hạn:** `ACTION_CANDIDATES.csv` vẫn được giữ vì chưa có xác nhận riêng để xóa; CSV là ảnh chụp tĩnh, không phải inventory runtime.
+
 ## 2026-12-05 — Giới hạn và phân trang dropdown
 
 - **Phạm vi:** áp dụng cho 65 route `/dropdown/*` và `GET /k010600/currency`. Thêm `limit` mặc định 50/tối đa 100, offset mặc định 0/tối đa 100000, search tối đa 100 ký tự với bind parameter, trang `limit + 1` để tạo `hasMore`/`nextOffset`, và projection allowlist trước khi rows được chuyển về ứng dụng. Response giữ `data.rows`, thêm `data.pagination`.
@@ -209,7 +250,7 @@ Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách h
 ## 2026-11-29 — Nhóm source catalog theo tính năng
 
 - **Phạm vi:** chuyển source catalog vào các thư mục `currency/`, `unit/`, `dropdown/` và `shared/`; cập nhật import và hướng dẫn tổ chức, không chủ ý thay đổi route, SQL hoặc phân quyền.
-- **File:** `src/catalog/`, `src/app.module.ts`, `docs/ARCHITECTURE_MIGRATION.md` và bảng tiến độ.
+- **File:** `src/catalog/`, `src/app.module.ts`, `docs/archive/ARCHITECTURE_MIGRATION.md` và bảng tiến độ.
 - **Kiểm thử:** typecheck, build và 15 test đạt; test OpenAPI xác nhận các route thực tế khớp tài liệu. Không chạy lại integration database vì chỉ di chuyển source và sửa import.
 - **Giới hạn / bước tiếp:** hai controller và repository dropdown vẫn chứa nhiều nhóm nghiệp vụ; tách theo nhóm khi tiếp tục mở rộng, kèm test và giữ hợp đồng. Quyền đơn vị và các rủi ro khác giữ như `DROPDOWN_SCOPE.md`.
 
@@ -335,7 +376,7 @@ Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách h
 ## 2026-11-29 — Kiến trúc migration và tách repository auth
 
 - **Phạm vi:** rà các controller tìm kiếm danh mục và service DB cũ, đề xuất module/controller/service/repository và thứ tự giảm lặp; không xây generic CRUD khi các quyền, cột và quy tắc chưa được đối chiếu.
-- **Thay đổi:** thêm `docs/ARCHITECTURE_MIGRATION.md` và `src/auth/auth.repository.ts`; chuyển SQL từ `auth.service.ts` sang repository, đăng ký provider trong `app.module.ts`. Giữ nguyên query, tham số, thứ tự thao tác và response.
+- **Thay đổi:** thêm `docs/archive/ARCHITECTURE_MIGRATION.md` (hiện được lưu trữ sau khi gộp vào kế hoạch tổng thể) và `src/auth/auth.repository.ts`; chuyển SQL từ `auth.service.ts` sang repository, đăng ký provider trong `app.module.ts`. Giữ nguyên query, tham số, thứ tự thao tác và response.
 - **Kiểm tra:** typecheck, 6 test và build đạt. Kiểm thử auth HTTP, hash và rollback SQL đạt trên PostgreSQL 18 cục bộ riêng `awa_auth_test5`; script integration giữ kiểm tra host, cổng, user và tiền tố database thử. Không ghi database cấu hình.
 - **Giới hạn:** chưa chứng minh auth sẵn sàng production, chưa thay đổi transaction/locking hoặc xử lý đầy đủ đồng thời; chưa migrate danh mục và chưa xác nhận dữ liệu nghiệp vụ. Tách code không thay thế đối chiếu nghiệp vụ/contract.
 - **Bước tiếp:** thiết kế permission/transaction, sau đó khảo sát và chuyển một lát cắt danh mục, rút code chung khi có bằng chứng từ nhiều luồng.
@@ -425,7 +466,7 @@ Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách h
 ## 2026-11-29 — Khảo sát ban đầu token và đơn vị
 
 - **Mục tiêu / phạm vi:** bắt đầu P02 trong khi Node/npm vẫn không có trong PATH; khảo sát tĩnh ba route tường minh token và đơn vị, không thay đổi backend cũ.
-- **Thay đổi:** thêm `docs/INVENTORY_AUTH_DIVISION.md`, cập nhật P02 trong `docs/PROGRESS.md`. Đối chiếu routes, policies, controllers, service, model, blueprint config và tìm test/caller theo route.
+- **Thay đổi:** thêm `docs/archive/INVENTORY_AUTH_DIVISION.md` (hiện được lưu trữ sau khi gộp vào `docs/ROUTES_AND_LOGIN.md`), cập nhật P02 trong `docs/PROGRESS.md`. Đối chiếu routes, policies, controllers, service, model, blueprint config và tìm test/caller theo route.
 - **Kết quả:** ghi các phụ thuộc trực tiếp và điểm chưa xác minh; phát hiện nhánh log giá trị bí mật trong policy cũ và sự khác biệt giữa route cấu hình với comment API. Chưa xác nhận quyền thực tế hoặc danh mục route tự sinh.
 - **Kiểm thử / hạn chế:** chỉ đọc source và tìm kiếm tĩnh, không chạy test, server hay database; không có bằng chứng contract frontend, dữ liệu hoặc bảo mật runtime. Các test cùng tên bảng/view không tự động chứng minh endpoint được khảo sát.
 - **Bước tiếp theo:** kiểm kê đầy đủ routes/actions và policy; lần theo login, caller và nguồn DB; khi có Node/npm, xác minh skeleton theo P01.

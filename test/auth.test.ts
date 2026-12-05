@@ -7,6 +7,7 @@ import * as jwt from 'jsonwebtoken';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import { AppModule } from '../src/app.module';
+import { AuthService } from '../src/auth/auth.service';
 import { DatabaseService } from '../src/database/database.service';
 import { ServiceUnavailableException } from '@nestjs/common';
 
@@ -16,6 +17,7 @@ test('token and login HTTP contract, authorization and failure paths', async () 
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter(), { logger: false });
   const database = app.get(DatabaseService);
   let session: Record<string, unknown> | undefined;
+  const otherSessions = new Map<number, Record<string, unknown>>();
   let queryCount = 0;
   let encrypted = CryptoJS.AES.encrypt('test-password', 'test-only-secret@$!4#').toString();
   let storedHash: string | null = null;
@@ -32,13 +34,15 @@ test('token and login HTTP contract, authorization and failure paths', async () 
       return { rows: [{ user_id: 1 }] };
     }
     if (sql.startsWith('INSERT')) {
-      session = { id: 1, createdAt: values[0], updatedAt: values[0], expiredAt: values[1] };
-      return { rows: [session] };
+      assert.match(sql, /created_at, updated_at, expired_at, user_id\) VALUES \(\$1, \$1, \$2, NULL\)/);
+      session = { id: 1, createdAt: values[0], updatedAt: values[0], expiredAt: values[1], user_id: null };
+      return { rows: [{ id: 1, createdAt: values[0], updatedAt: values[0], expiredAt: values[1] }] };
     }
     if (sql.startsWith('SELECT expired_at')) {
       if (failSessionQuery) throw new ServiceUnavailableException('Database unavailable');
-      assert.deepEqual(values, [1]);
-      return { rows: session ? [{ expired_at: session.expiredAt }] : [] };
+      const requestedId = values[0] as number;
+      const found = requestedId === 1 ? session : otherSessions.get(requestedId);
+      return { rows: found ? [{ expired_at: found.expiredAt, user_id: found.user_id ?? null }] : [] };
     }
     if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) {
       assert.deepEqual(values, [1, 'example']);
@@ -46,6 +50,21 @@ test('token and login HTTP contract, authorization and failure paths', async () 
     }
     if (sql.startsWith('DELETE')) {
       if (failSessionQuery) throw new ServiceUnavailableException('Database unavailable');
+      if (sql.includes('WHERE user_id = $1')) {
+        assert.deepEqual(values, [1]);
+        const deleted: { id: number }[] = [];
+        if (session?.user_id === values[0]) {
+          deleted.push({ id: 1 });
+          session = undefined;
+        }
+        for (const [id, row] of otherSessions) {
+          if (row.user_id === values[0]) {
+            deleted.push({ id });
+            otherSessions.delete(id);
+          }
+        }
+        return { rows: deleted };
+      }
       assert.deepEqual(values, [1]);
       const existed = !!session;
       session = undefined;
@@ -58,9 +77,11 @@ test('token and login HTTP contract, authorization and failure paths', async () 
     if (sql.startsWith('UPDATE')) {
       assert.equal(values[0], 1);
       assert.match(sql, /expired_at > CURRENT_TIMESTAMP/);
+      assert.match(sql, /user_id IS NULL OR user_id = \$4/);
       if (!session || (session.expiredAt as Date).getTime() <= Date.now()) return { rows: [] };
-      session = { ...session, updatedAt: values[1], expiredAt: values[2] };
-      return { rows: [session] };
+      if (session.user_id !== null && session.user_id !== values[3]) return { rows: [] };
+      session = { ...session, updatedAt: values[1], expiredAt: values[2], user_id: values[3] };
+      return { rows: [{ id: 1, createdAt: session.createdAt, updatedAt: session.updatedAt, expiredAt: session.expiredAt }] };
     }
     throw new Error('Unexpected SQL');
   }) as DatabaseService['query'];
@@ -92,6 +113,7 @@ test('token and login HTTP contract, authorization and failure paths', async () 
     const loggedIn = (await request('PUT', '/user/login', { token }, { username: 'example', password: 'test-password', division: 'B' })).json();
     assert.equal(loggedIn.code, 200);
     assert.equal(loggedIn.data.user.user_id, 1);
+    assert.equal(session?.user_id, 1);
     assert.equal(loggedIn.data.user.password, undefined);
     assert.equal(loggedIn.data.user.password_hash, undefined);
     assert.equal(loggedIn.data.user.legacy_fingerprint, undefined);
@@ -108,7 +130,14 @@ test('token and login HTTP contract, authorization and failure paths', async () 
     encrypted = CryptoJS.AES.encrypt('another-password', 'test-only-secret@$!4#').toString();
     rejectUpgrade = true;
     assert.equal((await request('PUT', '/user/login', { token }, { username: 'example', password: 'another-password', division: 'A' })).json().code, 'VALIDATE004');
-    const refreshed = (await request('PUT', '/auth/check-token', { secret: 'test-only-secret' }, { token })).json();
+    rejectUpgrade = false;
+    session.user_id = 2;
+    assert.equal((await request('PUT', '/auth/check-token', { secret: 'test-only-secret' }, { token: loggedIn.data.token })).json().code, 'SYS030');
+    assert.equal((await request('PUT', '/user/login', { token }, { username: 'example', password: 'another-password', division: 'A' })).json().code, 'VALIDATE004');
+    assert.equal(session.user_id, 2);
+    session.user_id = 1;
+    assert.equal((await request('PUT', '/auth/check-token', { secret: 'test-only-secret' }, { token })).json().code, 'SYS030');
+    const refreshed = (await request('PUT', '/auth/check-token', { secret: 'test-only-secret' }, { token: loggedIn.data.token })).json();
     assert.equal(typeof refreshed.data.token, 'string');
     assert.equal((jwt.decode(refreshed.data.token) as jwt.JwtPayload).expiredAt, (session?.expiredAt as Date).toISOString());
     assert.equal((await request('PUT', '/auth/check-token', { secret: 'test-only-secret' }, { token: expiredToken })).json().code, 'SYS004');
@@ -129,6 +158,29 @@ test('token and login HTTP contract, authorization and failure paths', async () 
     assert.equal((await request('PUT', '/auth/check-token', { secret: 'test-only-secret' }, { token })).json().code, 'SYS003');
     assert.equal((await request('GET', '/k010600/currency', { token: loggedIn.data.token })).json().code, 'SYS003');
     assert.equal((await request('PUT', '/user/login', { token }, { username: 'example', password: 'another-password', division: 'A' })).json().code, 'VALIDATE004');
+
+    const expires = new Date(Date.now() + 60000);
+    otherSessions.set(2, { id: 2, expiredAt: expires, user_id: 1 });
+    otherSessions.set(3, { id: 3, expiredAt: expires, user_id: 2 });
+    otherSessions.set(4, { id: 4, expiredAt: expires, user_id: null });
+    const userSessionToken = jwt.sign(
+      { id: 2, expiredAt: expires.toISOString(), user: { user_id: 1, user_name: 'example' } },
+      'test-only-secret@!5#',
+      { expiresIn: '1h' },
+    );
+    const legacyToken = jwt.sign(
+      { id: 4, expiredAt: expires.toISOString(), user: { user_id: 1, user_name: 'example' } },
+      'test-only-secret@!5#',
+      { expiresIn: '1h' },
+    );
+    assert.equal((await request('PUT', '/auth/check-token', { secret: 'test-only-secret' }, { token: userSessionToken })).json().code, 200);
+    assert.equal((await request('PUT', '/auth/check-token', { secret: 'test-only-secret' }, { token: legacyToken })).json().code, 200);
+    assert.equal(await app.get(AuthService).revokeSessionsForUser(1), 1);
+    assert.equal(otherSessions.has(2), false);
+    assert.equal(otherSessions.has(3), true);
+    assert.equal(otherSessions.has(4), true);
+    assert.equal((await request('PUT', '/auth/check-token', { secret: 'test-only-secret' }, { token: userSessionToken })).json().code, 'SYS003');
+    assert.equal((await request('PUT', '/auth/check-token', { secret: 'test-only-secret' }, { token: legacyToken })).json().code, 200);
   } finally {
     await app.close();
     if (previous === undefined) delete process.env.LEGACY_AUTH_SECRET;

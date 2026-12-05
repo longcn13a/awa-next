@@ -17,7 +17,7 @@ test('active currencies require a live session and return legacy envelope', asyn
   let calls = 0;
   let fail = false;
   db.query = (async (sql: string, values: unknown[]) => {
-    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
+    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000), user_id: null }] };
     if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) return { rows: [{ user_id: 1 }] };
     calls++;
     assert.match(sql, /FROM \(SELECT ma_nt, ten_nt, ten_nt2 FROM dbo\.dmnt WHERE status = \$1\) AS dropdown_source/);

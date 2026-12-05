@@ -22,7 +22,7 @@ test('rates requires a logged-in token and preserves the response envelope', asy
   database.query = (async (sql: string, values: unknown[]) => {
     if (sql.startsWith('SELECT expired_at')) {
       if (sessionFailure) throw new ServiceUnavailableException('Database unavailable');
-      return { rows: session ? [{ expired_at: session }] : [] };
+      return { rows: session ? [{ expired_at: session, user_id: null }] : [] };
     }
     if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) {
       assert.deepEqual(values, [1, 'fixture']);

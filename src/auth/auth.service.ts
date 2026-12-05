@@ -58,10 +58,12 @@ export class AuthService {
     if (!user || typeof user !== 'object' || !('user_name' in user) || typeof user.user_name !== 'string' || !user.user_name) {
       return error('SYS030', 'There is not enough permission to access. Please login.');
     }
-    const sessionExpiry = await this.repository.findSessionExpiry(data.id);
-    if (!sessionExpiry) return badToken();
-    if (!(sessionExpiry instanceof Date) || !Number.isFinite(sessionExpiry.getTime())) return badToken();
-    if (sessionExpiry.getTime() <= Date.now()) return error('SYS004', 'Authentication token is expired');
+    const session = await this.repository.findSession(data.id);
+    if (!session) return badToken();
+    if (session.user_id !== null &&
+        (!user || typeof user !== 'object' || !('user_id' in user) || user.user_id !== session.user_id)) return badToken();
+    if (!(session.expired_at instanceof Date) || !Number.isFinite(session.expired_at.getTime())) return badToken();
+    if (session.expired_at.getTime() <= Date.now()) return error('SYS004', 'Authentication token is expired');
     if (!await this.activeUser(user)) return error('SYS030', 'There is not enough permission to access. Please login.');
     return undefined;
   }
@@ -89,13 +91,17 @@ export class AuthService {
     const expiry = typeof data.expiredAt === 'string' ? Date.parse(data.expiredAt) : NaN;
     if (!Number.isFinite(expiry)) return badToken();
     if (expiry <= Date.now()) return error('SYS004', 'Authentication token is expired');
-    const sessionExpiry = await this.repository.findSessionExpiry(data.id);
-    if (!(sessionExpiry instanceof Date) || !Number.isFinite(sessionExpiry.getTime())) return badToken();
-    if (sessionExpiry.getTime() <= Date.now()) return error('SYS004', 'Authentication token is expired');
+    const session = await this.repository.findSession(data.id);
+    if (!session || !(session.expired_at instanceof Date) || !Number.isFinite(session.expired_at.getTime())) return badToken();
+    if (session.expired_at.getTime() <= Date.now()) return error('SYS004', 'Authentication token is expired');
+    if (session.user_id !== null &&
+        (!data.user || typeof data.user !== 'object' || !('user_id' in data.user) || data.user.user_id !== session.user_id)) {
+      return error('SYS030', 'There is not enough permission to access. Please login.');
+    }
     if (data.user !== undefined && !await this.activeUser(data.user)) return error('SYS030', 'There is not enough permission to access. Please login.');
     delete data.iat;
     delete data.exp;
-    data.expiredAt = sessionExpiry;
+    data.expiredAt = session.expired_at;
     return { code: 200, message: '', data: { token: this.sign(data) } };
   }
 
@@ -105,6 +111,11 @@ export class AuthService {
     if (!data) return badToken();
     if (!await this.repository.deleteSession(data.id)) return badToken();
     return { code: 200, message: '', data: null };
+  }
+
+  async revokeSessionsForUser(userId: number): Promise<number> {
+    if (!Number.isSafeInteger(userId) || userId < 1) throw new TypeError('A valid user ID is required');
+    return this.repository.deleteSessionsForUser(userId);
   }
 
   async login(token: unknown, params: Record<string, unknown>): Promise<object> {
@@ -128,7 +139,7 @@ export class AuthService {
     const now = new Date();
     const expires = new Date(now.getTime() + 10 * 86400000);
     const upgrade = verified.upgrade ? { userId: user.user_id, hash: await hashPassword(password), fingerprint: legacyFingerprint(user.password, this.secret()), previousPassword: user.password } : undefined;
-    const updated = await this.repository.completeLogin(auth.id, now, expires, upgrade);
+    const updated = await this.repository.completeLogin(auth.id, user.user_id, now, expires, upgrade);
     if (!updated) return error('VALIDATE004', 'Not found.');
     const { password: _password, password_hash: _hash, legacy_fingerprint: _fingerprint, ...publicUser } = user;
     const userData = { ...publicUser, is_admin: user.is_admin === null ? null : Number(user.is_admin), admin_root: user.admin_root === null ? null : Number(user.admin_root) };

@@ -9,11 +9,11 @@ import { UserTokenGuard } from '../src/auth/user-token.guard';
 import { K020101WriteController, K020101WriteGateway } from '../src/accounting/k020101/k020101-write.controller';
 import { Pk1WriteInput, Pk1WriteRejected } from '../src/accounting/k020101/voucher-write-workflow';
 import { DeletePk1Request, DeletePk1Result } from '../src/accounting/k020101/delete-pk1-voucher';
-import { K020101Action, K020101PermissionService } from '../src/accounting/k020101/k020101-permission.service';
+import { MenuPermissionAction, MenuPermissionService } from '../src/auth/menu-permission.service';
 
 test('PK1 write HTTP validates input, uses authenticated actor and maps legacy results', async () => {
   const saves: Pk1WriteInput[] = []; const deletes: DeletePk1Request[] = [];
-  let failure: string | undefined; let deleteResult: DeletePk1Result = 'deleted'; let deniedAction: K020101Action | undefined;
+  let failure: string | undefined; let deleteResult: DeletePk1Result = 'deleted'; let deniedAction: MenuPermissionAction | undefined;
   const gateway = {
     save: async (input: Pk1WriteInput) => { saves.push(input); if (failure) throw new Pk1WriteRejected(failure); },
     remove: async (input: DeletePk1Request) => { deletes.push(input); return deleteResult; },
@@ -22,12 +22,13 @@ test('PK1 write HTTP validates input, uses authenticated actor and maps legacy r
     authorizeUser: async (token: unknown) => token === 'test-token' ? undefined : { code: 'SYS002', message: 'Login required', data: null },
     authenticatedActor: async () => ({ user_id: 7, user_name: 'authenticated' }),
   };
-  const permission = { require: async (actor: { user_id: number; user_name: string }, action: K020101Action) => {
+  const permission = { require: async (actor: { user_id: number; user_name: string }, menuId: string, action: MenuPermissionAction) => {
     assert.deepEqual(actor, { user_id: 7, user_name: 'authenticated' });
+    assert.equal(menuId, '02.01.01');
     if (action === deniedAction) throw new HttpException({ code: 'SYS030', message: 'There is not enough permission to access.', data: null }, 200);
   } };
   class FixtureModule {}
-  Module({ controllers: [K020101WriteController], providers: [UserTokenGuard, { provide: K020101WriteGateway, useValue: gateway }, { provide: AuthService, useValue: auth }, { provide: K020101PermissionService, useValue: permission }] })(FixtureModule);
+  Module({ controllers: [K020101WriteController], providers: [UserTokenGuard, { provide: K020101WriteGateway, useValue: gateway }, { provide: AuthService, useValue: auth }, { provide: MenuPermissionService, useValue: permission }] })(FixtureModule);
   const app = await NestFactory.create<NestFastifyApplication>(FixtureModule, new FastifyAdapter(), { logger: false });
   try {
     await app.init(); const server = app.getHttpAdapter().getInstance(); await server.ready();

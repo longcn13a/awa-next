@@ -2,7 +2,8 @@ param([string]$BackendPath = (Join-Path $PSScriptRoot '../../awa-be'))
 
 $ErrorActionPreference = 'Stop'
 $backend = (Resolve-Path -LiteralPath $BackendPath).Path
-$output = Join-Path $PSScriptRoot '../docs'
+$output = Join-Path $PSScriptRoot '../docs/generated'
+New-Item -ItemType Directory -Path $output -Force | Out-Null
 $policies = @()
 $lineNumber = 0
 foreach ($line in Get-Content -Encoding UTF8 (Join-Path $backend 'config/policies.js')) {

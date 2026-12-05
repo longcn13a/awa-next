@@ -8,6 +8,7 @@ Làm theo chỉ dẫn người dùng và quy định cấp cao hơn. Đây là d
 2. Kiểm tra `git status --short`, các thay đổi và test liên quan. Xem `../awa-be/POSTGRESQL_TODO.md`, `../awa-be/POSTGRESQL_SCHEMA_NOTES.md`, `../awa-be/MIGRATION_HANDOFF.md` khi đụng migration hoặc dữ liệu.
 3. Chỉ đánh dấu hoàn tất khi có bằng chứng; không suy đoán quy tắc nghiệp vụ từ tên module hoặc coi test mock là kiểm thử DB thật.
 4. Trước khi kết thúc, cập nhật bảng tiến độ, nhật ký và bước tiếp theo cụ thể; ghi file, lệnh, kết quả, hạn chế và quyết định còn chờ. Không ghi secrets, token hoặc dữ liệu thật nhạy cảm.
+5. Sau mỗi request của người dùng, trước khi kết thúc lượt đó, gửi báo cáo rõ kết quả/yêu cầu đã xử lý, file hoặc phạm vi thay đổi, kiểm thử và kết quả, giới hạn/chặn còn lại. Luôn nêu 1–3 việc tiếp theo cụ thể, ưu tiên theo tiến độ hiện tại; nếu không còn việc thì nói rõ. Với request nhiều phần, báo trạng thái từng phần và không gọi phần bị chặn là hoàn tất.
 
 ## Ranh giới an toàn
 

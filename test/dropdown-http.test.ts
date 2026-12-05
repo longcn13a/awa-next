@@ -17,7 +17,7 @@ test('dropdowns require active login and return independent currency and unit re
   let fail = false;
   let catalogCalls = 0;
   db.query = (async (sql: string, values: unknown[]) => {
-    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
+    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000), user_id: null }] };
     if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) return { rows: [{ user_id: 1 }] };
     if (sql.startsWith('SELECT is_admin')) return { rows: [{ is_admin: 1, ma_dvcs: 'A' }] };
     catalogCalls++;
@@ -85,7 +85,7 @@ test('simple dropdowns use fixed queries and reject unauthenticated access', asy
   Object.assign(views, { 'get-dmplcc': 'dmplcc', 'get-dmtgcc': 'dmplcc', 'get-dmkieupb': 'dmkieupb', 'get-dmthck': 'v_dmthck', 'get-dmthue30': 'v_dmthue30', 'get-dmms': 'v_dmms', 'get-dmhd': 'dmhd', 'get-dmcc': 'dmcc' });
   let query = '';
   db.query = (async (sql: string, values: unknown[]) => {
-    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
+    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000), user_id: null }] };
     if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) return { rows: [{ user_id: 1 }] };
     if (sql.startsWith('SELECT is_admin')) return { rows: [{ is_admin: 1, ma_dvcs: 'A' }] };
     query = sql;
@@ -119,7 +119,7 @@ test('filtered group dropdowns bind input and validate types', async () => {
   const db = app.get(DatabaseService);
   let last: { sql: string; values: unknown[] } | undefined;
   db.query = (async (sql: string, values: unknown[]) => {
-    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
+    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000), user_id: null }] };
     if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) return { rows: [{ user_id: 1 }] };
     if (sql.startsWith('SELECT is_admin')) return { rows: [{ is_admin: 1, ma_dvcs: 'A' }] };
     last = { sql, values };

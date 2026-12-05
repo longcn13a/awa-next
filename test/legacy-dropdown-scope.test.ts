@@ -18,7 +18,7 @@ test('legacy dropdowns require login and do not restrict results by division', a
   let lastSql = '';
   let lastValues: unknown[] = [];
   db.query = (async (sql: string, values: unknown[]) => {
-    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000) }] };
+    if (sql.startsWith('SELECT expired_at')) return { rows: [{ expired_at: new Date(Date.now() + 60000), user_id: null }] };
     if (sql.startsWith('SELECT user_id FROM dbo.userinfo')) return { rows: [{ user_id: 1 }] };
     if (sql.startsWith('SELECT is_admin')) return { rows: [{ is_admin: admin ? 1 : 0, ma_dvcs: units }] };
     catalogCalls++; lastSql = sql; lastValues = values;
