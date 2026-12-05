@@ -2,6 +2,58 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-12-04 — Tối ưu ghi K020101 theo lô
+
+- Kiểm tra trùng hóa đơn: chuyển từ một query mỗi dòng sang một query cho lô, dùng recursive CTE giữ thứ tự phát hiện trùng/lỗi domain và bind dữ liệu. Fixture so sánh helper cũ kiểm tra NULL, ngày, domain, injection, thứ tự lỗi và rollback; workflow HTTP đã normalize ngày toàn bộ trước khi gọi, caller nội bộ bỏ normalize có thể thấy thứ tự lỗi ngày khác.
+- Ghi CT11/CT11GT: INSERT theo lô tối đa 100 dòng, giữ tham số và thứ tự. Chỉ batch với bảng thường không RLS/rule và trigger không có hoặc đúng trigger làm tròn đã xác minh thân/args/timing; cấu hình khác fallback từng dòng. Fixture 250+250 dòng so snapshot, trigger statement/WHEN và rollback đạt; test HTTP/workflow đạt.
+- Benchmark local ba lần với 1.000 dòng chi tiết + 1.000 dòng thuế: 3.003 → 26 query, trung vị 1.014,15 → 110,98 ms. Chỉ đo kiểm tra trùng và ghi trên fixture tổng hợp không trigger/index, bảng hóa đơn rỗng, rollback; không gồm hạch toán/commit và không đại diện production. Script `pk1-persistence-benchmark.cjs` lưu cách đo.
+- Typecheck, build và 24 unit test đạt; fixture `input-invoice-batch-compare`, `k020101-persistence-batch-integration`, `k020101-write-workflow-integration` chạy lại đạt trên DB test riêng. Chưa đo trên dữ liệu đại diện, đối soát toàn bộ routine/translator, hoàn thiện quyền chức năng/đơn vị hoặc xử lý đồng thời theo quyết định tạm hoãn.
+
+## 2026-12-04 — Bổ sung quy tắc migrate code và API
+
+- Mở rộng `AGENTS.md` và `CODING_RULES.md` cho code/API `awa-be`: giải thích luồng trước khi implement, chủ động đề xuất và thực hiện refactor/tối ưu có kiểm chứng, cảnh báo và sửa lỗi API cũ đã chứng minh, test và ghi tác động contract. Không tự suy đoán quy tắc nghiệp vụ chưa rõ.
+- Thay đổi tài liệu; kiểm tra diff, không thay đổi code hay chạy kiểm thử ứng dụng.
+
+## 2026-12-04 — Bổ sung quy tắc chuyển routine
+
+- Theo yêu cầu, cập nhật `AGENTS.md` và `CODING_RULES.md`: giải thích logic routine trước implementation, cảnh báo sớm logic/lỗi và tác động, ưu tiên hiệu năng có đo lường và ghi giới hạn. Giữ yêu cầu đúng nghiệp vụ, bảo mật và giới hạn schema/locking hiện có.
+- Thay đổi tài liệu; kiểm tra diff, không thay đổi code hay chạy kiểm thử ứng dụng.
+
+## 2026-12-04 — Nối API ghi K020101 và kiểm thử
+
+- Đăng ký POST `/k020101/add`, PUT `/k020101/update`, DELETE `/k020101/delete`, dùng guard đăng nhập, actor xác thực, chuẩn hóa input và workflow transaction; cập nhật OpenAPI/Postman. Kiểm tra ngày chứng từ đã lưu khi sửa/xóa, khác controller cũ chỉ tin request.
+- Sửa NULL trường động không có nguồn trong CTGT30 để giữ kiểu cột đích; fixture numeric CTGT30/CTTT20/CTTT30 đạt. Test HTTP/PostgreSQL riêng kiểm tra auth, actor, thêm/sửa/xóa, số 10.125, thuế, kỳ khóa và rollback khi audit/hạch toán lỗi; DB cấu hình chỉ đọc metadata, mọi ghi thử trên database mới của cụm test.
+- `npm run api:generate` (bao gồm build), `npm test` 24 test và năm fixture hạch toán/workflow PostgreSQL riêng đạt. Chưa so snapshot toàn routine gốc/translator, SQL Server hoặc dữ liệu đại diện; chưa nghiệm thu precision, timezone, trigger môi trường khác và đồng thời. Policy cũ chỉ kiểm tra token/phiên; chưa triển khai quyền chức năng/đơn vị, không mở production trước khi xử lý.
+
+## 2026-12-04 — Kiểm tra kiểu số và chuẩn hóa đầu vào PK1
+
+- Sửa projection CT00: `NULL` trong hai nhánh UNION mang kiểu cột đích, giữ nguyên NULL và xử lý được trường động numeric `sl_td2` theo metadata PK1. Fixture PostgreSQL riêng kiểm tra hạch toán và rollback đạt.
+- Thêm helper chuẩn hóa đầu vào thêm/sửa: parse Detail/DetailTax, giữ chuỗi decimal, kiểm tra ngày ISO không tồn tại và dùng actor đã xác thực. Một số dữ liệu sai bị từ chối chặt hơn legacy; helper chưa nối HTTP. Từ chối option trùng có thứ tự lựa chọn không xác định.
+- Build, typecheck và 23 unit test đạt. Chạy lại ba fixture PostgreSQL riêng cho trường số động, workflow thêm/sửa status 0/1 và workflow xóa; commit/rollback đạt. Chưa đối chiếu toàn workflow với routine gốc, SQL Server hoặc dữ liệu đại diện; chưa có authorization chức năng và chưa xử lý đồng thời. API ghi chưa được đăng ký.
+
+## 2026-12-03 — Ghép workflow ghi và xóa PK1
+
+- Chuyển cấp mã CTTT30 nhiều dòng thành dãy tăng dần, kiểm tra tràn và va chạm trước khi ghi; đây là sửa có chủ đích đối với việc routine PostgreSQL sao chép tạo mã trùng. Test database riêng kiểm tra nhiều dòng, số tiếp nối, va chạm, tràn và rollback; chưa đối chiếu SQL Server gốc hoặc xử lý đồng thời.
+- Ghép use case thêm/sửa và xóa trong transaction với kiểm tra kỳ, liên kết, hạch toán và audit. Kiểm tra ngày chứng từ thực khi sửa/xóa để tránh bỏ qua kỳ khóa qua request; từ chối ngày gốc NULL. Test fixture xác nhận commit và rollback audit, chưa đối chiếu toàn procedure và dữ liệu đại diện. API ghi chưa được đăng ký, còn thiếu validation/chuẩn hóa HTTP và kiểm thử đầy đủ trạng thái hạch toán.
+
+## 2026-12-03 — Tiếp tục các bước hạch toán PK1
+
+- Tách `SetSoct` thành helper: so với procedure PostgreSQL sao chép, 7 tình huống giống nhau và 3 tình huống khắc phục lỗi 42804 bằng ép numeric; chưa tìm thấy định nghĩa SQL Server gốc để đối chiếu, và helper chưa nối API.
+- Chuyển `updatesdkh13` và `GLCTPK1-PostCTHHD`; đối chiếu procedure gốc sao chép trong database thử riêng lần lượt 5 và 7 tình huống, gồm rollback. Chuyển kiểm tra ngày khóa, test fixture biên/NULL/bind; chưa đối chiếu múi giờ và SQL Server thật.
+- Tách các nhánh tạo `CTGT30`, `CTTT20`, `CTTT30` và metadata `PostTable`, `AddDMQSSoCT`. Các fixture DB riêng đạt cho mapping, ngoại tệ và rollback; PostTable/AddDMQSSoCT được so với procedure sao chép. Các nhánh ghi sổ chưa đối chiếu toàn procedure/translator hoặc dữ liệu đại diện. Procedure `CTTT30` sao chép sinh mã trùng cho ba dòng khi dùng shim SQL động; helper từ chối ghi nhiều hơn một dòng cho đến khi xác nhận cách cấp mã.
+- Tạo helper chuẩn bị các bảng staging PK1, từ chối cấu hình bảng/trường không hỗ trợ; fixture DB riêng kiểm tra NULL, trường động và hóa đơn rỗng. Đã sửa nguồn metadata trường PostTable sang `dmdm` sau khi so với schema cấu hình. Test ghép metadata → staging → CT00/CTGT30/CTTT20/CTTT30 đạt commit và rollback khi từng bảng lỗi; chưa bao gồm cấp mã, số quyển, audit, xóa dữ liệu cũ, đối chiếu translator cho ngày rỗng hoặc dữ liệu đại diện.
+- Build, typecheck và 20 unit test đạt; các fixture được tạo trong PostgreSQL test riêng. Không ghi database cấu hình; chỉ đọc metadata và định nghĩa routine.
+- Các helper vẫn chưa ghép vào API: cần hoàn thiện staging, post toàn bộ, kiểm thử nguyên tử và so snapshot. Đồng thời/locking vẫn tạm hoãn theo quyết định dự án.
+
+## 2026-12-03 — Tiếp tục K020101
+
+- Thử đối chiếu nhánh `SetSoct`: trên fixture theo metadata nguồn, `dmqs.so_ct` là numeric còn tham số procedure là domain citext; nhánh gán trực tiếp báo lỗi PostgreSQL `42804`. Chưa giữ bản chuyển khác hành vi hoặc gọi procedure trên dữ liệu nguồn; cần tiếp tục xác định contract và sửa/đối chiếu nhánh này trước khi nối API ghi.
+- Tách helper ghi master, chi tiết, thuế vào transaction của caller; kiểm tra đúng một master được cập nhật, giữ hành vi không xóa chi tiết khi mảng rỗng. Fixture PostgreSQL riêng xác nhận commit, rollback khi lỗi và dữ liệu SQL đầu vào được bind. Caller phải validate và chuẩn hóa đầu vào trước khi sử dụng.
+- Chuyển nhánh mặc định `CheckEditVoucher`; đối chiếu procedure gốc trong fixture riêng đạt 8 tình huống. Chuyển `deletesdkh13`, `deleteton13`; so với procedure gốc lần lượt 5 và 4 tình huống, có rollback. Trường hợp nhiều nhóm tồn kho cùng khớp sau COALESCE còn phụ thuộc UPDATE FROM không xác định của routine gốc.
+- Chuyển bước phân nhóm nợ/có trong `GLCTPK1-Post;2`; test PostgreSQL so với các câu SQL tham chiếu đạt, chưa đối chiếu toàn procedure. Các helper chưa nối API ghi; còn số phiếu, các bước post khác, kiểm tra transaction và audit đầy đủ.
+- Tiếp tục tách cấp mã PK1 (`GetSttRec`), ghi CT00 và sao lưu/xóa bảng nguồn cùng bảng báo cáo. Kiểm thử fixture riêng đạt; cấp mã so với routine sao chép dùng shim SQL động, sao lưu so metadata với `getmergefields`, CT00 và xóa bảng báo cáo chưa đối chiếu toàn routine gốc. Chưa nối các helper vào API. Cấp mã dùng `RETURNING` thay `lastval`, cần đối chiếu trường hợp trigger tác động sequence.
+- `npm run typecheck`, build và 20 unit test đạt; các script `k020101-persistence-integration.cjs`, `voucher-edit-check-compare.cjs`, `customer-balance-compare.cjs`, `stock-balance-compare.cjs`, `pk1-classification-integration.cjs` chạy trên database thử riêng. PostgreSQL phục hồi sau lần dừng trước và được giữ chạy cho test; không ghi DB cấu hình. Chưa đối chiếu dữ liệu đại diện hoặc đồng thời.
+
 ## 2026-12-02 — Bắt đầu K020101
 
 - Chuyển ba API đọc master/detail/get PK1, theo cấu hình view và thứ tự `dmct`, dùng tham số và từ chối cấu hình SQL không hỗ trợ; cập nhật OpenAPI và Postman.

@@ -5211,6 +5211,109 @@
           "K020101"
         ]
       }
+    },
+    "/k020101/add": {
+      "post": {
+        "operationId": "K020101WriteController_add",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "so_ct",
+                  "ma_nt",
+                  "status",
+                  "ma_qs"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Thêm chứng từ PK1",
+        "tags": [
+          "K020101"
+        ]
+      }
+    },
+    "/k020101/update": {
+      "put": {
+        "operationId": "K020101WriteController_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stt_rec"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sửa chứng từ PK1",
+        "tags": [
+          "K020101"
+        ]
+      }
+    },
+    "/k020101/delete": {
+      "delete": {
+        "operationId": "K020101WriteController_remove",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xóa chứng từ PK1",
+        "tags": [
+          "K020101"
+        ]
+      }
     }
   },
   "info": {

@@ -4,7 +4,9 @@
 
 ## Kiến trúc và thay đổi
 
-1. Trước khi sửa, lần theo request, caller, quyền, data, SQL/routine, test và hiệu ứng phụ. Một thay đổi tập trung vào luồng được yêu cầu; không refactor lan rộng, không đổi contract ngầm.
+Khi migrate code/API từ `awa-be`, trước khi implement phải giải thích luồng và hợp đồng đã xác minh, gồm validation, quyền, nghiệp vụ, dữ liệu, transaction, lỗi và tác động tới caller. Chủ động đề xuất và thực hiện refactor, tối ưu hiệu năng phù hợp phạm vi; đo hoặc đối chiếu khi có điều kiện và báo giới hạn. Không sao chép lỗi API cũ đã chứng minh: cảnh báo, sửa nguyên nhân, test hành vi đúng và ghi rõ thay đổi contract/ảnh hưởng client. Với hành vi nghi lỗi nhưng chưa rõ nghiệp vụ, nêu bằng chứng và giới hạn thay vì tự suy đoán.
+
+1. Trước khi sửa, lần theo request, caller, quyền, data, SQL/routine, test và hiệu ứng phụ. Một thay đổi tập trung vào luồng được yêu cầu; không refactor lan rộng, không đổi contract ngầm; ghi nhận các thay đổi cần thiết để sửa lỗi API đã chứng minh.
 2. Chia theo module nghiệp vụ; controller chỉ xử lý giao thức và validation, service thực hiện use case, adapter chịu trách nhiệm DB/tích hợp. Không đưa SQL vào controller; tránh phụ thuộc vòng và logic nghiệp vụ ẩn trong middleware.
 3. Không thêm abstraction/dependency, cache, queue hay microservice khi chưa có nhu cầu và cách kiểm thử. Ghi ADR cho thay đổi ảnh hưởng contract, dữ liệu, bảo mật hoặc vận hành.
 4. Không che lỗi bằng `catch` rỗng, giá trị mặc định giả thành công hoặc trả lỗi kỹ thuật kèm dữ liệu nhạy cảm cho client. Chỉ chuyển đổi lỗi tại ranh giới phù hợp; giữ nguyên nguyên nhân an toàn cho điều tra.
@@ -26,6 +28,10 @@
 14. Không log token, password, secret, dữ liệu cá nhân hoặc payload đầy đủ không cần thiết; redaction là mặc định. Error gửi ra ngoài không chứa stack, SQL, credential hoặc cấu hình.
 
 ## SQL, transaction và nghiệp vụ tài chính
+
+Khi chuyển stored procedure/function vào code, trước khi viết implementation phải giải thích logic đã kiểm chứng cho người dùng: mục đích, caller, đầu vào/đầu ra, nhánh xử lý, bảng đọc/ghi, transaction, routine lồng và tác dụng phụ. Cảnh báo sớm lỗi thực thi, logic nghi sai, lỗi bị nuốt hoặc rollback không đầy đủ; nêu bằng chứng, ảnh hưởng, hướng xử lý và điểm chưa xác minh. Không cần chờ xác nhận để tiếp tục các bước đã được yêu cầu.
+
+Ưu tiên hiệu năng trong thiết kế migration: giảm lượt truy vấn và dữ liệu không cần thiết, xem xét xử lý theo tập hợp, index hiện có, kích thước dữ liệu và chi phí transaction. So sánh plan/thời gian cũ và mới trong môi trường thử phù hợp khi khả thi, nêu dữ liệu, điều kiện đo và giới hạn; nếu chưa đo được phải báo rõ. Không đánh đổi tính đúng đắn, hợp đồng, bảo mật hoặc tự ý thay schema/locking để tối ưu.
 
 15. Bind mọi giá trị SQL; tên cột/bảng/sort không bind được phải map qua allowlist cố định, không nối input. Kiểm tra SQL động bên trong stored procedure; tài khoản DB theo quyền tối thiểu.
 16. Một thao tác ghi phải xác định DB nguồn, ranh giới transaction, kết quả số dòng, lỗi, commit/rollback và audit. Dùng cùng transaction/client khi cần tính nguyên tử; không kiểm tra trên DB này rồi ghi DB khác.

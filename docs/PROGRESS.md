@@ -1,6 +1,18 @@
 # Bảng tiến độ AWA Next
 
+Ngày 04/12, tối ưu K020101: kiểm tra trùng hóa đơn và ghi CT11/CT11GT theo lô, với fallback ghi từng dòng khi metadata trigger/schema chưa được xác minh. Typecheck, build, 24 test và các fixture PostgreSQL riêng đạt. Benchmark local 1.000+1.000 dòng: 3.003 → 26 query, trung vị 1.014,15 → 110,98 ms; không gồm post/commit, chưa đại diện production. Còn đối chiếu routine/dữ liệu đại diện, quyền chức năng/đơn vị và đồng thời trước nghiệm thu.
+
+Ngày 04/12, tiếp tục: đã nối đủ sáu route `k020101` gồm đọc, thêm, sửa, xóa; controller dùng token/phiên như policy cũ, actor từ server. Build, 24 unit test và fixture PostgreSQL riêng cho HTTP, hạch toán, trường số động, commit/rollback đạt. Chưa đối chiếu toàn bộ routine/translator hoặc dữ liệu đại diện; chưa có quyền theo chức năng/đơn vị, chưa xử lý đồng thời, không coi đã nghiệm thu production. Cần UAT và đối soát số dư, thuế và sổ sách.
+
+Ngày 04/12: sửa lỗi kiểu cột số động khi ghi CT00, bổ sung chuẩn hóa đầu vào và từ chối option trùng. Build, typecheck, 23 unit test và fixture PostgreSQL cho ghi/xóa PK1 đạt; workflow chưa được nối HTTP, chưa đối chiếu toàn bộ routine và dữ liệu đại diện.
+
 K020101: đã nối ba API đọc `master`, `detail`, `get`, chuyển nhánh đọc PK1 của `LoadVoucher` sang truy vấn tham số. Test HTTP/PostgreSQL riêng đạt; chưa đối chiếu procedure thật hoặc dữ liệu đại diện. Numeric chuyển sang number theo contract cũ, có rủi ro mất precision. Chưa triển khai thêm/sửa/xóa và hạch toán; xem [khảo sát luồng ghi](K020101_WRITE_ANALYSIS.md).
+
+Ngày 03/12: đã chuẩn bị các helper ghi master/chi tiết, cấp mã, kiểm tra liên kết thanh toán, tạo một phần dòng hạch toán, đảo số dư và sao lưu/xóa bảng PK1. Các helper chưa được nối API ghi; còn đánh số quyển, các nhánh hạch toán và phụ thuộc cần chuyển, đối chiếu toàn routine và kiểm thử chung. Các fixture riêng đạt; chưa xác minh trên dữ liệu đại diện, chưa giải quyết đồng thời.
+
+Tiếp tục 03/12: đã tách cập nhật số quyển, ghi `cthhd`, cộng số dư, kiểm tra kỳ khóa, các nhánh CTGT30/CTTT20/CTTT30 và metadata post. `SetSoct` mới sửa ba tình huống lỗi kiểu của procedure PostgreSQL gốc. Cần hoàn thiện staging và kiểm thử toàn bộ transaction; chú ý CTTT30 có nguy cơ mã trùng và thứ tự không xác định. Chưa nối API ghi.
+
+Tiếp tục ghép workflow 03/12: đã sửa cấp mã CTTT30 nhiều dòng để không trùng trong một lần ghi, kiểm tra va chạm/tràn; chưa kiểm tra đồng thời. Có workflow nội bộ thêm/sửa/xóa với transaction và audit; kiểm tra ngày chứng từ gốc khi sửa/xóa. Chưa nối API hoặc đối chiếu toàn procedure và dữ liệu đại diện.
 
 Kiểm tra 2026-12-02: bảy procedure trực tiếp còn lại trong phạm vi API đã chuyển không còn được gọi từ `src`; logic được nối vào code, gồm cả hai luồng đổi mã. Typecheck, build, 20 test và 10 integration script với database fixture riêng đạt. Mã cũ/mới bằng nhau theo `citext` nay trả HTTP 400 để tránh tự xóa bản ghi. Search đổi mã vẫn dùng `dbo.split`, `sys`/`tsqlcompat` metadata và phụ thuộc thứ tự không được đảm bảo của routine gốc; callback động và cấu hình không hỗ trợ bị từ chối và rollback. Chưa đối chiếu toàn bộ tác dụng phụ với routine thật trên dữ liệu đại diện, đặc biệt đổi mã và nhánh kế toán TT133/TT200/QD48; chưa nghiệm thu production. Xem [rà soát routine](ROUTINE_MIGRATION.md) và `SESSION_LOG.md`.
 
@@ -35,7 +47,7 @@ Quyết định: tạm hoãn nhánh `DM` theo yêu cầu người dùng. Khi x�
 | P06 | Pilot một luồng end-to-end | Đang làm | `PUT /system/get-rates` đã nối guard/HTTP/DB; test mock và PostgreSQL cục bộ với function giả đạt, EXPLAIN function DB cấu hình đạt. Chưa đối chiếu tỷ giá hoặc function thật trên dữ liệu đại diện. |
 | P07 | Danh mục và hệ thống | Đang làm | [Kiểm kê dropdown](DROPDOWN_INVENTORY.md): 65/65 route tường minh đã nối. Theo chỉ đạo, dropdown không tự giới hạn theo đơn vị được gán; `ma_dvcs` do client truyền vẫn là filter tùy chọn khi route hỗ trợ. Test mock và PostgreSQL riêng đạt; chưa nghiệm thu procedure thật và quyền chức năng. |
 | P08 | Người dùng và quyền | Đang làm | Login nâng cấp dần mật khẩu sang Argon2id trong bảng riêng, có test mock và PostgreSQL cục bộ; cột mã hóa cũ vẫn tồn tại. Người dùng đã tạo hai bảng trong `dbo`; chưa kiểm thử ghi/auth thật trên DB cấu hình. |
-| P09 | Chứng từ/kế toán/tài chính | Chưa làm | Chưa đối chiếu chức năng, procedure hoặc dữ liệu. |
+| P09 | Chứng từ/kế toán/tài chính | Đang làm | K020101 có ba API đọc và các helper ghi/hạch toán từng phần; API thêm/sửa/xóa chưa triển khai hoàn chỉnh hoặc nghiệm thu. |
 | P10 | Mua/bán/công nợ/thuế | Chưa làm | Phân loại nghiệp vụ mới là giả thuyết, cần xác nhận. |
 | P11 | Kho, giá vốn, tài sản, công cụ | Chưa làm | Cần dữ liệu chuẩn và quy tắc đồng thời. |
 | P12 | Báo cáo, xuất file, batch | Chưa làm | Chưa chọn cơ chế job, chưa so sánh báo cáo cũ. |

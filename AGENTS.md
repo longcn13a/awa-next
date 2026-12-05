@@ -11,6 +11,18 @@ Làm theo chỉ dẫn người dùng và quy định cấp cao hơn. Đây là d
 
 ## Ranh giới an toàn
 
-Không thay đổi schema/dữ liệu production, deploy hoặc thao tác phá hủy khi chưa được yêu cầu và có quyền thích hợp. Giữ hợp đồng API cũ đến khi có quyết định thay đổi. Các test ghi database phải dùng môi trường, quyền và dữ liệu phù hợp; không dựa vào quyền đối với `csfa` để giả định được phép thao tác mọi database.
+Không thay đổi schema/dữ liệu production, deploy hoặc thao tác phá hủy khi chưa được yêu cầu và có quyền thích hợp. Giữ hợp đồng API cũ trừ khi cần sửa lỗi đã được chứng minh; khi sửa phải nêu rõ khác biệt và tác động tới client. Các test ghi database phải dùng môi trường, quyền và dữ liệu phù hợp; không dựa vào quyền đối với `csfa` để giả định được phép thao tác mọi database.
 
 Yêu cầu lịch sử đang tạm hoãn xử lý race condition, constraint và locking trong migration PostgreSQL cũ. Chỉ ghi nhận, lên phương án và test không phá hủy; không tự thay đổi các cơ chế này khi chưa có chỉ đạo mới. Không coi yêu cầu hoãn đó là chấp nhận rủi ro cho nghiệm thu production.
+
+## Khi chuyển routine vào code
+
+- Trước khi implement từng routine hoặc nhóm routine liên quan, giải thích cho người dùng logic đã xác minh: mục đích, đầu vào/đầu ra, các bước, điều kiện, dữ liệu bị đọc/ghi, transaction, routine lồng và tác dụng phụ. Nêu rõ điểm chưa xác định; có thể tiếp tục sau khi giải thích, không tự tạo bước chờ phê duyệt.
+- Cảnh báo người dùng ngay khi phát hiện logic có vẻ sai, lỗi thực thi, lỗi bị bắt hoặc che khuất, rollback không đầy đủ hay rủi ro sai dữ liệu. Nêu điều kiện xảy ra, tác động, bằng chứng và cách xử lý; phân biệt hành vi gốc, thay đổi đề xuất và phần chưa xác minh. Không âm thầm sao chép hoặc thay đổi hành vi lỗi.
+- Ưu tiên hiệu năng ngay khi thiết kế: xem xét số lượt truy cập DB, truy vấn theo tập hợp, lượng dữ liệu, index hiện có, bộ nhớ và transaction. Đo hoặc so sánh truy vấn/plan và thời gian trên dữ liệu thử đại diện khi có thể; ghi điều kiện, kết quả và giới hạn. Không hy sinh tính đúng đắn, bảo mật, hợp đồng nghiệp vụ hoặc tự ý thay schema/locking để tối ưu; không khẳng định nhanh hơn khi chưa đo.
+
+## Khi migrate code và API từ awa-be
+
+- Trước khi implement, giải thích cho người dùng luồng code cũ đã kiểm chứng: route, caller, validation, quyền, nghiệp vụ, DB/routine, transaction, audit và kết quả/lỗi; nêu điểm chưa rõ và tác động có thể có tới client. Áp dụng cùng yêu cầu giải thích và cảnh báo như khi chuyển routine, không tự tạo bước chờ phê duyệt.
+- Chủ động đề xuất và thực hiện tối ưu, refactor phù hợp phạm vi: loại truy vấn lặp/N+1, giảm dữ liệu và lượt đi DB không cần thiết, gom xử lý theo tập hợp, tách trách nhiệm và tái sử dụng logic đã được kiểm chứng. Chỉ thêm abstraction hoặc dependency khi thực sự cần; đo và so sánh trên môi trường thử phù hợp khi có thể, không tuyên bố cải thiện khi chưa có số liệu.
+- Không sao chép lỗi đã xác định của API cũ. Cảnh báo sớm nguyên nhân, tác động, bằng chứng và cách sửa; sửa trong phạm vi migration, thêm test tái hiện lỗi và xác minh hành vi đúng. Ghi rõ thay đổi contract hoặc kết quả và ảnh hưởng tới client. Phân biệt lỗi đã chứng minh với quy tắc nghiệp vụ chưa rõ; không tự đoán hoặc âm thầm thay đổi hành vi chưa xác minh.
