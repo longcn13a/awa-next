@@ -37,9 +37,36 @@ import { K020101ReadController } from './accounting/k020101/k020101-read.control
 import { K020101ReadRepository } from './accounting/k020101/k020101-read.repository';
 import { K020101WriteController, K020101WriteGateway } from './accounting/k020101/k020101-write.controller';
 import { MenuPermissionService } from './auth/menu-permission.service';
+import { K020110CalculateController } from './accounting/k020110/k020110-calculate.controller';
+import { K020110CalculationRepository } from './accounting/k020110/k020110-calculation.repository';
 import { K020125CalculateController } from './accounting/k020125/k020125-calculate.controller';
 import { K020125CalculationRepository } from './accounting/k020125/k020125-calculation.repository';
 import { DropdownResponseCacheInterceptor } from './catalog/dropdown/dropdown-response-cache.interceptor';
 
-@Module({ controllers: [HealthController, AuthController, RatesController, AccountingPeriodController, SystemConfigController, MethodCatalogController, VoucherSetupController, AdministrationController, CurrencyController, ExchangeRateController, CurrencyDropdownController, UnitController, VoucherBookController, DropdownController, ScopedDropdownController, K020101ReadController, K020101WriteController, K020125CalculateController], providers: [AuthService, AuthRepository, DatabaseService, UserTokenGuard, DropdownResponseCacheInterceptor, RatesRepository, AccountingPeriodRepository, SystemConfigRepository, MethodCatalogRepository, VoucherSetupRepository, AdministrationRepository, CurrencyRepository, ExchangeRateRepository, UnitRepository, VoucherBookRepository, UnitOfMeasureRepository, GroupAndExpenseRepository, SimpleDropdownRepository, ScopedDropdownRepository, ProceduralDropdownRepository, K020101ReadRepository, K020101WriteGateway, MenuPermissionService, K020125CalculationRepository] })
+import { K020110OperationsController } from './accounting/k020110/k020110-operations.controller';
+import { K020110OperationsRepository } from './accounting/k020110/k020110-operations.repository';
+import { K020120Controller } from './accounting/k020120/k020120.controller';
+import { K020120Repository } from './accounting/k020120/k020120.repository';
+import { K020420Controller } from './accounting/k020420/k020420.controller';
+import { K020420Repository } from './accounting/k020420/k020420.repository';
+import { K021904Controller } from './accounting/k021904/k021904.controller';
+import { K021904Repository } from './accounting/k021904/k021904.repository';
+import { K027000Controller } from './accounting/k027000/k027000.controller';
+import { K027000Repository } from './accounting/k027000/k027000.repository';
+
+import { K020112Controller } from './accounting/k020112/k020112.controller';
+import { K020112Repository } from './accounting/k020112/k020112.repository';
+import { K020140Controller } from './accounting/k020140/k020140.controller';
+import { K020140Repository } from './accounting/k020140/k020140.repository';
+import { K020425Controller } from './accounting/k020425/k020425.controller';
+import { K020425Repository } from './accounting/k020425/k020425.repository';
+import { K022101Controller } from './accounting/k022101/k022101.controller';
+import { K022101Repository } from './accounting/k022101/k022101.repository';
+
+import { K021901Controller } from './accounting/k021901/k021901.controller';
+import { K021901Repository } from './accounting/k021901/k021901.repository';
+import { K022105Controller } from './accounting/k022105/k022105.controller';
+import { K022105Repository } from './accounting/k022105/k022105.repository';
+
+@Module({ controllers: [HealthController, AuthController, RatesController, AccountingPeriodController, SystemConfigController, MethodCatalogController, VoucherSetupController, AdministrationController, CurrencyController, ExchangeRateController, CurrencyDropdownController, UnitController, VoucherBookController, DropdownController, ScopedDropdownController, K020101ReadController, K020101WriteController, K020125CalculateController, K020110CalculateController, K020110OperationsController, K020120Controller, K020420Controller, K021904Controller, K027000Controller, K020112Controller, K020140Controller, K020425Controller, K022101Controller, K021901Controller, K022105Controller], providers: [AuthService, AuthRepository, DatabaseService, UserTokenGuard, DropdownResponseCacheInterceptor, RatesRepository, AccountingPeriodRepository, SystemConfigRepository, MethodCatalogRepository, VoucherSetupRepository, AdministrationRepository, CurrencyRepository, ExchangeRateRepository, UnitRepository, VoucherBookRepository, UnitOfMeasureRepository, GroupAndExpenseRepository, SimpleDropdownRepository, ScopedDropdownRepository, ProceduralDropdownRepository, K020101ReadRepository, K020101WriteGateway, MenuPermissionService, K020125CalculationRepository, K020110CalculationRepository, K020110OperationsRepository, K020120Repository, K020420Repository, K021904Repository, K027000Repository, K020112Repository, K020140Repository, K020425Repository, K022101Repository, K021901Repository, K022105Repository] })
 export class AppModule {}

@@ -11,55 +11,47 @@ import { DatabaseExecutor, DatabaseService } from '../src/database/database.serv
 import { K020125CalculateController } from '../src/accounting/k020125/k020125-calculate.controller';
 import { K020125CalculationInput, K020125CalculationRepository } from '../src/accounting/k020125/k020125-calculation.repository';
 
-test('K020125 calculates within one transaction with fixed routine inputs and cursor cleanup', async () => {
+const dates = { cutoff: '2024-12-31', previousStart: '2024-01-01', currentStart: '2025-01-01', currentFinish: '2025-12-31' };
+
+test('K020125 carries customer and inventory balances and writes audit in one transaction', async () => {
   const calls: { sql: string; values: unknown[] }[] = [];
   let transactionCount = 0;
   const db = {
     transaction: async (work: (executor: DatabaseExecutor) => Promise<void>) => {
       transactionCount++;
-      return work({ query: async (sql: string, values: unknown[]) => { calls.push({ sql, values }); return { rows: [] }; } } as unknown as DatabaseExecutor);
+      return work({ query: async (sql: string, values: unknown[]) => {
+        calls.push({ sql, values });
+        return { rows: calls.length === 1 ? [dates] : [] };
+      } } as unknown as DatabaseExecutor);
     },
   } as unknown as DatabaseService;
-  const repository = new K020125CalculationRepository(db);
 
-  await repository.calculate({ year: 2025, tk1: '1000', tk2: '', userName: 'authenticated' });
+  await new K020125CalculationRepository(db).calculate({ year: 2025, tk1: '1000', tk2: '', userName: 'authenticated' });
 
   assert.equal(transactionCount, 1);
-  assert.deepEqual(calls.map(call => call.sql), [
-    'CLOSE ALL',
-    'SELECT tsqlcompat.rs_reset()',
-    'CALL dbo.glsdkc($1::dbo.udt_nam, $2::citext, $3::dbo.udt_para_ma_dm, $4::dbo.udt_para_ma_dm)',
-    'CALL dbo.insdkc($1::dbo.udt_nam, $2::citext, NULL::refcursor)',
-    'CALL dbo.updateuserlog2($1::citext, $2::citext, $3::citext)',
-    'CLOSE ALL',
-    'SELECT tsqlcompat.rs_reset()',
-  ]);
-  assert.deepEqual(calls[2].values, [2025, 'KH', '1000', '']);
-  assert.deepEqual(calls[3].values, [2025, ' gia_ton <> 3 ']);
-  assert.deepEqual(calls[4].values, ['authenticated', '02.01.25', 'calculate']);
+  const relevant = calls.filter(({ sql }) => /INSERT INTO dbo\.(cdkh|cdvtvv|cdvtvv13|userlog2)\s/.test(sql));
+  assert.deepEqual(relevant.map(({ values }) => values), [[2025], [2025], [], ['authenticated', '02.01.25', 'calculate']]);
+  assert.ok(calls.every(({ sql }) => !/\bCALL\b/.test(sql)));
 });
 
-test('K020125 stops before audit and cleanup after a failed procedure so the transaction can roll back', async () => {
+test('K020125 skips closing-stock and audit writes if inventory fails', async () => {
   const calls: string[] = [];
-  const failure = new Error('procedure failed');
+  const failure = new Error('stock write failed');
   const db = {
     transaction: async (work: (executor: DatabaseExecutor) => Promise<void>) => work({
       query: async (sql: string) => {
         calls.push(sql);
-        if (sql.includes('dbo.insdkc')) throw failure;
-        return { rows: [] };
+        if (sql.includes('DELETE FROM dbo.cdvtvv opening')) throw failure;
+        return { rows: calls.length === 1 ? [dates] : [] };
       },
     } as unknown as DatabaseExecutor),
   } as unknown as DatabaseService;
-
   await assert.rejects(
     new K020125CalculationRepository(db).calculate({ year: 2025, tk1: '1000', tk2: '', userName: 'authenticated' }),
     failure,
   );
-  assert.equal(calls.some(sql => sql.includes('dbo.updateuserlog2')), false);
-  assert.equal(calls.filter(sql => sql === 'CLOSE ALL').length, 1);
+  assert.ok(calls.every(sql => !sql.includes('dbo.cdvtvv13') && !sql.includes('dbo.userlog2')));
 });
-
 test('K020125 HTTP requires the menu edit right and validates legacy request fields', async () => {
   const inputs: K020125CalculationInput[] = [];
   let denied = false;

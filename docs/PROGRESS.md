@@ -1,5 +1,40 @@
 # Bảng tiến độ AWA Next
 
+## Cập nhật 2026-12-06 — Migration API K02
+
+Đã đăng ký 60/62 route K02 trong AWA Next. K020101 có sẵn 6 route. Đợt này hoàn thiện các route của K020110, K020112, K020120, K020125, K020140, K020420, K020425, K021904, K022101 và K027000. K021901 có 5/6 route và K022105 có 4/5. Logic routine của các luồng đã migrate nằm trong code ứng dụng với truy vấn có tham số. OpenAPI và Postman đã được tạo lại.
+
+Hai route đang chờ nguồn để đối chiếu:
+
+- `PUT /k021901/replace` cần bản cấu hình `dmdm` của `dmtk0` để xác minh danh sách bảng/cột tham chiếu và callback `store_gopsd`. Cần thêm định nghĩa `smdm_update_search` để xác minh cập nhật trường tìm kiếm. Dịch vụ cũ có thể báo thành công khi routine trả trạng thái từ chối.
+- `PUT /k022105/calculate-allocation` cần phần thân `glctkc_12`, `glctkc_11`, `glctkc_20`, `glctkc_40`, `glctkc_41`, `glctkc_42` và routine lồng `glsd1ap` cùng các phụ thuộc tương ứng. Các định nghĩa wrapper có sẵn chưa đủ để tái tạo việc sinh bút toán kết chuyển.
+
+Đã thử lại truy cập nguồn PostgreSQL ở chế độ chỉ đọc, nhưng kết nối timeout. Bộ test HTTP kiểm tra cả 60 route và xác thực. PostgreSQL giả lập đã xác nhận các luồng được chọn, gồm cấp số, kiểm tra đơn vị, tính lại chứng từ, số dư đầu kỳ, chênh lệch tỷ giá và rollback khi audit lỗi. Cần đối soát sổ trên bộ mẫu nghiệp vụ đã duyệt trước khi nghiệm thu.
+
+## Cập nhật 2026-12-05 — K020110 chuyển logic routine vào code
+
+Đã nối `PUT /k020110/calculate-allocation` trong AWA Next. Route nhận `ma_qs` và `Detail` dạng JSON, cố định `PK2`, kiểm tra quyền sửa menu `02.01.10` và phạm vi đơn vị. Repository chạy staging, thay phân bổ, ghi cặp Nợ/Có, cập nhật số sổ và audit trong một transaction. Hai câu UPDATE cập nhật staging. Phần code dùng lại logic cấp số sổ và audit của AWA Next. Đã bỏ bản DDL thay procedure vì hướng migration là chuyển logic vào code.
+
+TypeScript và integration PostgreSQL 18 trên database synthetic đã đạt. Kiểm thử xác nhận thay bút toán, giữ định danh khi tính lại, chặn đơn vị ngoài quyền và rollback toàn bộ khi audit lỗi. Chưa đối soát dữ liệu nghiệp vụ đầy đủ hoặc đánh giá ghi đồng thời. Bước tiếp theo là đối soát các mẫu đã duyệt và rà soát các route K020110 còn lại trong phạm vi migration.
+
+## Lịch sử 2026-12-05 — Khảo sát K020110 và procedure PostgreSQL
+
+Đã lần theo `PUT /k020110/calculate-allocation` từ route/policy đến controller/service backend cũ và đọc metadata/định nghĩa routine PostgreSQL bằng `.env.local` trong transaction `READ ONLY`. API yêu cầu đăng nhập, nhận `ma_qs` và `Detail` dạng JSON, ép `ma_ct='PK2'`, tạo staging rồi gọi `Glctpbdk-New`; response mong đợi là `successful`.
+
+Database có `dbo."Glctpbdk-New"(IN par_ma_ct citext)` và các routine cùng nhóm `Glctpbdk-Check/Del/Load/Print`. Procedure New đọc relation tạm `t$ctpbdk`, có ý định thay dữ liệu khớp trong `ctpbdk`, ghi hai bút toán đối ứng vào `ct00`, cập nhật diễn giải từ `dmpbdk`, rồi gọi `SetSoct` và `AddDmqssoct`. `ctpbdk` có 46 cột; routine dùng `INSERT ... SELECT *`, vì vậy staging phải có đúng cấu trúc/thứ tự cột và tồn tại trên cùng connection với `CALL`. Hiện chưa có implementation K020110 hay migration SQL tương ứng trong `awa-next`.
+
+**Blocker routine:** thân `Glctpbdk-New` có `UPDATE a AS a`, không chỉ rõ bảng đích. Catalog cho thấy search path là `pg_catalog,dbo,tsqlcompat,public`, không có relation `a` trong các schema và procedure không khai báo search path riêng. Vì vậy CALL nhiều khả năng lỗi tại câu lệnh này; chưa gọi procedure để xác minh runtime. Cần xác định bảng đích dự kiến trước khi sửa hoặc tích hợp routine.
+
+Các điểm khác cần xử lý khi implement: dùng transaction/client duy nhất cho staging, `CALL` và audit; không giữ logic cấp số bằng một query cho mỗi dòng; validate JSON/row fields thực sự; giữ số tiền dạng decimal phù hợp thay vì ép `parseFloat`; lấy actor từ session thay vì request. Legacy controller không gán `user_name` đã xác thực vào params, trong khi service nội suy `option.user_name` vào SQL audit; service và controller đều ghi audit, và kết quả lỗi audit hiện không được xử lý đáng tin cậy. Nếu bảng đích dự kiến của `UPDATE a` là `ct00`, câu lệnh này cũng không lọc `ma_ct`; procedure lấy năm/kỳ từ một dòng staging duy nhất và chỉ giữ 3 ký tự cuối của sequence. Cần xác nhận nghiệp vụ, không tự đoán.
+
+Chỉ đọc catalog/routine definition qua `.env.local`; không đọc hàng nghiệp vụ, không gọi procedure, không ghi DB. Theo chỉ đạo hiện tại không tìm SQL Server source hay expected results để xác minh parity.
+
+## Trạng thái fixture K020125 và khảo sát trước
+
+Đã chuẩn bị `test/k020125-calculate-postgres.fixture.mjs`: PostgreSQL synthetic stubs kiểm tra transaction/cursor của repository, không xác minh nghiệp vụ tính toán. Script chỉ chấp nhận `127.0.0.1:55434`, database `awa_k020125_synthetic_test_20261205`, role `awa_k020125_test` và bộ env test riêng; yêu cầu database trống, không tạo/xóa database và không tự cleanup schema sau khi chạy. Chỉ kiểm tra cú pháp và fail-closed khi thiếu credentials; DB chưa được provision nên fixture chưa chạy.
+
+Hai agent khảo sát trước đó không khởi chạy do runtime báo model không hỗ trợ; K020110 nay đã được khảo sát trực tiếp như mục trên. Việc tìm SQL Server source/expected result được bỏ qua theo chỉ đạo người dùng.
+
 ## Cập nhật 2026-12-05 — Ưu tiên migrate API và procedure
 
 Đã thêm `PUT /k020125/calculate` vào AWA Next: dùng token, kiểm tra quyền `r_edit` menu `02.01.25` theo quyết định người dùng; giữ `nam2`/`tk1` bắt buộc, `tk2` tùy chọn, ép `type='KH'` và response thành công `successful`. Ba PostgreSQL procedures `glsdkc`, `insdkc`, `updateuserlog2` chạy trong một transaction; điều kiện `gia_ton <> 3` là hằng số, không nhận SQL từ client; đóng cursor và reset trạng thái session trước commit. Kết quả lỗi DB hiện đi theo 503 của DatabaseService thay vì bị legacy nuốt thành `ACTION004`; input năm không hợp lệ bị từ chối thay vì fallback về năm 0.
@@ -61,7 +96,7 @@ Quyết định: tạm hoãn nhánh `DM` theo yêu cầu người dùng. Khi x�
 | P06 | Pilot một luồng end-to-end | Đang làm | `PUT /system/get-rates` đã nối guard/HTTP/DB; test mock và PostgreSQL cục bộ với function giả đạt, EXPLAIN function DB cấu hình đạt. Chưa đối chiếu tỷ giá hoặc function thật trên dữ liệu đại diện. |
 | P07 | Danh mục và hệ thống | Đang làm | [Kiểm kê dropdown](DROPDOWN_INVENTORY.md): 65/65 route tường minh đã nối. Các dropdown có `limit` mặc định 50/tối đa 100, offset tối đa 100000, search bind, projection response và cache 30 giây; `GET /k010600/currency` cũng áp dụng. Build/typecheck và 29 test đạt trên Node 24; chưa đối chiếu allowlist với schema/frontend hoặc kiểm thử DB/tải thực. Theo quyết định hiện tại, login vẫn cho xem mọi đơn vị; `ma_dvcs` do client gửi chỉ là filter, không phải authorization. |
 | P08 | Người dùng và quyền | Đang làm | Login nâng cấp dần mật khẩu sang Argon2id trong bảng riêng, có test mock và PostgreSQL cục bộ; cột mã hóa cũ vẫn tồn tại. Người dùng đã tạo hai bảng trong `dbo`; chưa kiểm thử ghi/auth thật trên DB cấu hình. |
-| P09 | Chứng từ/kế toán/tài chính | Đang làm | K020101 đã nối đủ sáu route đọc/thêm/sửa/xóa và kiểm tra quyền chức năng. K020125 `calculate` mới được nối tới `glsdkc`/`insdkc`/`updateuserlog2` trong transaction, kiểm tra `r_edit` menu `02.01.25`, dọn cursor và có HTTP/unit test; chưa thực thi procedure trên DB hay đối chiếu nghiệp vụ. Helper timeout khóa K020101 chưa nối workflow; fixture PostgreSQL mới chưa chạy. Cần xác minh SQL Server source, dữ liệu đại diện, precision và xử lý concurrency trước nghiệm thu. |
+| P09 | Chứng từ/kế toán/tài chính | Đang làm | K02 đăng ký 60/62 route. Đã chạy xác thực qua HTTP và kiểm tra các luồng ghi được chọn trên PostgreSQL giả lập. Hai route K021901 replace và K022105 calculate-allocation chờ routine/cấu hình nguồn. Đối soát nghiệp vụ và concurrency còn trước nghiệm thu. |
 | P10 | Mua/bán/công nợ/thuế | Chưa làm | Phân loại nghiệp vụ mới là giả thuyết, cần xác nhận. |
 | P11 | Kho, giá vốn, tài sản, công cụ | Chưa làm | Cần dữ liệu chuẩn và quy tắc đồng thời. |
 | P12 | Báo cáo, xuất file, batch | Chưa làm | Chưa chọn cơ chế job, chưa so sánh báo cáo cũ. |
@@ -70,9 +105,9 @@ Quyết định: tạm hoãn nhánh `DM` theo yêu cầu người dùng. Khi x�
 
 ## Ưu tiên session tiếp theo
 
-1. Khảo sát và migrate lát cắt API+procedure tiếp theo: `/k020110/calculate-allocation` gọi `Glctpbdk-New`; trước khi code phải xác minh controller/service, SQL tạo dữ liệu, quyền, chữ ký và transaction PostgreSQL.
-2. Tạo fixture database tách biệt cho chuỗi K020125 để kiểm thử commit/rollback và cursor; chỉ chạy trên DB disposable được xác nhận, không chạy routines này trên dữ liệu nghiệp vụ hiện có trong `.env.local`.
-3. Thu thập định nghĩa SQL Server gốc và expected result phi nhạy cảm được duyệt để đối chiếu `Glsdkc`/`Insdkc`/`UpdateUserLog2`; nếu không có thì ghi rõ giới hạn. UAT/concurrency K020101 tiếp tục hoãn theo chỉ đạo ưu tiên mới.
+1. Lấy định nghĩa các routine lồng K022105 và cấu hình đổi mã K021901 từ nguồn chỉ đọc khi kết nối hoạt động.
+2. Chuyển logic hai route còn thiếu sang code AWA Next và kiểm thử commit, rollback, cùng phạm vi đơn vị.
+3. Đối soát đầu ra của các luồng ghi K02 trên bộ mẫu nghiệp vụ đã duyệt.
 
 ## Chặn / quyết định mở
 

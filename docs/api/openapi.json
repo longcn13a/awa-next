@@ -7147,6 +7147,1225 @@
           "K020125"
         ]
       }
+    },
+    "/k020110/calculate-allocation": {
+      "put": {
+        "operationId": "K020110CalculateController_calculate",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020110"
+        ]
+      }
+    },
+    "/k020110/get": {
+      "get": {
+        "operationId": "K020110OperationsController_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020110"
+        ]
+      }
+    },
+    "/k020110/check-allocation": {
+      "put": {
+        "operationId": "K020110OperationsController_check",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020110"
+        ]
+      }
+    },
+    "/k020110/grid": {
+      "put": {
+        "operationId": "K020110OperationsController_grid",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020110"
+        ]
+      }
+    },
+    "/k020110/delete-allocation": {
+      "put": {
+        "operationId": "K020110OperationsController_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020110"
+        ]
+      }
+    },
+    "/k020120/get": {
+      "get": {
+        "operationId": "K020120Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020120"
+        ]
+      }
+    },
+    "/k020120/search": {
+      "put": {
+        "operationId": "K020120Controller_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020120"
+        ]
+      }
+    },
+    "/k020120/update": {
+      "put": {
+        "operationId": "K020120Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020120"
+        ]
+      }
+    },
+    "/k020420/get": {
+      "get": {
+        "operationId": "K020420Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020420"
+        ]
+      }
+    },
+    "/k020420/grid": {
+      "put": {
+        "operationId": "K020420Controller_grid",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020420"
+        ]
+      }
+    },
+    "/k020420/add": {
+      "post": {
+        "operationId": "K020420Controller_add",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020420"
+        ]
+      }
+    },
+    "/k020420/update": {
+      "put": {
+        "operationId": "K020420Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020420"
+        ]
+      }
+    },
+    "/k020420/delete": {
+      "delete": {
+        "operationId": "K020420Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020420"
+        ]
+      }
+    },
+    "/k021904/search": {
+      "put": {
+        "operationId": "K021904Controller_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K021904"
+        ]
+      }
+    },
+    "/k021904/update": {
+      "put": {
+        "operationId": "K021904Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K021904"
+        ]
+      }
+    },
+    "/k027000/search": {
+      "put": {
+        "operationId": "K027000Controller_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K027000"
+        ]
+      }
+    },
+    "/k027000/get": {
+      "get": {
+        "operationId": "K027000Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K027000"
+        ]
+      }
+    },
+    "/k027000/add": {
+      "post": {
+        "operationId": "K027000Controller_create",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K027000"
+        ]
+      }
+    },
+    "/k027000/update": {
+      "put": {
+        "operationId": "K027000Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K027000"
+        ]
+      }
+    },
+    "/k027000/delete": {
+      "delete": {
+        "operationId": "K027000Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K027000"
+        ]
+      }
+    },
+    "/k020112/get": {
+      "get": {
+        "operationId": "K020112Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020112"
+        ]
+      }
+    },
+    "/k020112/search": {
+      "put": {
+        "operationId": "K020112Controller_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020112"
+        ]
+      }
+    },
+    "/k020112/add": {
+      "post": {
+        "operationId": "K020112Controller_add",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020112"
+        ]
+      }
+    },
+    "/k020112/update": {
+      "put": {
+        "operationId": "K020112Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020112"
+        ]
+      }
+    },
+    "/k020112/delete": {
+      "delete": {
+        "operationId": "K020112Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020112"
+        ]
+      }
+    },
+    "/k020140/get": {
+      "get": {
+        "operationId": "K020140Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020140"
+        ]
+      }
+    },
+    "/k020140/detail": {
+      "put": {
+        "operationId": "K020140Controller_detail",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020140"
+        ]
+      }
+    },
+    "/k020140/master": {
+      "put": {
+        "operationId": "K020140Controller_master",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020140"
+        ]
+      }
+    },
+    "/k020140/check-allocation": {
+      "put": {
+        "operationId": "K020140Controller_check",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020140"
+        ]
+      }
+    },
+    "/k020140/delete-allocation": {
+      "put": {
+        "operationId": "K020140Controller_deleteAllocation",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020140"
+        ]
+      }
+    },
+    "/k020140/calculate-allocation": {
+      "put": {
+        "operationId": "K020140Controller_calculate",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020140"
+        ]
+      }
+    },
+    "/k020140/add": {
+      "post": {
+        "operationId": "K020140Controller_add",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020140"
+        ]
+      }
+    },
+    "/k020140/update": {
+      "put": {
+        "operationId": "K020140Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020140"
+        ]
+      }
+    },
+    "/k020140/delete": {
+      "delete": {
+        "operationId": "K020140Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020140"
+        ]
+      }
+    },
+    "/k020425/master": {
+      "put": {
+        "operationId": "K020425Controller_master",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020425"
+        ]
+      }
+    },
+    "/k020425/detail": {
+      "put": {
+        "operationId": "K020425Controller_detail",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020425"
+        ]
+      }
+    },
+    "/k020425/check-allocation": {
+      "put": {
+        "operationId": "K020425Controller_check",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020425"
+        ]
+      }
+    },
+    "/k020425/calculate-allocation": {
+      "put": {
+        "operationId": "K020425Controller_calculate",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020425"
+        ]
+      }
+    },
+    "/k020425/delete-allocation": {
+      "put": {
+        "operationId": "K020425Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K020425"
+        ]
+      }
+    },
+    "/k022101/grid": {
+      "put": {
+        "operationId": "K022101Controller_grid",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K022101"
+        ]
+      }
+    },
+    "/k022101/get": {
+      "get": {
+        "operationId": "K022101Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K022101"
+        ]
+      }
+    },
+    "/k022101/add": {
+      "post": {
+        "operationId": "K022101Controller_add",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K022101"
+        ]
+      }
+    },
+    "/k022101/update": {
+      "put": {
+        "operationId": "K022101Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K022101"
+        ]
+      }
+    },
+    "/k022101/delete": {
+      "delete": {
+        "operationId": "K022101Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K022101"
+        ]
+      }
+    },
+    "/k021901/search": {
+      "put": {
+        "operationId": "K021901Controller_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K021901"
+        ]
+      }
+    },
+    "/k021901/get": {
+      "get": {
+        "operationId": "K021901Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K021901"
+        ]
+      }
+    },
+    "/k021901/add": {
+      "post": {
+        "operationId": "K021901Controller_create",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K021901"
+        ]
+      }
+    },
+    "/k021901/update": {
+      "put": {
+        "operationId": "K021901Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K021901"
+        ]
+      }
+    },
+    "/k021901/delete": {
+      "delete": {
+        "operationId": "K021901Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K021901"
+        ]
+      }
+    },
+    "/k022105/master": {
+      "put": {
+        "operationId": "K022105Controller_master",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K022105"
+        ]
+      }
+    },
+    "/k022105/detail": {
+      "put": {
+        "operationId": "K022105Controller_detail",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K022105"
+        ]
+      }
+    },
+    "/k022105/check-allocation": {
+      "put": {
+        "operationId": "K022105Controller_check",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K022105"
+        ]
+      }
+    },
+    "/k022105/delete-allocation": {
+      "put": {
+        "operationId": "K022105Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K022105"
+        ]
+      }
     }
   },
   "info": {

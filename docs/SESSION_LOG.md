@@ -2,6 +2,42 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-12-06 — Tích hợp và xác minh API K02
+
+- Build và typecheck đạt. Node test runner chạy 44 test, 39 đạt và 5 integration opt-in được chạy riêng. Đối chiếu OpenAPI với route của AWA BE xác nhận 60/62 route K02.
+- Điều phối các nhóm phân bổ, chứng từ và kết chuyển. Đăng ký controller/provider trong `src/app.module.ts`, cập nhật OpenAPI/Postman và kiểm tra qua `test/k02-routes.test.ts`.
+- Xác minh K020425 tính chênh lệch tỷ giá theo đơn vị, kiểm tra chứng từ kỳ đã gắn với đơn vị khác, audit cùng transaction. K020125 tái sử dụng audit ứng dụng, tính số dư khách hàng, tồn đầu kỳ và tồn cuối kỳ. Integration synthetic kiểm tra kết quả và rollback audit cho cả hai luồng.
+- Các nhóm đã chạy integration PostgreSQL synthetic cho K020110/112/120, K020140/420, K021901 CRUD, K021904, K022101, K022105 đọc/xóa và K027000. Fixture chứng từ cũng xác nhận sao chép K020140/K020420 có thể chạy lại, kiểm tra tham chiếu kỳ 12, và giữ dữ liệu đơn vị khác khi xóa K020425. Giữ dữ liệu thử và đầu ra biên dịch trong `.tools/`. Kết nối DB nguồn chỉ dùng tra cứu metadata/cấu hình ở chế độ đọc.
+- Hai route còn thiếu là K021901 replace và K022105 calculate-allocation. Catalog từ môi trường cấu hình timeout khi thử lại, cache không đủ cho hai cây phụ thuộc. Đọc bản định nghĩa/cấu hình còn thiếu, chuyển từng nhánh vào code và đối soát bằng dữ liệu được duyệt. Cần thêm mẫu kiểm thử nhánh hệ số động K020140.
+
+## 2026-12-05 — Chuyển K020110 sang code ứng dụng
+
+- Chỉ đạo mới xác định API migrate từ AWA BE sang AWA Next phải chuyển logic routine vào code. Cập nhật AGENTS và kế hoạch để các session sau áp dụng nhất quán.
+- `src/accounting/k020110/` và `src/app.module.ts` triển khai route calculate. Logic phân bổ, số sổ và audit dùng câu SQL có tham số qua cùng transaction; bỏ `sql/004_glctpbdk_new.sql`. Database nghiệp vụ chỉ được đọc catalog ở lượt khảo sát trước.
+- `test/k020110-calculate.test.ts` kiểm tra validation và chạy integration trên PostgreSQL 18 synthetic loopback. Biên dịch test bằng TypeScript, chạy Node test runner trên JavaScript đã biên dịch. Hai test đạt, bao gồm commit, tính lại, quyền đơn vị và rollback do audit lỗi. Dữ liệu/đầu ra build thử nằm trong `.tools/` đã được Git ignore.
+- Bước tiếp theo là đối soát dữ liệu đại diện đã duyệt và xử lý các route K020110 còn lại. Chưa đánh giá concurrency hoặc đối soát SQL Server.
+
+## 2026-12-05 — Khảo sát K020110 và procedure PostgreSQL
+
+- **Phạm vi:** hoàn tất khảo sát `PUT /k020110/calculate-allocation` và đối chiếu caller cũ với routine PostgreSQL hiện có. Theo chỉ đạo, không tìm SQL Server source/expected result.
+- **Legacy API:** route trong `awa-be/config/routes.js`; policy `token-auth` + `is-log-in`. Controller yêu cầu `ma_qs`, `Detail`, parse `Detail` JSON, chỉ kiểm tra đó là array, lấy user từ auth và ép `ma_ct='PK2'`. Service gọi `transformSoCT` tuần tự một lần mỗi row, tạo `#ctpbdk`, insert các field chi tiết và gọi `Glctpbdk-New`; kết quả thành công cũ là `successful`.
+- **PostgreSQL:** dùng `D:\Project\AWA\awa-next\.env.local` chỉ cho truy vấn catalog trong `BEGIN READ ONLY`; không đọc dữ liệu nghiệp vụ hoặc gọi routine. Có `dbo."Glctpbdk-New"(IN par_ma_ct citext)` và các routine Check/Del/Load/Print. New đọc staging `t$ctpbdk`; phần thân có các bước xóa `ct00` cũ theo staging/`ma_ct`, xóa và chèn lại `ctpbdk`, cập nhật `ghi_chu` từ `dmpbdk`, ghi hai bút toán đối ứng vào `ct00`, sau đó chạy `SetSoct`/`AddDmqssoct`. `SetSoct` cập nhật số trên `dmqs`; `AddDmqssoct` cập nhật hoặc thêm bảng `dmqssoct`. Procedure không trả result set.
+- **Hợp đồng staging:** catalog cho thấy `dbo.ctpbdk` có 46 cột. Procedure `INSERT INTO dbo.ctpbdk SELECT * FROM t$ctpbdk` không chỉ rõ cột, nên staging cần đúng cấu trúc/thứ tự; `t$ctpbdk` phải được tạo và dùng trên cùng session/client trước `CALL`. Không tìm thấy routine hoặc migration K020110 trong `awa-next/src` hay `awa-next/sql`; hiện chỉ tồn tại trong database đã cấu hình.
+- **Blocker/rủi ro:** definition có `UPDATE a AS a` không nêu schema/table đích. Truy vấn catalog read-only cho search path `{pg_catalog,dbo,tsqlcompat,public}` không tìm thấy relation tên `a` ở schema nào; procedure không có `proconfig`/search_path riêng. Do đó CALL nhiều khả năng sẽ lỗi ở câu lệnh này. Chưa thực thi routine nên chưa xác nhận runtime; cần xác định bảng đích dự kiến, không tự đoán hoặc gọi để thử. Nếu đích dự kiến là `ct00`, câu lệnh cũng thiếu điều kiện `ma_ct`; năm/kỳ lấy từ một row staging qua vòng lặp; sequence chỉ giữ ba ký tự cuối. Chưa đủ cơ sở kết luận các hành vi này đúng/sai nghiệp vụ.
+- **Rủi ro API:** `JSON.parse` không được bắt lỗi; validator chỉ kiểm tra array, không validate row/field; `transformSoCT` gây truy vấn tuần tự theo từng dòng; legacy service ép các số qua `parseFloat`. Service nội suy `option.user_name` vào câu SQL audit nhưng controller không ghi đè bằng actor xác thực; service và controller đều gọi audit, kết quả lỗi audit không được xử lý đáng tin cậy. Không sao chép các hành vi này vào implementation mới.
+- **Transaction/triển khai:** routine ghi nhiều bảng và gọi helper cập nhật số chứng từ; implementation mới cần staging, `CALL` và audit trong cùng transaction, dựa trên `DatabaseService.transaction`. Không suy ra CALL từ catalog là an toàn để chạy ngoài transaction.
+- **Kiểm thử/kết quả:** truy vấn PostgreSQL catalog và definition thành công, chỉ đọc; không chạy typecheck/test vì không thay đổi code ứng dụng; `awa-next/src` chưa có route K020110. Chưa chạy procedure, chưa kiểm tra parity với SQL Server, chưa đối soát dữ liệu.
+- **Tài liệu:** cập nhật `docs/PROGRESS.md` và file này. Không lưu credential hay thân procedure vào tài liệu.
+- **Bước tiếp:** (1) xác định bảng đích của `UPDATE a AS a`, sửa/version-control procedure trước khi tích hợp; (2) implement API/repository/staging K020110 sau khi xử lý blocker, có validation và transaction đầy đủ; (3) sau đó chạy test mock và integration có dữ liệu thử phù hợp, không thực hiện SQL Server parity trừ khi người dùng yêu cầu lại.
+
+## 2026-12-05 — Điều phối khảo sát và fixture K020125
+
+- **Phạm vi:** chia ba nhiệm vụ theo yêu cầu: khảo sát `/k020110/calculate-allocation`, chuẩn bị fixture K020125, tìm SQL Server source/expected result.
+- **Kết quả agent:** hai explore agent không khởi chạy do runtime lỗi “requested model is not supported”; không có kết quả mới và không relaunch. Bằng chứng local đã có: controller K020110 ép `ma_ct='PK2'`; service có caller `Glctpbdk-New`, nhưng input/permission/transaction/routine target chưa được xác minh đầy đủ. `STORED_PROCEDURE_INVENTORY.md` ghi caller, không chứa thân procedure; chưa tìm được SQL Server source trong khảo sát trước.
+- **Fixture:** thêm `test/k020125-calculate-postgres.fixture.mjs` với procedure stubs theo signature đã xác minh để kiểm tra thứ tự, rollback và cursor cleanup; không kiểm tra tính toán nghiệp vụ. Guard chỉ chấp nhận `127.0.0.1:55434`, database `awa_k020125_synthetic_test_20261205`, role `awa_k020125_test` và env test riêng; yêu cầu database trống; không tạo/xóa database, không cleanup objects, không đọc `.env.local` và không gọi routine nghiệp vụ.
+- **Kiểm thử:** Node 24 `--check` đạt; chạy khi thiếu credentials từ chối trước database access. Chưa kết nối DB hoặc chạy fixture do target disposable chưa được provision. Không có file ngoài fixture được agent thay đổi trong lượt này.
+- **Giới hạn/bước tiếp:** (1) xác minh và provision target loopback allowlist trước khi chạy synthetic fixture; mỗi run cần DB mới; (2) tiếp tục khảo sát K020110 thủ công do agent lỗi; (3) yêu cầu SQL Server definitions và expected output để xác minh parity. Không coi bất kỳ phần nào trong ba nhiệm vụ là đã nghiệm thu.
+
 ## 2026-12-05 — Migrate API/procedure K020125
 
 - **Phạm vi:** theo ưu tiên mới, chuyển `PUT /k020125/calculate` sang NestJS và gọi các PostgreSQL procedures đã có; người dùng chọn quyền `r_edit` menu `02.01.25`.

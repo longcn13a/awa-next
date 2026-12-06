@@ -18,6 +18,8 @@ Yêu cầu lịch sử đang tạm hoãn thay đổi race condition, constraint 
 
 ## Khi chuyển routine vào code
 
+- Khi migrate API từ AWA BE, chuyển logic nghiệp vụ của routine mà API gọi, kể cả routine lồng có tác dụng phụ, vào code AWA Next. Dùng SQL có tham số trong repository cho thao tác dữ liệu và dùng transaction chung cho các bước ghi.
+
 - Trước khi implement từng routine hoặc nhóm routine liên quan, giải thích cho người dùng logic đã xác minh: mục đích, đầu vào/đầu ra, các bước, điều kiện, dữ liệu bị đọc/ghi, transaction, routine lồng và tác dụng phụ. Nêu rõ điểm chưa xác định; có thể tiếp tục sau khi giải thích, không tự tạo bước chờ phê duyệt.
 - Cảnh báo người dùng ngay khi phát hiện logic có vẻ sai, lỗi thực thi, lỗi bị bắt hoặc che khuất, rollback không đầy đủ hay rủi ro sai dữ liệu. Nêu điều kiện xảy ra, tác động, bằng chứng và cách xử lý; phân biệt hành vi gốc, thay đổi đề xuất và phần chưa xác minh. Không âm thầm sao chép hoặc thay đổi hành vi lỗi.
 - Ưu tiên hiệu năng ngay khi thiết kế: xem xét số lượt truy cập DB, truy vấn theo tập hợp, lượng dữ liệu, index hiện có, bộ nhớ và transaction. Đo hoặc so sánh truy vấn/plan và thời gian trên dữ liệu thử đại diện khi có thể; ghi điều kiện, kết quả và giới hạn. Không hy sinh tính đúng đắn, bảo mật, hợp đồng nghiệp vụ hoặc tự ý thay schema/locking để tối ưu; không khẳng định nhanh hơn khi chưa đo.

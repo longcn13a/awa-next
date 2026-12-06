@@ -1,6 +1,6 @@
 import { DatabaseExecutor } from '../../database/database.service';
 
-type Catalog = 'dmnt' | 'dmdvcs' | 'dmqs';
+type Catalog = 'dmnt' | 'dmdvcs' | 'dmqs' | 'dmbpht' | 'dmtk0';
 type Metadata = { doi_ma: string | null; table_name: string | null; xoa_table: string | null };
 type Candidate = { table_name: string; column_name: string };
 
@@ -8,7 +8,7 @@ const excludedTables = 'dmuserqs;dmtgnt;dmgia;dmgia2;dmmaubcct;dmthue30;dmthue;d
 const splitConfig = (value: string | null): string[] => value === null || !value.replace(/ +$/, '') ? [] : value.replace(/ +$/, '').split(';');
 const quoteIdentifier = (value: string): string => `"${value.replace(/"/g, '""')}"`;
 
-/** Reproduces the configured reference checks used by the three migrated delete flows. */
+/** Reproduces the configured reference checks used by the migrated catalog flows. */
 export async function checkDeleteListId(tx: DatabaseExecutor, category: Catalog, value: string): Promise<number> {
   const metadata = await tx.query<Metadata>(
     'SELECT doi_ma, table_name, xoa_table FROM dbo.dmdm WHERE ma_dm = $1::citext LIMIT 1', [category],
