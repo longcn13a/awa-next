@@ -27,6 +27,44 @@ test('rename-list binds codes, validates table identity, and rebuilds search in 
   assert.ok(statements.every(item => !item.sql.includes(oldCode) && !item.sql.includes(newCode)));
 });
 
+test('K030416 rename scopes reference updates to configured tables and preserves merge behavior', async () => {
+  const statements: Array<{ sql: string; values: unknown[] }> = [];
+  const objectIds = new Map([['dmku', 42], ['ct00', 43], ['ph11', 44]]);
+  const tx = { query: (async (sql: string, values: unknown[]) => {
+    statements.push({ sql, values });
+    if (sql.includes('AS same')) return { rows: [{ same: false }] };
+    if (sql.includes('FROM dbo.dmdm')) {
+      return { rows: [{ doi_ma: 'ma_ku;ma_ku_i', table_name: 'dmku', value: 'ma_ku', doi_ma_table: 'dmku;ct00', store_gopsd: null }] };
+    }
+    if (sql.includes('FROM sys.objects')) {
+      return { rows: [
+        { object_id: 42, table_name: 'dmku', column_name: 'ma_ku' },
+        { object_id: 43, table_name: 'ct00', column_name: 'ma_ku' },
+        { object_id: 44, table_name: 'ph11', column_name: 'ma_ku' },
+      ] };
+    }
+    if (sql.includes('to_regclass(quote_ident($1))::oid')) return { rows: [{ oid: objectIds.get(String(values[0])) }] };
+    if (sql.includes('pg_catalog.pg_attribute')) return { rows: [{ ok: true }] };
+    if (sql.startsWith('SELECT COUNT(*)')) return { rows: [{ total: '1' }] };
+    return { rows: [] };
+  }) as unknown as DatabaseExecutor['query'] };
+  let searchCalled = false;
+
+  await renameList(tx, 'dmku', "O'LD", "N'EW", async (executor, category, code) => {
+    assert.equal(executor, tx);
+    assert.equal(category, 'dmku');
+    assert.equal(code, "N'EW");
+    searchCalled = true;
+  });
+
+  assert.equal(searchCalled, true);
+  assert.ok(statements.some(item => item.sql.startsWith('DELETE FROM "dmku"') && item.values[0] === "O'LD"));
+  const updates = statements.filter(item => item.sql.startsWith('UPDATE '));
+  assert.deepEqual(updates.map(item => item.sql.split(' ')[1]).sort(), ['"ct00"', '"dmku"']);
+  assert.ok(updates.every(item => item.values[0] === "N'EW" && item.values[1] === "O'LD"));
+  assert.ok(statements.every(item => !item.sql.includes("O'LD") && !item.sql.includes("N'EW")));
+});
+
 test('rename-list rejects configured callbacks before making writes', async () => {
   const statements: string[] = [];
   const tx = { query: (async (sql: string) => {
@@ -58,7 +96,7 @@ test('unit rename uses table-name order and rejects ambiguous table names before
 });
 
 test('rename rejects equivalent old and new codes before any changes for both catalogs', async () => {
-  for (const category of ['dmqs', 'dmdvcs'] as const) {
+  for (const category of ['dmqs', 'dmdvcs', 'dmku'] as const) {
     for (const [oldCode, newCode] of [['CODE', 'CODE'], ['Code', 'code']]) {
       const statements: Array<{ sql: string; values: unknown[] }> = [];
       const tx = { query: (async (sql: string, values: unknown[]) => {

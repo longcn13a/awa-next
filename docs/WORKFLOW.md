@@ -8,12 +8,13 @@
 
 ## Thực hiện mỗi chức năng
 
-1. Lập hồ sơ endpoint: route/method, caller, xác thực, input, output/error, service, SQL/routine, DB, audit, dữ liệu và test hiện có.
-2. Ghi quy tắc đã chứng minh, tình huống biên, điểm chưa rõ và quyết định cần người phụ trách xác nhận. Xác định tác động API/FE và tương thích dữ liệu.
-3. Thiết kế transaction, decimal, thời gian, NULL, filter, quyền theo đơn vị, audit và xử lý trùng theo nghiệp vụ. Giữ mọi bước của một thao tác trên cùng nguồn dữ liệu được xác định.
-4. Thực hiện thay đổi nhỏ, có kiểm thử có ý nghĩa. Test mock để kiểm tra nhánh, integration DB thật cho commit/rollback và routine; thêm API contract, quyền và đối soát dữ liệu tùy luồng.
-5. Ghi lại lệnh, môi trường, kết quả, fixture và hạn chế. Không sử dụng dữ liệu production làm fixture; không coi EXPLAIN là đối soát kết quả hoặc benchmark.
-6. Chỉ đánh dấu hoàn thành khi có bằng chứng đáp ứng Definition of Done và người phụ trách nghiệp vụ xác nhận những điểm cần xác nhận.
+Với thay đổi API/nghiệp vụ có implementation, dùng OpenSpec theo vòng đời explore → propose/review → apply → verify → archive. Mỗi change nên tương ứng một lát cắt có thể kiểm chứng; không tạo hồ sơ hồi tố cho toàn bộ backlog. Quy tắc dự án nằm trong `openspec/config.yaml`.
+
+Trong artifacts, ghi route/method, caller, xác thực/quyền, input/output/error, service, SQL/routine, DB, audit, side effects, test hiện có và tác động API/FE. Phân biệt dữ kiện đã xác minh với giả định; ghi tình huống biên, blocker và quyết định cần owner xác nhận. Không implement nếu thiếu nguồn làm thay đổi nghiệp vụ hoặc contract.
+
+Design/tasks phải nêu rõ transaction và nguồn DB, parameter binding, precision/scale, thời gian/NULL, filter/phạm vi đơn vị, audit, xử lý lỗi và kiểm thử cần chạy. Với luồng ghi, kiểm thử mock không thay thế integration DB cho commit/rollback; đối soát dữ liệu và API contract/quyền theo mức rủi ro. Ghi lệnh, môi trường, kết quả, fixture và hạn chế; không dùng dữ liệu production, không coi EXPLAIN là đối soát hay benchmark.
+
+Chỉ hoàn tất tasks khi có bằng chứng thực hiện; chỉ kết luận nghiệm thu nghiệp vụ khi có đối soát phù hợp và xác nhận của owner. OpenSpec archive không thay thế Definition of Done bên dưới, cũng không tự chứng minh parity hoặc production readiness.
 
 ## Definition of Done theo luồng
 

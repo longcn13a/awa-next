@@ -15,6 +15,35 @@
 | `report`, `handle` | Báo cáo, xuất file, xử lý dữ liệu | Hợp đồng biểu mẫu, bộ lọc, xuất file, tác vụ xử lý | Quyền báo cáo, dữ liệu lớn, tính nhất quán và audit |
 | `connection` | Kiểm tra kết nối DB | Xác minh route có công bố thực tế và có cần giữ | Rủi ro kết nối do người dùng chỉ định; không tự mở endpoint |
 
+## K03 — Kiểm kê route API đã xác minh
+
+Đối chiếu chỉ-đọc `D:\Project\AWA\awa-be\config\routes.js` và `config/policies.js` ngày 2026-12-19: có **68 method/path thuộc 20 module**; cả 20 policy module đều yêu cầu `token-auth` và `is-log-in`. Bảng route đầy đủ cũng được theo dõi trong change `openspec/changes/migrate-k03-api/specs/accounting/k03-api/spec.md`.
+
+| Module | Method/path |
+|---|---|
+| K030101 | `POST /k030101/add`; `GET /k030101/get`; `PUT /k030101/update`; `DELETE /k030101/delete`; `PUT /k030101/master`; `PUT /k030101/detail` |
+| K030102 | `POST /k030102/add`; `GET /k030102/get`; `PUT /k030102/update`; `DELETE /k030102/delete`; `PUT /k030102/master`; `PUT /k030102/detail`; `PUT /k030102/get-hd` |
+| K030103 | `POST /k030103/add`; `GET /k030103/get`; `PUT /k030103/update`; `DELETE /k030103/delete`; `PUT /k030103/master`; `PUT /k030103/detail` |
+| K030104 | `POST /k030104/add`; `GET /k030104/get`; `PUT /k030104/update`; `DELETE /k030104/delete`; `PUT /k030104/master`; `PUT /k030104/detail`; `PUT /k030104/get-hd` |
+| K030120 | `POST /k030120/add`; `GET /k030120/get`; `PUT /k030120/search`; `PUT /k030120/update`; `DELETE /k030120/delete` |
+| K030122 | `POST /k030122/add`; `GET /k030122/get`; `PUT /k030122/update`; `DELETE /k030122/delete`; `PUT /k030122/master`; `PUT /k030122/detail` |
+| K030124 | `PUT /k030124/update` |
+| K030201 | `PUT /k030201/grid` |
+| K030202 | `PUT /k030202/grid` |
+| K030229 | `PUT /k030229/grid` |
+| K030343 | `PUT /k030343/grid` |
+| K030345 | `PUT /k030345/grid` |
+| K030348 | `PUT /k030348/grid` |
+| K030415 | `POST /k030415/add`; `GET /k030415/get`; `PUT /k030415/search`; `PUT /k030415/update`; `DELETE /k030415/delete` |
+| K030416 | `POST /k030416/add`; `GET /k030416/get`; `PUT /k030416/search`; `PUT /k030416/update`; `DELETE /k030416/delete`; `PUT /k030416/replace` |
+| K030419 | `POST /k030419/add`; `GET /k030419/get`; `PUT /k030419/search`; `PUT /k030419/update`; `DELETE /k030419/delete` |
+| K030605 | `PUT /k030605/calculate` |
+| K030610 | `PUT /k030610/calculate` |
+| K030615 | `PUT /k030615/calculate` |
+| K030625 | `POST /k030625/add`; `GET /k030625/get`; `PUT /k030625/search`; `PUT /k030625/update`; `DELETE /k030625/delete` |
+
+Inventory route không đồng nghĩa đã xác minh contract nghiệp vụ. K030415 đã có implementation và HTTP/unit tests nhưng còn chờ PostgreSQL integration; contract và nguồn từng module còn lại phải được kiểm tra riêng trước khi triển khai.
+
 ## Mẫu hồ sơ mỗi luồng
 
 Mỗi luồng được tạo file/hàng riêng khi khảo sát, không điền giả định như dữ kiện:

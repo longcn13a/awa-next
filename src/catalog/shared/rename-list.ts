@@ -1,7 +1,7 @@
 import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
 import { DatabaseExecutor } from '../../database/database.service';
 
-type Category = 'dmqs' | 'dmdvcs';
+type Category = 'dmqs' | 'dmdvcs' | 'dmku';
 type Config = { doi_ma: string | null; table_name: string | null; value: string | null; doi_ma_table: string | null; store_gopsd: string | null };
 type Target = { object_id: number; table_name: string; column_name: string };
 
@@ -27,7 +27,10 @@ export async function renameList(tx: DatabaseExecutor, category: Category, oldCo
   }
   if (category === 'dmqs') await tx.query('SELECT $1::dbo.udt_para_ma_dm, $2::dbo.udt_para_ma_dm', [oldCode, newCode]);
   const row = (await tx.query<Config>('SELECT doi_ma, table_name, value, doi_ma_table, store_gopsd FROM dbo.dmdm WHERE ma_dm = $1 LIMIT 1', [category])).rows[0];
-  if (!row?.doi_ma || !row.table_name || !row.value || (row.store_gopsd !== null && row.store_gopsd !== '')) throw new ServiceUnavailableException('Unsupported rename configuration');
+  if (!row?.doi_ma || !row.table_name || !row.value || (row.store_gopsd !== null && row.store_gopsd !== '')
+    || (category === 'dmku' && (row.table_name.toLowerCase() !== 'dmku' || row.value.toLowerCase() !== 'ma_ku' || !row.doi_ma_table))) {
+    throw new ServiceUnavailableException('Unsupported rename configuration');
+  }
   const fields = row.doi_ma.replace(/ +$/, '').split(';').filter(Boolean);
   if (!fields.length) throw new ServiceUnavailableException('Unsupported rename configuration');
   let targets: Target[];
@@ -50,7 +53,9 @@ export async function renameList(tx: DatabaseExecutor, category: Category, oldCo
       WHERE o.type = 'U' AND c.name = ANY($1::citext[]) ORDER BY o.object_id`, [fields])).rows;
   }
   const allowedTables = row.doi_ma_table !== null && row.doi_ma_table !== '' ? row.doi_ma_table.replace(/ +$/, '').split(';').map(name => name.toLowerCase()) : null;
-  const applicable = category === 'dmqs' && allowedTables ? targets.filter(item => allowedTables.includes(item.table_name.toLowerCase())) : targets;
+  const applicable = (category === 'dmqs' || category === 'dmku') && allowedTables
+    ? targets.filter(item => allowedTables.includes(item.table_name.toLowerCase()))
+    : targets;
   if (!applicable.length) throw new ServiceUnavailableException('Unsupported rename configuration');
 
   // Ensure unqualified names resolve to the same table that produced the metadata before writing.

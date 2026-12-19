@@ -8,13 +8,21 @@ const sqlIdentifier = (name: string): string => `"${name.replace(/"/g, '""')}"`;
 const trim = (value: string): string => value.replace(/^ +| +$/g, '');
 
 /** Update configured search fields after a list identifier changes, in the caller's transaction. */
-export async function updateRenameSearch(tx: DatabaseExecutor, category: 'dmqs' | 'dmdvcs', newCode: string): Promise<void> {
+export async function updateRenameSearch(tx: DatabaseExecutor, category: 'dmqs' | 'dmdvcs' | 'dmku', newCode: string): Promise<void> {
   const configs = await tx.query<{ doi_ma: string | null; doi_ma_table: string | null }>(
     'SELECT doi_ma, doi_ma_table FROM dbo.dmdm WHERE ma_dm = $1::citext', [category]);
   if (!configs.rows.length) return;
   const config = configs.rows[configs.rows.length - 1];
-  const candidates = await getRenameSearchCandidates(tx, config.doi_ma, config.doi_ma_table);
+  await updateConfiguredRenameSearch(tx, config.doi_ma, config.doi_ma_table, newCode);
+}
 
+export async function updateConfiguredRenameSearch(
+  tx: DatabaseExecutor,
+  fields: string | null,
+  allowed: string | null,
+  newCode: string,
+): Promise<void> {
+  const candidates = await getRenameSearchCandidates(tx, fields, allowed);
   for (const candidate of candidates) {
     const table = trim(candidate.table_name);
     const tableMeta = await relation(tx, table);

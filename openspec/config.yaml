@@ -1,0 +1,43 @@
+schema: spec-driven
+
+context: |
+  Language: Vietnamese
+  All artifacts must be written in Vietnamese.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  This repository is the NestJS/TypeScript PostgreSQL migration target. Treat ../awa-be as legacy evidence and inspect it read-only.
+  Follow AGENTS.md, docs/CODING_RULES.md, and docs/WORKFLOW.md. Use docs/PROGRESS.md for project-level status and docs/SESSION_LOG.md for session evidence; OpenSpec tracks each change, not overall project progress.
+  Separate verified behavior, assumptions, and unknowns. Cite repository paths and symbols for important legacy findings. Do not infer business behavior from names or incomplete routine definitions.
+  When migrating routines, move business logic into application code and use parameterized SQL. Keep related writes and audit in the required transaction.
+  Never access production data or perform destructive database operations. Synthetic/mock tests are not business-data reconciliation or production acceptance.
+  Do not mark a change business-accepted without the required representative-data checks and owner confirmation.
+githubCopilot:
+  cloudAgent: false
+skillsScope: project
+
+rules:
+  proposal:
+    - State the exact API or capability in scope and explicitly list out-of-scope work.
+    - Record evidence sources and unresolved blockers; do not present assumptions as confirmed behavior.
+  specs:
+    - Specify only behavior supported by evidence or an explicit user/business decision.
+    - Include relevant authorization, validation, success, failure, and boundary scenarios.
+    - Keep unresolved behavior as an explicit question or blocker instead of inventing a requirement.
+  design:
+    - Trace the legacy route, policy, controller, service, routines, data reads/writes, side effects, transaction, audit, and response/error contract where applicable.
+    - Explain compatibility differences and their client impact; identify database and concurrency risks that remain unverified.
+  tasks:
+    - Make tasks small and verifiable, with relevant files and explicit test or validation evidence.
+    - Include commit/rollback and authorization tests for write flows; distinguish synthetic integration tests from business-data reconciliation.
+
+operations:
+  apply:
+    guidance:
+      - Before editing, inspect the relevant legacy call chain, current AWA Next implementation, tests, and contract; follow AGENTS.md and docs/WORKFLOW.md.
+      - Use parameterized SQL and the existing transaction/database patterns. Do not execute writes against production or run destructive database commands.
+      - Stop and report a blocker when required source definitions or business rules are missing; do not implement guessed behavior.
+      - Run the smallest relevant tests plus typecheck/build as applicable, and report exact commands, results, and what was not verified.
+      - For implementation work, update docs/PROGRESS.md and add a docs/SESSION_LOG.md entry without claiming business acceptance from mock or synthetic tests alone.
+  archive:
+    guidance:
+      - Archive only after tracked tasks and required checks are complete; report any verification or business-acceptance gaps explicitly.
+      - Archiving a change does not by itself prove routine parity, data reconciliation, production readiness, or business acceptance.

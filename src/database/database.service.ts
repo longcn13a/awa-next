@@ -32,7 +32,7 @@ export class DatabaseService implements OnApplicationShutdown {
     const executor: DatabaseExecutor = {
       query: async <R extends QueryResultRow>(sql: string, values: unknown[]): Promise<QueryResult<R>> => {
         try { return await client.query<R>(sql, values); }
-        catch { throw new ServiceUnavailableException('Database unavailable'); }
+        catch (cause) { throw new ServiceUnavailableException('Database unavailable', { cause }); }
       },
     };
     try {

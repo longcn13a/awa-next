@@ -6964,6 +6964,47 @@
               "response": []
             },
             {
+              "name": "PUT /k021901/replace",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k021901/replace",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k021901",
+                    "replace"
+                  ],
+                  "query": []
+                },
+                "description": "Yêu cầu token hợp lệ và quyền edit menu 02.19.01. Lỗi nghiệp vụ trả trong JSON HTTP 200: SYS002 (token), SYS030 (quyền), VALIDATE001 (thiếu trường), VALIDATE002 (mã trùng/không hợp lệ), VALIDATE004 (không tìm thấy mã cũ), ACTION009 (xung đột), ACTION010 (cần xác nhận xóa tài khoản con).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"old_tk0\": \"111\",\n  \"new_tk0\": \"222\",\n  \"tk_me\": \"1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
               "name": "DELETE /k021901/delete",
               "request": {
                 "method": "DELETE",
@@ -7434,6 +7475,1050 @@
                   ],
                   "path": [
                     "k027000",
+                    "delete"
+                  ],
+                  "query": []
+                },
+                "description": ""
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K03",
+      "item": [
+        {
+          "name": "K030120",
+          "item": [
+            {
+              "name": "GET /k030120/get",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030120/get?stt_rec=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030120",
+                    "get"
+                  ],
+                  "query": [
+                    {
+                      "key": "stt_rec",
+                      "value": "0",
+                      "disabled": false,
+                      "description": ""
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /k030120/search",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030120/search",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030120",
+                    "search"
+                  ],
+                  "query": []
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"select\": \"*\",\n  \"search\": \"\",\n  \"ma_dvcs\": \"\",\n  \"nam\": 0,\n  \"limit\": 0,\n  \"skip\": 0,\n  \"sort\": \"ma_dvcs, tk, ma_ku ASC\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST /k030120/add",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030120/add",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030120",
+                    "add"
+                  ],
+                  "query": []
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tk\": \"\",\n  \"ma_ku\": \"\",\n  \"ma_dvcs\": \"\",\n  \"du_co00\": 0,\n  \"du_co_nt00\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /k030120/update",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030120/update",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030120",
+                    "update"
+                  ],
+                  "query": []
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"stt_rec\": 0,\n  \"tk\": \"\",\n  \"ma_ku\": \"\",\n  \"ma_dvcs\": \"\",\n  \"du_co00\": 0,\n  \"du_co_nt00\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /k030120/delete",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030120/delete",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030120",
+                    "delete"
+                  ],
+                  "query": []
+                },
+                "description": "Không áp dụng kiểm tra tham chiếu; quy tắc tham chiếu chưa được xác minh.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"stt_rec\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "K030124",
+          "item": [
+            {
+              "name": "PUT /k030124/update",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030124/update",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030124",
+                    "update"
+                  ],
+                  "query": []
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"year2\": 2026,\n  \"tk\": \"131\",\n  \"ma_dvcs\": \"DV001\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "K030415",
+          "item": [
+            {
+              "name": "GET /k030415/get",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030415/get?tk=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030415",
+                    "get"
+                  ],
+                  "query": [
+                    {
+                      "key": "tk",
+                      "value": "",
+                      "disabled": false,
+                      "description": ""
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /k030415/search",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030415/search",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030415",
+                    "search"
+                  ],
+                  "query": []
+                },
+                "description": "Yêu cầu token đăng nhập. Tìm trên tk và ten_nh; select/sort chỉ chấp nhận cột của view; limit tối đa 1000.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"select\": \"tk,ten_nh\",\n  \"search\": \"\",\n  \"limit\": 10,\n  \"skip\": 0,\n  \"sort\": \"tk ASC, ten_nh ASC\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST /k030415/add",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030415/add",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030415",
+                    "add"
+                  ],
+                  "query": []
+                },
+                "description": "Yêu cầu token đăng nhập; không yêu cầu quyền menu theo action.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tk\": \"\",\n  \"tk_nh\": \"\",\n  \"ten_nh\": \"\",\n  \"ten_nh2\": \"\",\n  \"tinh_thanh\": \"\",\n  \"dien_thoai\": \"\",\n  \"fax\": \"\",\n  \"e_mail\": \"\",\n  \"home_page\": \"\",\n  \"doi_tac\": \"\",\n  \"ma_so_thue\": \"\",\n  \"ghi_chu\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /k030415/update",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030415/update",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030415",
+                    "update"
+                  ],
+                  "query": []
+                },
+                "description": "Yêu cầu token đăng nhập; chỉ các trường được gửi mới được cập nhật.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"old_tk\": \"\",\n  \"new_tk\": \"\",\n  \"tk_nh\": \"\",\n  \"ten_nh\": \"\",\n  \"ten_nh2\": \"\",\n  \"tinh_thanh\": \"\",\n  \"dien_thoai\": \"\",\n  \"fax\": \"\",\n  \"e_mail\": \"\",\n  \"home_page\": \"\",\n  \"doi_tac\": \"\",\n  \"ma_so_thue\": \"\",\n  \"ghi_chu\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /k030415/delete",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030415/delete",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030415",
+                    "delete"
+                  ],
+                  "query": []
+                },
+                "description": "Yêu cầu token đăng nhập; chặn xóa nếu còn tham chiếu.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tk\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "K030416",
+          "item": [
+            {
+              "name": "GET /k030416/get",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030416/get?ma_ku=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030416",
+                    "get"
+                  ],
+                  "query": [
+                    {
+                      "key": "ma_ku",
+                      "value": "",
+                      "disabled": false,
+                      "description": ""
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /k030416/search",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030416/search",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030416",
+                    "search"
+                  ],
+                  "query": []
+                },
+                "description": "Tìm trên ma_ku/ten_ku; select/sort chỉ chấp nhận cột đã biết của v_dmku; limit tối đa 1000.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"select\": \"ma_ku,ten_ku,ma_nt\",\n  \"search\": \"\",\n  \"limit\": 10,\n  \"skip\": 0,\n  \"sort\": \"ma_ku ASC, ten_ku ASC\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST /k030416/add",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030416/add",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030416",
+                    "add"
+                  ],
+                  "query": []
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ma_ku\": \"\",\n  \"ma_tra_cuu\": \"\",\n  \"ngay_ku\": \"\",\n  \"so_ku\": \"\",\n  \"ten_ku\": \"\",\n  \"ten_ku2\": \"\",\n  \"ma_ku_me\": \"\",\n  \"ma_kh\": \"\",\n  \"ngay_ku1\": \"\",\n  \"ngay_ku2\": \"\",\n  \"tk\": \"\",\n  \"ma_nt\": \"\",\n  \"ma_hdm\": \"\",\n  \"ma_hd\": \"\",\n  \"ma_vv\": \"\",\n  \"ghi_chu\": \"\",\n  \"status1\": \"0\",\n  \"sn_vay\": 0,\n  \"tien_nt0\": 0,\n  \"lai_suat1\": 0,\n  \"lai_suat2\": 0,\n  \"tinh_tra\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /k030416/update",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030416/update",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030416",
+                    "update"
+                  ],
+                  "query": []
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ma_ku\": \"\",\n  \"ma_tra_cuu\": \"\",\n  \"ngay_ku\": \"\",\n  \"so_ku\": \"\",\n  \"ten_ku\": \"\",\n  \"ten_ku2\": \"\",\n  \"ma_ku_me\": \"\",\n  \"ma_kh\": \"\",\n  \"ngay_ku1\": \"\",\n  \"ngay_ku2\": \"\",\n  \"tk\": \"\",\n  \"ma_nt\": \"\",\n  \"ma_hdm\": \"\",\n  \"ma_hd\": \"\",\n  \"ma_vv\": \"\",\n  \"ghi_chu\": \"\",\n  \"status1\": \"0\",\n  \"sn_vay\": 0,\n  \"tien_nt0\": 0,\n  \"lai_suat1\": 0,\n  \"lai_suat2\": 0,\n  \"tinh_tra\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /k030416/delete",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030416/delete",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030416",
+                    "delete"
+                  ],
+                  "query": []
+                },
+                "description": "Chặn xóa nếu còn tham chiếu theo cấu hình danh mục.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ma_ku\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /k030416/replace",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030416/replace",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030416",
+                    "replace"
+                  ],
+                  "query": []
+                },
+                "description": "Chuyển mã trong các bảng tham chiếu được cấu hình; nếu mã mới tồn tại, hợp nhất bằng cách xóa dòng mã cũ.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"old_ma_ku\": \"\",\n  \"new_ma_ku\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "K030419",
+          "item": [
+            {
+              "name": "GET /k030419/get",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030419/get?tk=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030419",
+                    "get"
+                  ],
+                  "query": [
+                    {
+                      "key": "tk",
+                      "value": "",
+                      "disabled": false,
+                      "description": ""
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /k030419/search",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030419/search",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030419",
+                    "search"
+                  ],
+                  "query": []
+                },
+                "description": "Tìm trên tk; select/sort chỉ chấp nhận cột đã biết của view; limit tối đa 1000.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"select\": \"tk,chktype,warning\",\n  \"search\": \"\",\n  \"limit\": 10,\n  \"skip\": 0,\n  \"sort\": \"tk ASC\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST /k030419/add",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030419/add",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030419",
+                    "add"
+                  ],
+                  "query": []
+                },
+                "description": "Yêu cầu token đăng nhập.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tk\": \"\",\n  \"chktype\": \"1\",\n  \"warning\": \"0\",\n  \"tien_min\": 0,\n  \"ma_nt\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /k030419/update",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030419/update",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030419",
+                    "update"
+                  ],
+                  "query": []
+                },
+                "description": "Yêu cầu token đăng nhập.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"old_tk\": \"\",\n  \"new_tk\": \"\",\n  \"chktype\": \"1\",\n  \"warning\": \"0\",\n  \"tien_min\": 0,\n  \"ma_nt\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /k030419/delete",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": "Token sau đăng nhập."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030419/delete",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030419",
+                    "delete"
+                  ],
+                  "query": []
+                },
+                "description": "Chặn xóa nếu còn tham chiếu theo cấu hình danh mục.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tk\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "K030625",
+          "item": [
+            {
+              "name": "GET /k030625/get",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030625/get",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030625",
+                    "get"
+                  ],
+                  "query": []
+                },
+                "description": ""
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /k030625/search",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030625/search",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030625",
+                    "search"
+                  ],
+                  "query": []
+                },
+                "description": ""
+              },
+              "response": []
+            },
+            {
+              "name": "POST /k030625/add",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030625/add",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030625",
+                    "add"
+                  ],
+                  "query": []
+                },
+                "description": ""
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /k030625/update",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030625/update",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030625",
+                    "update"
+                  ],
+                  "query": []
+                },
+                "description": ""
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /k030625/delete",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "token",
+                    "value": "{{token}}",
+                    "type": "text",
+                    "description": ""
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/k030625/delete",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "k030625",
                     "delete"
                   ],
                   "query": []

@@ -10,6 +10,14 @@ Làm theo chỉ dẫn người dùng và quy định cấp cao hơn. Đây là d
 4. Trước khi kết thúc, cập nhật bảng tiến độ, nhật ký và bước tiếp theo cụ thể; ghi file, lệnh, kết quả, hạn chế và quyết định còn chờ. Không ghi secrets, token hoặc dữ liệu thật nhạy cảm.
 5. Sau mỗi request của người dùng, trước khi kết thúc lượt đó, gửi báo cáo rõ kết quả/yêu cầu đã xử lý, file hoặc phạm vi thay đổi, kiểm thử và kết quả, giới hạn/chặn còn lại. Luôn nêu 1–3 việc tiếp theo cụ thể, ưu tiên theo tiến độ hiện tại; nếu không còn việc thì nói rõ. Với request nhiều phần, báo trạng thái từng phần và không gọi phần bị chặn là hoàn tất.
 
+## OpenSpec cho migration
+
+- Với thay đổi API/nghiệp vụ có implementation, dùng OpenSpec theo vòng đời explore → propose/review → apply → verify → archive. Không cần tạo change cho câu hỏi trạng thái hoặc chỉnh sửa tài liệu thuần túy.
+- Mỗi change chỉ bao phủ một lát cắt có thể kiểm chứng; không tạo hồ sơ hồi tố cho toàn bộ backlog. Đọc nguồn legacy và code hiện tại trước khi viết spec; ghi rõ bằng chứng, giả định, blocker và khác biệt contract.
+- `openspec/config.yaml` bổ sung hướng dẫn OpenSpec; các quy tắc bảo mật/nghiệp vụ trong file này và `docs/CODING_RULES.md` vẫn có hiệu lực.
+- OpenSpec archive không đồng nghĩa nghiệm thu nghiệp vụ. Chỉ kết luận parity/acceptance khi đã có bằng chứng phù hợp; test mock hoặc synthetic không thay thế đối soát dữ liệu và xác nhận owner.
+- Giữ `docs/PROGRESS.md` làm trạng thái toàn dự án và `docs/SESSION_LOG.md` làm nhật ký bằng chứng; không thay thế chúng bằng checklist của một change.
+
 ## Ranh giới an toàn
 
 Không thay đổi schema/dữ liệu production, deploy hoặc thao tác phá hủy khi chưa được yêu cầu và có quyền thích hợp. Giữ hợp đồng API cũ trừ khi cần sửa lỗi đã được chứng minh; khi sửa phải nêu rõ khác biệt và tác động tới client. Các test ghi database phải dùng môi trường, quyền và dữ liệu phù hợp; không dựa vào quyền đối với `csfa` để giả định được phép thao tác mọi database.

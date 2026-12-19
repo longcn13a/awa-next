@@ -42,6 +42,21 @@ Các route `GET /auth/get-token`, `PUT /auth/check-token` và `PUT /user/login` 
 
 Sau khi đăng nhập thành công, mật khẩu cũ được nâng cấp dần sang Argon2id trong bảng riêng; lần sau AWA Next xác thực bằng hash. Nếu mật khẩu thay đổi ở hệ cũ, hash cũ không còn được dùng và được nâng cấp lại sau khi xác thực mật khẩu mới. Cột mật khẩu mã hóa cũ vẫn tồn tại để tương thích với `awa-be`, vì vậy việc thêm hash **chưa loại bỏ rủi ro của mật khẩu có thể giải mã trong database**. Cần kế hoạch ngừng backend cũ, chuyển các luồng đặt/đổi mật khẩu và xóa mật khẩu mã hóa sau cutover được phê duyệt. Chưa có rate limiting hoặc kiểm thử tải cho Argon2id.
 
+## OpenSpec cho migration
+
+OpenSpec quản lý proposal, yêu cầu, thiết kế và checklist theo từng lát cắt migration; đây không phải bằng chứng tự động về parity hay nghiệm thu nghiệp vụ. Quy tắc dự án nằm trong `openspec/config.yaml`; xem thêm `AGENTS.md`, `docs/WORKFLOW.md` và `docs/CODING_RULES.md`.
+
+CLI 2.4.1 đã được cài cho Node cục bộ của máy này. Trên máy khác, cài CLI tương thích một lần bằng `npm install -g @fission-ai/openspec@2.4.1`, rồi tại repo dùng `openspec`. Nếu dùng Node đi kèm repo trên Windows, có thể gọi `.tools\node-v24.22.3-win-x64\openspec.cmd` trực tiếp; không cần nạp `.env.local` để chạy OpenSpec.
+
+Trong chat GitHub Copilot:
+
+1. `/openspec-explore` khảo sát luồng và các điểm chưa rõ, chưa sửa code.
+2. `/openspec-propose <mô tả change>` tạo proposal/spec/design/tasks; review các artifact trước khi implementation.
+3. `/openspec-apply-change <tên-change>` thực hiện checklist đã duyệt.
+4. Chạy kiểm thử phù hợp và `openspec validate --all`; chỉ archive khi các task và kiểm chứng cần thiết hoàn tất.
+
+Mỗi change tập trung vào một API hoặc nhóm API có quan hệ. Không tạo spec hồi tố cho toàn bộ backlog. Test mock/synthetic không được coi là đối soát nghiệp vụ; OpenSpec archive cũng không tự xác nhận production readiness.
+
 ## Tài liệu
 
 - [Kế hoạch tổng thể](docs/MASTER_PLAN.md)
@@ -50,4 +65,5 @@ Sau khi đăng nhập thành công, mật khẩu cũ được nâng cấp dần 
 - [Nhật ký session](docs/SESSION_LOG.md)
 - [Quy trình làm việc và nghiệm thu](docs/WORKFLOW.md)
 - [Quy tắc coding và nguồn tham khảo](docs/CODING_RULES.md)
+- [OpenSpec project configuration](openspec/config.yaml)
 - [OpenAPI và Postman](docs/api/README.md)

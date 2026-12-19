@@ -1,10 +1,10 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Post, Put, Query, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AuthService } from '../../auth/auth.service';
 import { MenuPermissionAction, MenuPermissionService } from '../../auth/menu-permission.service';
 import { UserTokenGuard } from '../../auth/user-token.guard';
 import { InvalidCatalogSearch } from '../../catalog/shared/search-options';
-import { accountFlags, accountTextFields, K021901Repository } from './k021901.repository';
+import { accountFlags, accountTextFields, K021901ReplaceInput, K021901Repository } from './k021901.repository';
 
 type Input = Record<string, unknown>;
 const ok = (data: unknown): object => ({ code: 200, message: '', data });
@@ -31,6 +31,18 @@ function validate(input: Input, write = false, add = false): object | undefined 
     }
   }
   return undefined;
+}
+
+function validateReplace(input: Input): { value: K021901ReplaceInput } | { error: object } {
+  const { old_tk0, new_tk0, tk_me } = input;
+  for (const [field, value] of [['old_tk0', old_tk0], ['new_tk0', new_tk0], ['tk_me', tk_me]] as const) {
+    if (typeof value !== 'string' || !value.trim()) return { error: error('VALIDATE001', 'The value is required.', field) };
+    if (field !== 'tk_me' && value.length > 16) return { error: invalid(field) };
+  }
+  if (typeof old_tk0 !== 'string' || typeof new_tk0 !== 'string' || typeof tk_me !== 'string') {
+    return { error: error('VALIDATE001', 'The value is required.') };
+  }
+  return { value: { old_tk0, new_tk0, tk_me } };
 }
 
 @ApiTags('K021901')
@@ -89,6 +101,30 @@ export class K021901Controller {
     const issue = validate(input, true);
     if (issue) return issue;
     return await this.accounts.update(input.tk0 as string, input, actor) === 'success' ? ok('successful') : missing();
+  }
+
+  @Put('replace')
+  @ApiOperation({
+    summary: 'Thay mã tài khoản',
+    description: 'Yêu cầu token hợp lệ và quyền edit menu 02.19.01. Lỗi nghiệp vụ trả trong JSON HTTP 200: SYS002 (token), SYS030 (quyền), VALIDATE001 (thiếu trường), VALIDATE002 (mã trùng/không hợp lệ), VALIDATE004 (không tìm thấy mã cũ), ACTION009 (xung đột), ACTION010 (cần xác nhận xóa tài khoản con).',
+  })
+  @ApiBody({ schema: { type: 'object', required: ['old_tk0', 'new_tk0', 'tk_me'], properties: {
+    old_tk0: { type: 'string', maxLength: 16, example: '111' },
+    new_tk0: { type: 'string', maxLength: 16, example: '222' },
+    tk_me: { type: 'string', example: '1' },
+  } } })
+  @ApiResponse({ status: 200, description: 'Thành công trả data: "successful"; lỗi nghiệp vụ nằm trong JSON response.' })
+  @ApiResponse({ status: 503, description: 'Database không khả dụng hoặc metadata thay mã không được hỗ trợ.' })
+  async replace(@Body() body: Input | undefined, @Query() query: Input, @Headers('token') token: unknown): Promise<object> {
+    const actor = await this.authorize(token, 'edit');
+    const validated = validateReplace({ ...query, ...body });
+    if ('error' in validated) return validated.error;
+    const result = await this.accounts.replace(validated.value, actor);
+    if (result === 'missing') return error('VALIDATE004', 'Not found.');
+    if (result === 'same-code') return invalid('new_tk0');
+    if (result === 'conflict') return error('ACTION009', 'The account cannot be replaced because of existing references.');
+    if (result === 'confirmation-required') return error('ACTION010', 'Confirmation is required to remove child accounts.');
+    return ok('successful');
   }
 
   @Delete('delete')

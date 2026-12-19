@@ -19,7 +19,7 @@ test('K02 routes are registered and guarded at the application entry point', asy
       k020112: definition, k020120: 'PUT:update PUT:search GET:get', k020125: 'PUT:calculate',
       k020140: voucher + ' PUT:check-allocation PUT:calculate-allocation PUT:delete-allocation',
       k020420: 'POST:add GET:get PUT:grid PUT:update DELETE:delete', k020425: allocation,
-      k021901: definition, k021904: 'PUT:update PUT:search',
+      k021901: definition + ' PUT:replace', k021904: 'PUT:update PUT:search',
       k022101: 'POST:add GET:get PUT:update DELETE:delete PUT:grid',
       k022105: 'PUT:master PUT:detail PUT:check-allocation PUT:delete-allocation', k027000: definition,
     };

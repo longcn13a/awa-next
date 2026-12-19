@@ -76,6 +76,26 @@ test('generated OpenAPI and Postman cover the current routes and login workflow'
       const [method, url] = route.split(' ');
       assert.equal(items.filter(item => item.request?.method === method && item.request.url.raw.split('?')[0] === '{{baseUrl}}' + url).length, 1, route);
     }
+    const replaceOperation = saved.paths['/k021901/replace']?.put;
+    assert.ok(replaceOperation);
+    assert.match(replaceOperation.description || '', /edit menu 02\.19\.01/);
+    for (const code of ['SYS002', 'SYS030', 'VALIDATE001', 'VALIDATE002', 'VALIDATE004', 'ACTION009', 'ACTION010']) {
+      assert.ok(replaceOperation.description?.includes(code), code);
+    }
+    assert.ok(replaceOperation.responses['200']);
+    assert.ok(replaceOperation.responses['503']);
+    const replaceRequestBody = replaceOperation.requestBody;
+    assert.ok(replaceRequestBody && !('$ref' in replaceRequestBody));
+    const replaceSchema = replaceRequestBody.content['application/json']?.schema as {
+      required?: string[];
+      properties?: Record<string, { maxLength?: number }>;
+    };
+    assert.deepEqual(replaceSchema.required, ['old_tk0', 'new_tk0', 'tk_me']);
+    assert.equal(replaceSchema.properties?.old_tk0?.maxLength, 16);
+    assert.equal(replaceSchema.properties?.new_tk0?.maxLength, 16);
+    const replaceRequest = items.find(item => item.request?.url.raw === '{{baseUrl}}/k021901/replace')?.request;
+    assert.ok(replaceRequest?.header?.some(header => header.key === 'token' && header.value === '{{token}}'));
+    assert.deepEqual(JSON.parse(replaceRequest?.body?.raw || 'null'), { old_tk0: '111', new_tk0: '222', tk_me: '1' });
     for (const path of dropdownPaths) {
       const request = items.find(item => item.request?.method === 'GET' && item.request.url.raw.split('?')[0] === '{{baseUrl}}' + path)?.request;
       const queryNames = request?.url.query?.map(parameter => parameter.key) ?? [];

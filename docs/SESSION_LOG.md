@@ -2,6 +2,162 @@
 
 Ghi mới nhất lên đầu; không ghi credential, token, dữ liệu khách hàng hoặc chi tiết có thể tiết lộ bí mật.
 
+## 2026-12-19 — Apply K030124 tạm dừng tại task 2.5
+
+- **Mục tiêu/phạm vi:** tiếp tục `migrate-k03-api`; đọc context OpenSpec và lần theo nguồn legacy cho K030124 trước implementation.
+- **Bằng chứng route/service:** policy `token-auth` + `is-log-in`. Controller yêu cầu `year2`, `tk`, `ma_dvcs`, kiểm tra `year2` bằng `isNumberValue` nếu truthy, lấy `user_name` từ auth, gọi `k03.spService.Cakusdkc`, rồi gọi audit `UpdateUserLog2`. Service bind routine arguments, catch lỗi routine và trả `false`; controller đổi thành `ACTION_EDIT_FAIL`. Routine đặt `user_id=1` khi tái tạo các dòng.
+- **Bằng chứng database:** theo chỉ thị người dùng, dùng `.env.local` để kết nối `127.0.0.1:5432/csfa`, PostgreSQL 18.7. Mỗi truy vấn chỉ đọc `pg_proc`, `pg_namespace`, `pg_class`, `pg_attribute`, `pg_constraint`, `pg_trigger`, `pg_type`/sequence metadata và `pg_get_viewdef`; bao trong `BEGIN READ ONLY`/`ROLLBACK`. Không đọc hàng nghiệp vụ, giá trị config, gọi routine hay ghi DB. Lấy definitions `Cakusdkc`, `getsdku_dvcs`, helper ngày và `UpdateUserLog2`; `cdku.stt_rec` là `NOT NULL`, không default, sequence `dbo.cdku_stt_rec_seq`; `v_cdku`/`v_ct00` có, `dbo.v_cdku11` không có nhưng bảng `cdku11` có các cột được helper chiếu.
+- **Blocker/decision:** `getsdku_dvcs` có nhánh chọn `dbo.v_cdku11`; chưa xác nhận dùng bảng `cdku11` trực tiếp có tương đương view dự kiến. Cần chốt nguồn `user_id` do routine hiện đặt hằng số 1. Chưa sửa implementation hoặc OpenSpec checkbox.
+- **Lỗi legacy đã xác minh:** khi `ma_dvcs` khác rỗng, `Cakusdkc` thay điều kiện tài khoản prefix bằng filter đơn vị trong tính số dư, nhưng xóa theo cả prefix và đơn vị; có thể chèn số dư ngoài prefix. Người dùng đã chọn giữ đồng thời hai filter cho migration. `UpdateUserLog2` có nhánh ghi `userlogs` và upsert `userlog2`; lỗi audit bị service bắt thành `false` nhưng controller bỏ qua, nên có thể trả success dù audit thất bại. Routine nối chuỗi tạo filter động; migration phải bind input.
+- **Thay đổi/kiểm thử:** cập nhật `openspec/changes/migrate-k03-api/design.md`, `docs/PROGRESS.md`, file log này; không sửa code, OpenSpec task checkbox hoặc DB. Kiểm tra catalog chỉ đọc thành công; không chạy test ứng dụng.
+- **Trạng thái:** `migrate-k03-api` schema `spec-driven`, **7/24**; task 2.5 chưa hoàn tất. Các task còn lại: K030101/102/103/104/122, sáu grid, ba calculate, integration tổng hợp 68 route và kiểm chứng cuối.
+- **Bước tiếp:** chờ quyết định xử lý `v_cdku11` bị thiếu và nguồn actor `user_id`; sau đó tiếp tục K030124. Không ghi `csfa` hoặc chạy integration.
+
+## 2026-12-19 — Implement K030416, tiến độ 7/24
+
+- **Mục tiêu/phạm vi:** hoàn tất task 2.3 của `migrate-k03-api` cho sáu route K030416; không chạy PostgreSQL integration.
+- **Bằng chứng/contract:** dùng controller/service legacy và metadata đã đọc chỉ-đọc trong `csfa`. Giữ hành vi merge khi mã mới đã tồn tại; từ chối mã cũ/mới tương đương theo guard dùng chung. Không gọi routine, đọc hàng nghiệp vụ hoặc ghi DB.
+- **Thay đổi:** thêm controller/repository K030416 cho add/get/search/update/delete/replace; bind giá trị, allowlist field/sort, kiểm tra tham chiếu fail-closed, cập nhật tham chiếu/search và audit trong transaction. Thêm sáu route vào AppModule, HTTP/repository tests; mở rộng helper rename/reference cho `dmku`; sinh OpenAPI/Postman; đánh dấu task 2.3.
+- **Kiểm thử/kết quả:** với Node 24.22.3, `node --import tsx --test test\\openapi.test.ts test\\k030416-http.test.ts test\\k030416-repository.test.ts test\\rename-list.test.ts test\\check-delete-list-id.test.ts test\\k03-routes.test.ts` đạt 15/15; `node node_modules\\typescript\\bin\\tsc --noEmit --pretty false` và `node node_modules\\typescript\\bin\\tsc -p tsconfig.build.json --pretty false` đạt; `node scripts\\generate-openapi.cjs` thành công; `npx --offline --yes @fission-ai/openspec@2.4.1 validate --all --strict --json` hợp lệ 3/3 changes.
+- **Giới hạn/rủi ro:** `npm.cmd run api:generate` crash `0xC0000005` ở tiến trình npm-script; gọi riêng compiler và generator đều thành công, test artifact xác nhận output. Không chạy DB integration, không kiểm chứng parity trên dữ liệu đại diện và không business-accept K030416. Không ghi `csfa`.
+- **Trạng thái:** `migrate-k03-api` đạt 7/24. K030124 tiếp theo có blocker nguồn/semantics đã ghi trong design; không triển khai theo suy đoán. Integration tổng hợp vẫn chờ task 6.1 sau khi đủ code K03.
+
+## 2026-12-19 — Implement K030625 và unique migration
+
+- **Mục tiêu/phạm vi:** hoàn tất task 2.6 trong `migrate-k03-api` theo policy duplicate đã chốt; không áp dụng migration lên database.
+- **Bằng chứng legacy:** route add kiểm tra `get(params)`, nhưng service `get` chỉ lọc `stt_rec` trong khi add không gửi trường này; do đó legacy không chặn duplicate theo khóa tỷ giá. AWA Next giữ audit trong transaction và dùng unique constraint làm điểm bảo vệ cạnh tranh.
+- **Thay đổi:** thêm `sql/004_dmtgntcl_unique_rate.sql` (dọn duplicate theo `(ma_nt, nam, ky)`, NULL xem như bằng nhau, giữ `stt_rec` thấp nhất, fail/rollback nếu các dòng thấp nhất đồng hạng, thêm unique constraint); map đúng SQLSTATE/constraint cho add/update; giữ lỗi DB khác thành 503 và bảo toàn cause nội bộ; đăng ký 5 route K030625; cập nhật HTTP/repository/route tests, OpenAPI và Postman.
+- **Kiểm thử/kết quả:** K030625 repository/HTTP và route tests đạt 5/5; `test/openapi.test.ts` đạt 1/1; `npm.cmd run typecheck` đạt; `tsc -p tsconfig.build.json` và `node scripts/generate-openapi.cjs` chạy riêng đều exit 0; `openspec validate --all --strict --json` hợp lệ 3/3 changes; task `migrate-k03-api` là 5/24.
+- **Giới hạn/rủi ro:** `npm.cmd run api:generate` hai lần crash với exit `0xC0000005` sau khi in lệnh `tsc`, trước thông báo generator; chạy riêng `tsc` và generator đều thành công, OpenAPI test xác nhận output. Migration SQL chưa được áp dụng hoặc kiểm chứng trên PostgreSQL; chưa đọc dữ liệu nghiệp vụ nên không biết số duplicate/NULL thực tế. Không ghi `csfa`; tests hiện là unit/HTTP/mock, không phải DB integration.
+- **Bước tiếp theo:** tiếp tục K030419 và các module còn lại; kiểm chứng migration K030625 trên DB synthetic riêng đã được xác nhận trong task 6.1 sau khi migrate đủ K03.
+
+## 2026-12-19 — Chốt uniqueness K030625 và cập nhật kế hoạch
+
+- **Mục tiêu/phạm vi:** tiếp tục OpenSpec `migrate-k03-api`; làm rõ policy duplicate K030625 và giữ việc PostgreSQL integration tổng hợp đến sau khi migrate đủ K03.
+- **Quyết định:** khóa duy nhất là `(ma_nt, nam, ky)`; NULL được tính bằng nhau; khi dọn dữ liệu giữ `stt_rec` thấp nhất. Nếu nhiều dòng đồng hạng thấp nhất thì migration phải rollback, không xóa tùy ý. Chỉ tạo migration SQL thủ công trong repository; không tự áp dụng lên database.
+- **Thay đổi:** cập nhật proposal, design, spec delta và task 2.6/6.1 trong `openspec/changes/migrate-k03-api`; cập nhật snapshot `docs/PROGRESS.md`. Design đề xuất `sql/004_dmtgntcl_unique_rate.sql`, unique constraint `NULLS NOT DISTINCT`, xử lý unique violation thành lỗi duplicate và kiểm chứng trên DB synthetic ở phase cuối.
+- **Kiểm thử/kết quả:** `openspec validate --all --strict --json` hợp lệ 3/3 changes; `git diff --check` cho OpenSpec artifacts sạch. Apply status vẫn 4/24 tasks, `ready`.
+- **Giới hạn/rủi ro:** chưa đọc hàng nghiệp vụ nên không biết có duplicate/NULL thực tế; migration file chưa tạo và chưa chạy. Dọn trùng sẽ xóa dữ liệu nếu được áp dụng và không thể phục hồi sau commit nếu không có backup. Không ghi `csfa`; chưa chạy PostgreSQL integration.
+- **Bước tiếp theo:** implement migration file và K030625 unique-conflict behavior/tests/route; sau đó tiếp tục các module K03. Chỉ kiểm chứng DDL trên DB synthetic được xác nhận riêng khi tới task 6.1.
+
+## 2026-12-19 — Apply tranche danh mục K03
+
+- **Mục tiêu/phạm vi:** tiếp tục `migrate-k03-api`; triển khai và tích hợp K030120, hoàn thiện bước đầu K030625, giữ các module thiếu nguồn ở trạng thái chưa hoàn tất.
+- **Bằng chứng source:** K030120 legacy add/update lấy năm từ `dmstt.ngay_ky1`, kiểm tra duplicate theo `(ma_dvcs, ma_ku, tk, nam)`; delete trực tiếp không có reference check trong controller/service. K030625 legacy add yêu cầu `ma_nt`, `nam`, `ky`; có gọi `get(params)` để kiểm tra trùng, nhưng service `get` chỉ lọc `stt_rec` trong khi add không có `stt_rec`, nên ý định duplicate không được thực thi rõ ràng. Delete trực tiếp, không có reference check trong controller/service.
+- **Bằng chứng DB:** trong transaction `BEGIN READ ONLY`/`ROLLBACK`, chỉ đọc system catalogs của `csfa.dbo`; không đọc hàng nghiệp vụ hoặc ghi DB. `cdku.stt_rec`/`dmtgntcl.stt_rec` là `integer NOT NULL`, mỗi bảng có sequence liên kết nhưng không có default expression. `v_cdku` có `stt_rec`; `v_dmtgntcl` không có `stt_rec`/`status`, có `ten_nt`/`ten_nt2`. Không thấy FK tham chiếu hoặc unique constraint tới/trên hai bảng.
+- **Thay đổi:** K030120 hiện có 5 route; đăng ký controller/repository trong `src/app.module.ts`, thêm `test/k03-routes.test.ts`, bind sequence ID, query/search allowlist theo cột view đã xác minh, transaction/audit, giữ error contract HTTP 400. Bỏ advisory lock mới khỏi duplicate check do hướng dẫn dự án hoãn thay đổi locking ngoài K020101; race condition của duplicate check vẫn còn và đã ghi nhận. K030625 sửa validation bắt buộc `nam`/`ky`, sequence insert, allowlist `ten_nt`/`ten_nt2`; chưa đăng ký route để chờ quyết định duplicate semantics.
+- **OpenSpec/docs:** task 2.4 được đánh dấu hoàn tất; tổng 4/24. Task 2.6 giữ mở tới khi xác định duplicate policy K030625. Cập nhật design, progress và log.
+- **Kiểm thử/kết quả:** Node 24.16.0 targeted tests K030120/K030419/K030625 và route/OpenAPI đạt 11/11; `npm.cmd run typecheck`, `npm.cmd run api:generate` (gồm build) đạt; `openspec validate --all --strict --json` hợp lệ 3/3 changes; `git diff HEAD --check` không có lỗi whitespace, có cảnh báo chuẩn hóa CRLF. K030625 chỉ được kiểm thử module, chưa đăng ký route. Chưa chạy PostgreSQL integration.
+- **Giới hạn/rủi ro:** K030419 thiếu delete; cần được phép xác minh config `dmdm` trước khi hoàn thiện. K030124 còn thiếu routine/helper/view semantics. Không kết luận parity hoặc nghiệm thu nghiệp vụ.
+- **Input cần chờ:** xác nhận có nên chặn duplicate K030625 theo khóa `(ma_nt, nam, ky)`; nếu có, xác nhận cho phép dùng advisory transaction lock ở cấp ứng dụng (không đổi schema), nếu không thì ghi nhận và giữ hành vi legacy đang không chặn duplicate.
+- **Bước tiếp theo:** chờ quyết định K030625; sau đó tiếp tục migrate module đủ nguồn và cập nhật evidence trước mỗi lần đánh dấu task.
+
+## 2026-12-19 — Bắt đầu apply OpenSpec toàn bộ K03
+
+- **Mục tiêu/phạm vi:** bắt đầu `migrate-k03-api`; giữ PostgreSQL integration tổng hợp ở task cuối sau migration code đủ 68 route.
+- **Kiểm kê:** đối chiếu chỉ-đọc `D:\Project\AWA\awa-be\config\routes.js` với spec bằng script Node; kết quả 68 route, 20 module, thiếu/thừa 0. Đối chiếu `config/policies.js`: đủ 20 module, cùng policy `token-auth` + `is-log-in`.
+- **Rà contract/database:** bốn nhóm độc lập rà controllers/services/callers theo 20 module. Theo xác nhận người dùng, chỉ đọc `pg_proc`/`pg_namespace` trong `csfa.dbo` bằng `BEGIN READ ONLY`: tìm thấy 22 routine đích, 39 dependency names (41 overload/signatures) và 15 routine con bổ sung; không gọi routine, đọc bảng nghiệp vụ hay ghi DB. Body xác nhận `Cakusdkc` xóa/chèn lại `cdku`, `ChangeListId` cập nhật động theo `dmdm`, posting ghi `CT00`/`CTTT20`/`CTTT30`/`CTGT30` và số dư, calculate có thể gọi posting. Các routines đã đọc không khai báo transaction boundary tường minh. `changevaluefieldsintable` là stub; nhiều nested helpers/views/constraints/write set động và transaction caller chưa rõ.
+- **Bằng chứng schema:** chỉ đọc cột/kiểu từ system catalogs cho các bảng/view catalog được service gọi trực tiếp; không đọc dữ liệu nghiệp vụ. Chưa đối chiếu đầy đủ view definitions, constraints/triggers hoặc schema của mọi bảng phụ thuộc.
+- **Thay đổi:** đồng bộ bảng method/path K03 vào `docs/BUSINESS_INVENTORY.md`; ghi contract đã thấy và blocker từng module vào OpenSpec design; cập nhật tiến độ apply. Hoàn tất task inventory và mapping (1.1, 1.2).
+- **Kiểm thử/kết quả:** kiểm tra inventory/policy 68/68 route, 20/20 policy; strict OpenSpec validate change đạt 1/1; `git diff --check` sạch. Chưa chạy test code hay DB integration.
+- **Giới hạn/rủi ro:** nhiều thay đổi staged/unstaged có trước lượt này; giữ nguyên. Chưa bắt đầu migration code; cần giải quyết stub, runtime metadata và nested effects trước khi triển khai route chịu ảnh hưởng. Login-only cho phép mọi tài khoản đã đăng nhập gọi API ghi theo quyết định hiện có.
+- **Bằng chứng bổ sung:** `Cacntg;41/46/51/56` ghi vào các cặp PH/CT tương ứng; `UpdateCL_TGGS` gọi posting; `changevaluefieldsintable` là stub; `smdm_update_search` cập nhật cột `search` theo `dmdm`; voucher posting có dynamic SQL và helper phân bổ/số chứng từ. Các routine con sâu hơn, view definitions, runtime `dmdm` config và transaction caller chưa đầy đủ.
+- **Triển khai đang chạy:** giao 4 agent làm module riêng K030419, K030120, K030625, K030124; không sửa file chung. K030124 phải dừng nếu thiếu bằng chứng đầy đủ. Chưa có thay đổi code tích hợp/test trong tranche này.
+- **Bước tiếp:** tích hợp các module đủ nguồn sau khi agent hoàn tất; dừng và ghi blocker module nào chưa đủ contract. PostgreSQL integration toàn K03 chỉ sau khi đủ code và trên DB synthetic được xác nhận.
+
+## 2026-12-19 — Lập OpenSpec migrate toàn bộ K03
+
+- **Mục tiêu/phạm vi:** mở rộng yêu cầu từ batch K030415 sang toàn bộ API K03; không triển khai code trong bước lập kế hoạch.
+- **Inventory xác minh:** `awa-be/config/routes.js` có 68 route definitions thuộc 20 module (K030101, K030102, K030103, K030104, K030120, K030122, K030124, K030201, K030202, K030229, K030343, K030345, K030348, K030415, K030416, K030419, K030605, K030610, K030615, K030625). Route entries trong spec đếm được 68/68. `awa-be/config/policies.js` áp dụng token + login cho cả 20 module.
+- **Quyết định người dùng:** giữ token + login-only cho toàn K03, không thêm quyền menu/action. Integration PostgreSQL tổng hợp thực hiện sau khi code migration đủ toàn bộ route.
+- **Artifacts:** tạo `openspec/changes/migrate-k03-api/{proposal.md,design.md,tasks.md}` và `specs/accounting/k03-api/spec.md`; tasks chia theo 20 module, giữ K030415 là code đã có nhưng chưa integration. Cập nhật `docs/PROGRESS.md` để thay số inventory cũ 50 bằng kết quả xác minh hiện tại.
+- **Kiểm thử/kết quả:** `openspec validate --all --strict --json` hợp lệ 3/3 changes; so sánh route definitions và route entries trong spec: 68/68. Không sửa implementation code và không truy cập/ghi database.
+- **Giới hạn/rủi ro:** K030415 vẫn ở 6/7, thiếu PostgreSQL integration. Schema/routine/caller của 19 module còn lại chưa được rà đầy đủ. Login-only đồng nghĩa mọi tài khoản đăng nhập có thể gọi API ghi; đây là quyết định có chủ đích. Chưa có integration DB synthetic; không dùng `csfa`.
+- **Bước tiếp:** Apply `migrate-k03-api`, migrate/test module-by-module, chỉ chạy PostgreSQL integration tổng hợp sau khi toàn bộ code K03 hoàn tất.
+
+## 2026-12-19 — Apply K030415: hoàn tất routes và kiểm thử unit, 6/7 tasks
+
+- **Mục tiêu/phạm vi:** tiếp tục OpenSpec `migrate-k030415-api` từ 4/7; triển khai delete và chạy xác minh cuối không ghi DB.
+- **Luồng delete đã xác minh:** legacy `k030415Controller.delete` yêu cầu `tk`, lấy actor đã đăng nhập và gọi `k030415Service.del`. Nhánh PostgreSQL gọi `CheckDeleteListId`, chỉ DELETE khi không có tham chiếu, yêu cầu có dòng bị ảnh hưởng rồi ghi `UpdateUserLog2` action `delete` trong transaction; lỗi nghiệp vụ trả `ACTION003`. Routine hiện tại không chạy được vì thiếu wrapper `tsqlcompat.exec_tsql`; chỉ dùng semantics tĩnh đã ghi ở design và metadata đã đọc chỉ-đọc.
+- **Thay đổi:** thêm `DELETE /k030415/delete`; repository chạy check/delete/audit trong cùng transaction; chỉ `dmtknh` bỏ `cdtk` khỏi exclusion toàn cục, metadata K030415 thiếu thì từ chối fail-closed. Thêm test cho tham chiếu cdtk, giữ exclusion các catalog khác, metadata thiếu, delete success/blocked/missing/audit rollback và HTTP auth/validation/actor. Sinh lại OpenAPI/Postman đủ năm route.
+- **Files:** `src/catalog/shared/check-delete-list-id.ts`, `src/accounting/k030415/k030415.controller.ts`, `src/accounting/k030415/k030415.repository.ts`, `test/check-delete-list-id.test.ts`, `test/k030415-http.test.ts`, `test/k030415-repository.test.ts`, `docs/api/openapi.json`, `docs/api/awa-next.postman_collection.json`, OpenSpec tasks và tiến độ/log.
+- **Kiểm thử:** Node 24.22.3: targeted `node --import tsx --test test\\openapi.test.ts test\\check-delete-list-id.test.ts test\\k030415-http.test.ts test\\k030415-repository.test.ts` đạt 7/7; `npm.cmd test` đạt 46, lỗi 0, skip 6; `npm.cmd run typecheck`, `npm.cmd run build`, `npm.cmd run api:generate` đạt; `openspec validate --all --strict --json` hợp lệ 2/2. `git diff --check` không có lỗi whitespace; Git có cảnh báo chuẩn hóa CRLF cho một số file.
+- **Chưa kiểm thử/rủi ro:** không chạy PostgreSQL integration; không dùng `csfa` để ghi. Test repository xác minh nhánh callback/rollback giả lập, chưa xác minh commit/rollback thật, kết quả routine trên PostgreSQL hay đối soát nghiệp vụ. DB synthetic riêng chưa được xác nhận/cho phép tạo. Helper tham chiếu hiện có thể truy vấn từng candidate tuần tự; chưa benchmark.
+- **Trạng thái:** task 3.2 hoàn tất; task 4.2 hoàn tất; tổng 6/7. Task 4.1 còn mở. Không kết luận parity hoặc business acceptance.
+- **Bước tiếp:** người dùng chỉ định DB synthetic riêng hiện có hoặc cho phép tạo DB mới; sau đó chạy fixture integration cả năm route và ghi giới hạn nghiệm thu.
+
+## 2026-12-19 — Inventory và lập plan batch API K030415
+
+- **Mục tiêu/phạm vi:** xác định cách migrate nhiều API; rà route inventory, tiến độ AWA Next và source legacy để đề xuất batch đầu tiên. Chỉ lập kế hoạch, không implementation.
+- **Inventory:** OpenSpec hiện có `migrate-k021901-replace` 9/9. K02 còn route K022105 calculate-allocation nhưng routine nguồn lồng chưa đủ. Legacy route inventory ghi 50 API K03 thuộc 20 mã chức năng; AWA Next chưa có controller K03.
+- **Batch đề xuất:** tạo `openspec/changes/migrate-k030415-api/` cho năm route `POST /add`, `GET /get`, `PUT /search`, `PUT /update`, `DELETE /delete`. Căn cứ: các route cùng dùng `dmtknh`/`v_dmtknh`, cùng service và có thể kiểm thử như một lát cắt.
+- **Bằng chứng/rủi ro:** legacy `k030415Controller.search` tạo `search.value` nhưng `k030415Service.search` đọc `where.params`, nên search text không được bind. `select`/`sort` caller-controlled được nội suy SQL. CRUD chưa đồng nhất transaction/audit; xóa dựa `CheckDeleteListId`. Chưa tìm thấy routine definition trong source SQL đã rà và chưa xác minh PostgreSQL schema. Người dùng chọn token + login-only, không menu ACL; đây là rủi ro có chủ đích riêng của batch.
+- **Artifacts:** proposal, spec `accounting/k030415-catalog`, design và tasks; tasks bắt đầu bằng xác minh schema/routine chỉ đọc, dừng khi nguồn thiếu.
+- **Kiểm thử/kết quả:** `npx --offline --yes @fission-ai/openspec@2.4.1 validate --all --strict --json` đạt 2/2 changes, không issue. Không chạy app tests vì không thay đổi code.
+- **Bước tiếp:** review batch; lấy schema/routine từ nguồn phi production được phép; Apply chỉ sau yêu cầu riêng của người dùng.
+
+## 2026-12-19 — Owner duyệt fixture đối soát K021901, tiến độ 9/9
+
+- **Mục tiêu/phạm vi:** hoàn tất task 3.3 sau khi owner xem bằng chứng đối soát synthetic.
+- **Xác nhận:** owner duyệt expected results và xác nhận phạm vi fixture hiện tại đủ đại diện cho change. Dựa trên xác nhận đó, task 3.3 được đánh dấu hoàn tất; OpenSpec `migrate-k021901-replace` đạt 9/9.
+- **Bằng chứng đã trình:** read-only query trên `awa_k021901_synthetic`: 100→200 giữ `tk_me=KEEP`, `cdtk` cộng 10+5=15, tham chiếu fixture sang 200 và search chứa 200/USD; 110→120 chuyển số dư 7; 160→161 với `ma_dvcs=NULL` cộng 11+5=16, còn một dòng đích.
+- **Giới hạn được ghi nhận:** chỉ `cdtk` có dữ liệu trong 19 bảng số dư; các tham chiếu là tập synthetic `dmtk`/`dmnx`/`ct00`. Đây là owner acceptance cho phạm vi fixture đã duyệt, không phải parity SQL Server, xác minh toàn bộ 19/239 bảng hay production acceptance.
+- **Bước tiếp:** review change đã hoàn tất; archive là bước riêng. Giữ các giới hạn trên khi đánh giá production.
+
+## 2026-12-19 — Đối soát chỉ đọc fixture K021901, tiến độ 8/9
+
+- **Mục tiêu/phạm vi:** tiếp tục task 3.3; kiểm tra hậu điều kiện của integration fixture mà không thay đổi DB.
+- **Nguồn/kết quả:** truy vấn trong `BEGIN READ ONLY`/`ROLLBACK` trên `awa_k021901_synthetic`, xác minh đúng database trước khi đọc. 100→200: tài khoản nguồn không còn, đích giữ `tk_me=KEEP`, `cdtk` còn một dòng đích với 10+5=15, các tham chiếu `dmtk`/`dmnx`/`ct00` trỏ mã 200, search chứa 200 và USD. 110→120 chuyển số dư 7; 160→161 với `ma_dvcs=NULL` gộp 11+5=16 và còn một dòng đích.
+- **Giới hạn:** đây chỉ là fixture synthetic; trong 19 bảng số dư chỉ `cdtk` được seed dữ liệu. Owner chưa duyệt expected results/tính đại diện và chưa có dữ liệu phi production đại diện khác. Không kết luận parity hoặc nghiệm thu nghiệp vụ; OpenSpec task 3.3 vẫn mở.
+- **Bước tiếp:** owner duyệt các expected results và xác nhận fixture đại diện, hoặc chỉ định các tình huống/bảng cần bổ sung trước khi đối soát. Không đánh dấu 9/9 trước khi có xác nhận.
+
+## 2026-12-19 — Chạy integration PostgreSQL K021901, tiến độ 8/9
+
+- **Mục tiêu/phạm vi:** cấu hình và chạy integration K021901 theo yêu cầu, hoàn tất task 3.2 nếu có đủ bằng chứng.
+- **Database:** `.env.local` trỏ `127.0.0.1:5432` / `csfa` / `postgres`. Sau xác nhận của người dùng, tạo database riêng `awa_k021901_synthetic` trên PostgreSQL local; test dùng credential local nhưng override `PGDATABASE`. Không ghi `csfa`. Test fixture đã tạo schema, bảng, extension và dữ liệu tổng hợp trong database riêng; không xóa database sau test.
+- **Sửa lỗi phát hiện khi chạy DB:** CTE `totals` trước đó chọn lặp khóa nhóm, gây lỗi tham chiếu cột trùng; đã sửa. Fixture tách bind giá trị tài khoản khỏi text field; assertion search không còn giả định thứ tự do routine dùng `DISTINCT` không có `ORDER BY`. Ca khóa `NULL` dùng so sánh `IS NOT DISTINCT FROM`.
+- **Kiểm thử:** Node 24.22.3 `node --env-file=.env.local --import tsx --test test\k021901-replace.test.ts` với `PGDATABASE=awa_k021901_synthetic`, `AWA_K021901_INTEGRATION=1`: đạt 1/1, bao gồm gộp dữ liệu, khóa `NULL`, search, audit và rollback. `npm.cmd test`: 40 đạt, 0 lỗi, 6 bỏ qua; `npm.cmd run typecheck`: đạt; `npm.cmd run build`: đạt; `npx --offline --yes @fission-ai/openspec@2.4.1 validate --all --strict --json`: 1/1 hợp lệ; `git diff HEAD --check`: đạt.
+- **Trạng thái:** đánh dấu OpenSpec task 3.2 hoàn tất, change 8/9. Task 3.3 chưa làm vì chưa có kết quả đối soát trên dữ liệu phi production đại diện được owner duyệt; không coi fixture synthetic là nghiệm thu nghiệp vụ.
+- **Bước tiếp:** chuẩn bị bộ dữ liệu/expected results đại diện và xin owner xác nhận sau đối soát; giữ change mở tới khi task 3.3 có bằng chứng.
+
+## 2026-12-19 — Sửa gộp số dư khóa NULL K021901, tiến độ 7/9
+
+- **Mục tiêu/phạm vi:** tiếp tục Apply `migrate-k021901-replace`, xác minh cách xử lý các khóa nhóm số dư nullable và ghi nhận tiến độ.
+- **Quyết định người dùng:** xem các giá trị `NULL` trong cùng cột khóa nhóm là tương đương khi gộp số dư. Catalog PostgreSQL non-production được kiểm tra trong transaction chỉ đọc (`BEGIN READ ONLY`/`ROLLBACK`) cho thấy các khóa nhóm của 19 bảng đều nullable.
+- **Thay đổi:** cập nhật `specs/account-catalog/spec.md` và `design.md`; dùng `IS NOT DISTINCT FROM` khi nối tổng hợp với dòng đích, dòng nguồn và kiểm tra nhóm đích trong `src/accounting/k021901/replace-account.ts`; thêm ca integration gộp `cdtk` có `ma_dvcs = NULL` trong `test/k021901-replace.test.ts`. Sửa guard kiểu của request body trong `test/openapi.test.ts` để typecheck phân biệt `ReferenceObject`.
+- **Kiểm thử:** Node 24.22.3 `npm.cmd test` đạt 40, lỗi 0, bỏ qua 6; `npm.cmd run typecheck` đạt; `npm.cmd run build` đạt; `npx --offline --yes @fission-ai/openspec@2.4.1 validate --all --strict --json` hợp lệ 1/1; `git diff HEAD --check` đạt.
+- **Chưa kiểm thử/rủi ro:** integration PostgreSQL chưa chạy. `.env.local` hiện trỏ `127.0.0.1:5432` / `csfa` / `postgres`, không khớp fixture disposable `127.0.0.1:55436` / `awa_k021901_synthetic` / `awa_fixture`. Thử bật opt-in test với `.env.local` bị assertion port chặn trước khi tạo pool/kết nối; không có thao tác DB và không nới allowlist. Ca khóa `NULL` mới chỉ được thêm vào fixture, chưa chạy. Chưa đối soát dữ liệu đại diện và chưa có xác nhận nghiệp vụ; không tuyên bố parity với SQL Server.
+- **Bước tiếp:** chạy task 3.2 khi PostgreSQL disposable sẵn sàng; hoàn tất task 3.3 sau khi có dữ liệu phi production đại diện được chủ nghiệp vụ duyệt. Change vẫn 7/9.
+
+## 2026-12-19 — Apply K021901 replace, tiến độ 4/9
+
+- **Mục tiêu/phạm vi:** tiếp tục Apply `migrate-k021901-replace`; OpenSpec schema `spec-driven`, hiện 4/9 tasks hoàn tất (1.1–1.3, 2.1).
+- **Nguồn/đọc:** người dùng chỉ định `.env.local` làm cấu hình kết nối loopback non-production. Chỉ đọc định nghĩa routine/catalog PostgreSQL 18.7 và một dòng cấu hình `dbo.dmdm` trong `BEGIN READ ONLY`, cuối cùng `ROLLBACK`. Không gọi procedure, không đọc hàng tài khoản/dữ liệu nghiệp vụ, không ghi DB.
+- **Bằng chứng:** ghi nhận `ChangeOrIncludeTK`, routine lồng, `ChangeListId`, kiểm tra tham chiếu, cập nhật search và audit; cấu hình có 23 field `doi_ma`, 239 bảng `doi_ma_table`, 42 bảng `xoa_table`, callback null. Schema này có 231/239 bảng cấu hình, 460 cặp bảng/cột khớp, 8 bảng cấu hình thiếu và 8 bảng search. Routine có status `1` từ chối, `2` yêu cầu xác nhận xóa tài khoản con, `3` thành công; API cũ truyền `is_deleted=0` và bỏ qua result. Một số routine nối giá trị vào SQL động; không tái sử dụng đường đó.
+- **Quyết định người dùng:** mã cũ=mã mới bị từ chối; khi mã đích tồn tại giữ cấp cha mã đích; status 1 trả xung đột, status 2 yêu cầu xác nhận nhưng không xóa. Không tìm thấy frontend/caller phía client; giữ request và success response legacy, ghi khác biệt permission `edit`.
+- **Thay đổi code:** thêm route và validation trong `src/accounting/k021901/k021901.controller.ts`, chữ ký repository fail-closed trong `k021901.repository.ts`, test `test/k021901-replace-http.test.ts`. Chưa triển khai thao tác DB: repo hiện trả 503 cho request hợp lệ tới khi task 2.2 hoàn tất.
+- **Kiểm thử:** Node 24.22.3 `node --import tsx --test test/k021901-replace-http.test.ts` đạt 1/1; TypeScript `tsc --noEmit` dưới Node 24 đạt; OpenSpec strict validation đạt; `git diff --check` đạt. Node PATH là v20.19.0, runner thoát lỗi native cả với test baseline; dùng binary Node 24 trong `.tools` thì test mới và baseline chạy đạt.
+- **Chưa kiểm thử/rủi ro:** không chạy DB integration; chưa xác nhận commit/rollback, logic 19 bảng số dư, cập nhật 231 bảng và search bằng fixture; chưa đối soát nghiệp vụ/parity SQL Server. Không dùng route đang fail-closed.
+- **Bước tiếp:** thực hiện đầy đủ task 2.2/2.3 rồi mới gỡ fail-closed; sau đó cập nhật OpenAPI/Postman và chạy test Node 24.
+
+## 2026-12-19 — Lập plan OpenSpec K021901 replace
+
+- **Mục tiêu/phạm vi:** tạo plan cho `PUT /k021901/replace` sau khi người dùng chọn K021901 trước; không triển khai code.
+- **Bằng chứng đã kiểm tra:** route ở `awa-be/config/routes.js`, policy ở `awa-be/config/policies.js`, controller `api/controllers/k02/k021901/replace.js`, service `api/services/k02/k021901Service.js`, `STORED_PROCEDURE_INVENTORY.md`, K021901 AWA Next controller/repository, shared `rename-list` và test liên quan. Legacy yêu cầu `old_tk0`, `new_tk0`, `tk_me`, giới hạn 16 ký tự cho hai mã; gọi `ChangeOrIncludeTK` với `is_deleted=0`, sau đó audit. Source body/config chưa có trong repo.
+- **Artifacts:** `openspec/changes/migrate-k021901-replace/{proposal.md,design.md,tasks.md}` và `specs/account-catalog/spec.md`. Người dùng chọn quyền `edit` menu `02.19.01`, khác policy login-only ở legacy; ghi nhận vấn đề success status/audit actor và không dùng trực tiếp helper `renameList` vốn chỉ hỗ trợ `dmqs`/`dmdvcs`.
+- **Kiểm thử/kết quả:** `openspec status --change migrate-k021901-replace --json` báo đủ artifacts; `openspec validate --all --strict --json` đạt 1/1; không chạy app tests vì không thay đổi code.
+- **Blocker/rủi ro:** cần full `ChangeOrIncludeTK` và routine phụ thuộc, `dmdm` config của `dmtk0`, `smdm_update_search`; chưa truy cập DB hoặc production. Mọi tasks chưa thực hiện; plan chưa phải implementation hay business acceptance.
+- **Bước tiếp:** lấy nguồn qua đường chỉ đọc được cấp phép; xác định same-code, target collision, parent constraints và status/error behavior; cập nhật spec/design rồi chờ yêu cầu Apply.
+
+## 2026-12-19 — Áp dụng OpenSpec cho AWA Next
+
+- **Mục tiêu/phạm vi:** khởi tạo quy trình spec-driven trong repo AWA Next cho các lát cắt migration; giữ thay đổi hiện có, không sửa code nghiệp vụ.
+- **Thay đổi:** OpenSpec 2.4.1, schema `spec-driven`, project-scope skills cho GitHub Copilot, artifact tiếng Việt; thêm quy tắc evidence-first, blocker, transaction/SQL, an toàn DB và tiêu chí nghiệm thu vào `openspec/config.yaml`. Cập nhật `AGENTS.md`, `README.md`, `docs/PROGRESS.md`; giữ nguyên skill `.agents/skills/awa-next-progress`.
+- **Kiểm thử/kết quả:** dùng Node/npm cục bộ; `openspec --version` trả 2.4.1; `openspec list --json` nhận đúng root; `openspec validate --all --json` thành công với 0 item vì chưa có change/spec. Không chạy test ứng dụng do không đổi code.
+- **Tài liệu:** theo duyệt của người dùng, rút gọn riêng mục “Thực hiện mỗi chức năng” trong `docs/WORKFLOW.md` để dùng OpenSpec cho trình tự theo change. Giữ Definition of Done, yêu cầu transaction/kiểm thử/đối soát, bàn giao và toàn bộ tài liệu domain/lịch sử.
+- **Giới hạn/rủi ro:** CLI cài trong prefix Node cục bộ bị Git ignore; máy mới cần cài theo README. Chưa tạo change nghiệp vụ.
+- **Bước tiếp:** áp dụng OpenSpec cho một API migration khi đủ nguồn. Không đánh dấu parity/acceptance dựa riêng vào mock hoặc synthetic test.
+
 ## 2026-12-06 — Tích hợp và xác minh API K02
 
 - Build và typecheck đạt. Node test runner chạy 44 test, 39 đạt và 5 integration opt-in được chạy riêng. Đối chiếu OpenAPI với route của AWA BE xác nhận 60/62 route K02.

@@ -8252,6 +8252,65 @@
         ]
       }
     },
+    "/k021901/replace": {
+      "put": {
+        "description": "Yêu cầu token hợp lệ và quyền edit menu 02.19.01. Lỗi nghiệp vụ trả trong JSON HTTP 200: SYS002 (token), SYS030 (quyền), VALIDATE001 (thiếu trường), VALIDATE002 (mã trùng/không hợp lệ), VALIDATE004 (không tìm thấy mã cũ), ACTION009 (xung đột), ACTION010 (cần xác nhận xóa tài khoản con).",
+        "operationId": "K021901Controller_replace",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "old_tk0",
+                  "new_tk0",
+                  "tk_me"
+                ],
+                "properties": {
+                  "old_tk0": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "example": "111"
+                  },
+                  "new_tk0": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "example": "222"
+                  },
+                  "tk_me": {
+                    "type": "string",
+                    "example": "1"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công trả data: \"successful\"; lỗi nghiệp vụ nằm trong JSON response."
+          },
+          "503": {
+            "description": "Database không khả dụng hoặc metadata thay mã không được hỗ trợ."
+          }
+        },
+        "summary": "Thay mã tài khoản",
+        "tags": [
+          "K021901"
+        ]
+      }
+    },
     "/k021901/delete": {
       "delete": {
         "operationId": "K021901Controller_delete",
@@ -8364,6 +8423,1524 @@
         },
         "tags": [
           "K022105"
+        ]
+      }
+    },
+    "/k030415/get": {
+      "get": {
+        "operationId": "K030415Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tk",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 16
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chi tiết hoặc lỗi nghiệp vụ trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Xem chi tiết danh mục ngân hàng",
+        "tags": [
+          "K030415"
+        ]
+      }
+    },
+    "/k030415/search": {
+      "put": {
+        "description": "Yêu cầu token đăng nhập. Tìm trên tk và ten_nh; select/sort chỉ chấp nhận cột của view; limit tối đa 1000.",
+        "operationId": "K030415Controller_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string",
+                    "example": "tk,ten_nh"
+                  },
+                  "search": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "example": ""
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "maximum": 1000,
+                    "example": 10
+                  },
+                  "skip": {
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "example": 0
+                  },
+                  "sort": {
+                    "type": "string",
+                    "example": "tk ASC, ten_nh ASC"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tổng số và danh sách kết quả; danh sách rỗng là kết quả hợp lệ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Tìm danh mục ngân hàng",
+        "tags": [
+          "K030415"
+        ]
+      }
+    },
+    "/k030415/add": {
+      "post": {
+        "description": "Yêu cầu token đăng nhập; không yêu cầu quyền menu theo action.",
+        "operationId": "K030415Controller_add",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "tk",
+                  "tk_nh",
+                  "ten_nh"
+                ],
+                "properties": {
+                  "tk": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "tk_nh": {
+                    "type": "string",
+                    "maxLength": 24
+                  },
+                  "ten_nh": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "ten_nh2": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "nullable": true
+                  },
+                  "tinh_thanh": {
+                    "type": "string",
+                    "maxLength": 24,
+                    "nullable": true
+                  },
+                  "dien_thoai": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "nullable": true
+                  },
+                  "fax": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "nullable": true
+                  },
+                  "e_mail": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "nullable": true
+                  },
+                  "home_page": {
+                    "type": "string",
+                    "maxLength": 32,
+                    "nullable": true
+                  },
+                  "doi_tac": {
+                    "type": "string",
+                    "maxLength": 32,
+                    "nullable": true
+                  },
+                  "ma_so_thue": {
+                    "type": "string",
+                    "maxLength": 18,
+                    "nullable": true
+                  },
+                  "ghi_chu": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thêm thành công hoặc trả lỗi nghiệp vụ trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Thêm danh mục ngân hàng",
+        "tags": [
+          "K030415"
+        ]
+      }
+    },
+    "/k030415/update": {
+      "put": {
+        "description": "Yêu cầu token đăng nhập; chỉ các trường được gửi mới được cập nhật.",
+        "operationId": "K030415Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "old_tk",
+                  "new_tk"
+                ],
+                "properties": {
+                  "old_tk": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "new_tk": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "tk_nh": {
+                    "type": "string",
+                    "maxLength": 24,
+                    "nullable": true
+                  },
+                  "ten_nh": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "nullable": true
+                  },
+                  "ten_nh2": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "nullable": true
+                  },
+                  "tinh_thanh": {
+                    "type": "string",
+                    "maxLength": 24,
+                    "nullable": true
+                  },
+                  "dien_thoai": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "nullable": true
+                  },
+                  "fax": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "nullable": true
+                  },
+                  "e_mail": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "nullable": true
+                  },
+                  "home_page": {
+                    "type": "string",
+                    "maxLength": 32,
+                    "nullable": true
+                  },
+                  "doi_tac": {
+                    "type": "string",
+                    "maxLength": 32,
+                    "nullable": true
+                  },
+                  "ma_so_thue": {
+                    "type": "string",
+                    "maxLength": 18,
+                    "nullable": true
+                  },
+                  "ghi_chu": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cập nhật thành công hoặc trả lỗi nghiệp vụ trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Cập nhật danh mục ngân hàng",
+        "tags": [
+          "K030415"
+        ]
+      }
+    },
+    "/k030415/delete": {
+      "delete": {
+        "description": "Yêu cầu token đăng nhập; chặn xóa nếu còn tham chiếu.",
+        "operationId": "K030415Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "tk"
+                ],
+                "properties": {
+                  "tk": {
+                    "type": "string",
+                    "maxLength": 16
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Xóa thành công hoặc trả ACTION003 trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Xóa danh mục ngân hàng",
+        "tags": [
+          "K030415"
+        ]
+      }
+    },
+    "/k030120/get": {
+      "get": {
+        "operationId": "K030120Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stt_rec",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xem số dư khoản vay",
+        "tags": [
+          "K030120"
+        ]
+      }
+    },
+    "/k030120/search": {
+      "put": {
+        "operationId": "K030120Controller_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string",
+                    "example": "*"
+                  },
+                  "search": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "ma_dvcs": {
+                    "type": "string"
+                  },
+                  "nam": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9999
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "maximum": 1000
+                  },
+                  "skip": {
+                    "type": "integer",
+                    "maximum": 1000000
+                  },
+                  "sort": {
+                    "type": "string",
+                    "example": "ma_dvcs, tk, ma_ku ASC"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tìm số dư khoản vay",
+        "tags": [
+          "K030120"
+        ]
+      }
+    },
+    "/k030120/add": {
+      "post": {
+        "operationId": "K030120Controller_add",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tk": {
+                    "type": "string"
+                  },
+                  "ma_ku": {
+                    "type": "string"
+                  },
+                  "ma_dvcs": {
+                    "type": "string"
+                  },
+                  "du_co00": {
+                    "type": "number"
+                  },
+                  "du_co_nt00": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Thêm số dư khoản vay",
+        "tags": [
+          "K030120"
+        ]
+      }
+    },
+    "/k030120/update": {
+      "put": {
+        "operationId": "K030120Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stt_rec"
+                ],
+                "properties": {
+                  "stt_rec": {
+                    "type": "integer"
+                  },
+                  "tk": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ma_ku": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "ma_dvcs": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "du_co00": {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  "du_co_nt00": {
+                    "type": "number",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cập nhật số dư khoản vay",
+        "tags": [
+          "K030120"
+        ]
+      }
+    },
+    "/k030120/delete": {
+      "delete": {
+        "description": "Không áp dụng kiểm tra tham chiếu; quy tắc tham chiếu chưa được xác minh.",
+        "operationId": "K030120Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stt_rec"
+                ],
+                "properties": {
+                  "stt_rec": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Xóa số dư khoản vay",
+        "tags": [
+          "K030120"
+        ]
+      }
+    },
+    "/k030625/get": {
+      "get": {
+        "operationId": "K030625Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K030625"
+        ]
+      }
+    },
+    "/k030625/search": {
+      "put": {
+        "operationId": "K030625Controller_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K030625"
+        ]
+      }
+    },
+    "/k030625/add": {
+      "post": {
+        "operationId": "K030625Controller_add",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K030625"
+        ]
+      }
+    },
+    "/k030625/update": {
+      "put": {
+        "operationId": "K030625Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K030625"
+        ]
+      }
+    },
+    "/k030625/delete": {
+      "delete": {
+        "operationId": "K030625Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "K030625"
+        ]
+      }
+    },
+    "/k030419/get": {
+      "get": {
+        "operationId": "K030419Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tk",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 16
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chi tiết hoặc lỗi nghiệp vụ trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Xem chi tiết danh mục kiểm tra tài khoản",
+        "tags": [
+          "K030419"
+        ]
+      }
+    },
+    "/k030419/search": {
+      "put": {
+        "description": "Tìm trên tk; select/sort chỉ chấp nhận cột đã biết của view; limit tối đa 1000.",
+        "operationId": "K030419Controller_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string",
+                    "example": "tk,chktype,warning"
+                  },
+                  "search": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "example": ""
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "maximum": 1000,
+                    "example": 10
+                  },
+                  "skip": {
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "example": 0
+                  },
+                  "sort": {
+                    "type": "string",
+                    "example": "tk ASC"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tổng số và danh sách kết quả; danh sách rỗng là kết quả hợp lệ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Tìm danh mục kiểm tra tài khoản",
+        "tags": [
+          "K030419"
+        ]
+      }
+    },
+    "/k030419/add": {
+      "post": {
+        "description": "Yêu cầu token đăng nhập.",
+        "operationId": "K030419Controller_add",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "tk"
+                ],
+                "properties": {
+                  "tk": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "chktype": {
+                    "type": "string",
+                    "enum": [
+                      "1",
+                      "2"
+                    ]
+                  },
+                  "warning": {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1",
+                      "2"
+                    ]
+                  },
+                  "tien_min": {
+                    "type": "number"
+                  },
+                  "ma_nt": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thêm thành công hoặc trả lỗi nghiệp vụ trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Thêm danh mục kiểm tra tài khoản",
+        "tags": [
+          "K030419"
+        ]
+      }
+    },
+    "/k030419/update": {
+      "put": {
+        "description": "Yêu cầu token đăng nhập.",
+        "operationId": "K030419Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "old_tk",
+                  "new_tk"
+                ],
+                "properties": {
+                  "old_tk": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "new_tk": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "chktype": {
+                    "type": "string",
+                    "enum": [
+                      "1",
+                      "2"
+                    ]
+                  },
+                  "warning": {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1",
+                      "2"
+                    ]
+                  },
+                  "tien_min": {
+                    "type": "number"
+                  },
+                  "ma_nt": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cập nhật thành công hoặc trả lỗi nghiệp vụ trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Cập nhật danh mục kiểm tra tài khoản",
+        "tags": [
+          "K030419"
+        ]
+      }
+    },
+    "/k030419/delete": {
+      "delete": {
+        "description": "Chặn xóa nếu còn tham chiếu theo cấu hình danh mục.",
+        "operationId": "K030419Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "tk"
+                ],
+                "properties": {
+                  "tk": {
+                    "type": "string",
+                    "maxLength": 50
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Xóa thành công hoặc trả ACTION003 trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Xóa danh mục kiểm tra tài khoản",
+        "tags": [
+          "K030419"
+        ]
+      }
+    },
+    "/k030416/get": {
+      "get": {
+        "operationId": "K030416Controller_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ma_ku",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 16
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chi tiết danh mục."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Xem chi tiết danh mục khoản vay",
+        "tags": [
+          "K030416"
+        ]
+      }
+    },
+    "/k030416/search": {
+      "put": {
+        "description": "Tìm trên ma_ku/ten_ku; select/sort chỉ chấp nhận cột đã biết của v_dmku; limit tối đa 1000.",
+        "operationId": "K030416Controller_search",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "select": {
+                    "type": "string",
+                    "example": "ma_ku,ten_ku,ma_nt"
+                  },
+                  "search": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "example": ""
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "maximum": 1000,
+                    "example": 10
+                  },
+                  "skip": {
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "example": 0
+                  },
+                  "sort": {
+                    "type": "string",
+                    "example": "ma_ku ASC, ten_ku ASC"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tổng số và danh sách kết quả; danh sách rỗng là kết quả hợp lệ."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Tìm danh mục khoản vay",
+        "tags": [
+          "K030416"
+        ]
+      }
+    },
+    "/k030416/add": {
+      "post": {
+        "operationId": "K030416Controller_add",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_ku",
+                  "ma_tra_cuu",
+                  "ngay_ku"
+                ],
+                "properties": {
+                  "ma_ku": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "ma_tra_cuu": {
+                    "type": "string"
+                  },
+                  "ngay_ku": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "so_ku": {
+                    "type": "string"
+                  },
+                  "ten_ku": {
+                    "type": "string"
+                  },
+                  "ten_ku2": {
+                    "type": "string"
+                  },
+                  "ma_ku_me": {
+                    "type": "string"
+                  },
+                  "ma_kh": {
+                    "type": "string"
+                  },
+                  "ngay_ku1": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "ngay_ku2": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "tk": {
+                    "type": "string"
+                  },
+                  "ma_nt": {
+                    "type": "string"
+                  },
+                  "ma_hdm": {
+                    "type": "string"
+                  },
+                  "ma_hd": {
+                    "type": "string"
+                  },
+                  "ma_vv": {
+                    "type": "string"
+                  },
+                  "ghi_chu": {
+                    "type": "string"
+                  },
+                  "status1": {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1"
+                    ]
+                  },
+                  "sn_vay": {
+                    "type": "number"
+                  },
+                  "tien_nt0": {
+                    "type": "number"
+                  },
+                  "lai_suat1": {
+                    "type": "number"
+                  },
+                  "lai_suat2": {
+                    "type": "number"
+                  },
+                  "tinh_tra": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thêm thành công hoặc trả lỗi duplicate trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Thêm danh mục khoản vay",
+        "tags": [
+          "K030416"
+        ]
+      }
+    },
+    "/k030416/update": {
+      "put": {
+        "operationId": "K030416Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_ku"
+                ],
+                "properties": {
+                  "ma_ku": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "ma_tra_cuu": {
+                    "type": "string"
+                  },
+                  "ngay_ku": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "so_ku": {
+                    "type": "string"
+                  },
+                  "ten_ku": {
+                    "type": "string"
+                  },
+                  "ten_ku2": {
+                    "type": "string"
+                  },
+                  "ma_ku_me": {
+                    "type": "string"
+                  },
+                  "ma_kh": {
+                    "type": "string"
+                  },
+                  "ngay_ku1": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "ngay_ku2": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "tk": {
+                    "type": "string"
+                  },
+                  "ma_nt": {
+                    "type": "string"
+                  },
+                  "ma_hdm": {
+                    "type": "string"
+                  },
+                  "ma_hd": {
+                    "type": "string"
+                  },
+                  "ma_vv": {
+                    "type": "string"
+                  },
+                  "ghi_chu": {
+                    "type": "string"
+                  },
+                  "status1": {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1"
+                    ]
+                  },
+                  "sn_vay": {
+                    "type": "number"
+                  },
+                  "tien_nt0": {
+                    "type": "number"
+                  },
+                  "lai_suat1": {
+                    "type": "number"
+                  },
+                  "lai_suat2": {
+                    "type": "number"
+                  },
+                  "tinh_tra": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cập nhật thành công hoặc trả lỗi nghiệp vụ trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Cập nhật danh mục khoản vay",
+        "tags": [
+          "K030416"
+        ]
+      }
+    },
+    "/k030416/delete": {
+      "delete": {
+        "description": "Chặn xóa nếu còn tham chiếu theo cấu hình danh mục.",
+        "operationId": "K030416Controller_delete",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ma_ku"
+                ],
+                "properties": {
+                  "ma_ku": {
+                    "type": "string",
+                    "maxLength": 16
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Xóa thành công hoặc trả lỗi nghiệp vụ trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Xóa danh mục khoản vay",
+        "tags": [
+          "K030416"
+        ]
+      }
+    },
+    "/k030416/replace": {
+      "put": {
+        "description": "Chuyển mã trong các bảng tham chiếu được cấu hình; nếu mã mới tồn tại, hợp nhất bằng cách xóa dòng mã cũ.",
+        "operationId": "K030416Controller_replace",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "Token sau đăng nhập.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "old_ma_ku",
+                  "new_ma_ku"
+                ],
+                "properties": {
+                  "old_ma_ku": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "new_ma_ku": {
+                    "type": "string",
+                    "maxLength": 16
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thay mã thành công hoặc trả lỗi nghiệp vụ trong response."
+          },
+          "503": {
+            "description": "Database không khả dụng."
+          }
+        },
+        "summary": "Thay mã danh mục khoản vay",
+        "tags": [
+          "K030416"
+        ]
+      }
+    },
+    "/k030124/update": {
+      "put": {
+        "operationId": "K030124Controller_update",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "year2",
+                  "tk",
+                  "ma_dvcs"
+                ],
+                "properties": {
+                  "year2": {
+                    "type": "number",
+                    "example": 2026
+                  },
+                  "tk": {
+                    "type": "string",
+                    "example": "131"
+                  },
+                  "ma_dvcs": {
+                    "type": "string",
+                    "example": "DV001"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cập nhật số dư đầu năm theo tài khoản và đơn vị",
+        "tags": [
+          "K030124"
         ]
       }
     }
